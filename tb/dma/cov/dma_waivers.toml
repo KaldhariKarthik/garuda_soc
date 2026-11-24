@@ -28,7 +28,7 @@ match    = "^cg_dma_arb\\.x_nw\\.(two|three_plus)_x_c\\[5\\]$"
 category = "unreachable"
 reason   = "Channel 5 (console) has priority 0, the lowest of the shipped map (ch0 5, ch4 4, ch1 3, ch3 2, ch2 1, ch5 0; all distinct): with any other channel eligible it loses, so it never wins a contest of two or more. It wins alone (bin one_x_c[5], covered)."
 evidence = "PROVEN fv_dma_cov cov_prove a_cov_arb_c5_alone + a_cov_prio_map (tb/dma/formal/dma_cov_sva.sv); cover c_cov_c5_alone COVERED; negative control mut_cov_prio_inv FAILS; all five priority maps: tb/dma/formal/arb.toml PROVEN. rtl/dma/dma_top.sv:20 PRIO"
-reviewer = "pending: Karthik"
+reviewer = "Karthik, 2026-11-24"
 
 [[waiver]]
 id       = "CF-ARB-C2"
@@ -38,7 +38,7 @@ match    = "^cg_dma_arb\\.x_nw\\.three_plus_x_c\\[2\\]$"
 category = "unreachable"
 reason   = "Channel 2 (UART0) has priority 1: it beats only channel 5, so in a contest of three or more some eligible channel outranks it. It wins against channel 5 alone (bin two_x_c[2], covered)."
 evidence = "PROVEN fv_dma_cov cov_prove a_cov_arb_c2_le2 + a_cov_prio_map (tb/dma/formal/dma_cov_sva.sv); cover c_cov_c2_two COVERED. rtl/dma/dma_top.sv:20 PRIO"
-reviewer = "pending: Karthik"
+reviewer = "Karthik, 2026-11-24"
 
 
 # =============================================================================
@@ -52,7 +52,7 @@ match    = "^line:117 case"
 category = "unreachable"
 reason   = "The default arm of the engine's state case: st only takes E_IDLE..E_WD (0..4); the arm exists for the codes 5..7 and resets to E_IDLE."
 evidence = "PROVEN fv_dma_cov cov_prove and fv_dma dma_prove: a_state_legal (rtl/dma/dma_props_a.sv, eng_st <= E_WD)"
-reviewer = "pending: Karthik"
+reviewer = "Karthik, 2026-11-24"
 
 [[waiver]]
 id       = "CW-ARB-EXPR"
@@ -62,7 +62,7 @@ match    = "^line:36 .*=> 1$"
 category = "tool"
 reason   = "Verilator 5.052 never counts the '=> 1' rows of this condition (the if is inside a begin-end for body and its own body rewrites grant_valid_o and best). Both rows happen: line 29's branch and lines 30-32 are covered in every run, and the same arbiter without the begin-end counts them 62 and 96 times on all 64 eligible values."
 evidence = "TOOL-25 (Docs/bugs/flow.md); reproducer logs/flow/evidence/TOOL-25_exprcov/run.sh, output_2026-10-12.txt; branch coverage of rtl/dma/dma_arbiter.sv:29 100 %"
-reviewer = "pending: Karthik"
+reviewer = "Karthik, 2026-11-24"
 
 # =============================================================================
 # CODE: toggle (generated from a rule table by tools/cov/gen_toggle_waivers.py;
@@ -76,7 +76,7 @@ match    = "^(cnt_i\\[112\\]:0\\->1|cnt_i\\[112\\]:1\\->0|cnt_i\\[113\\]:0\\->1|
 category = "constant"
 reason   = "CNT is a 16-bit register read as a 32-bit word: bits 31:16 of every channel's CNT bus are literal 0."
 evidence = "literal rtl/dma/dma_chan.sv:150 assign cnt_o = {16'd0, cnt_q}"
-reviewer = "pending: Karthik"
+reviewer = "Karthik, 2026-11-24"
 
 [[waiver]]
 id       = "CT-CNTHI-dma_top"
@@ -86,7 +86,7 @@ match    = "^(cnt\\[112\\]:0\\->1|cnt\\[112\\]:1\\->0|cnt\\[113\\]:0\\->1|cnt\\[
 category = "constant"
 reason   = "CNT is a 16-bit register read as a 32-bit word: bits 31:16 of every channel's CNT bus are literal 0."
 evidence = "literal rtl/dma/dma_chan.sv:150 assign cnt_o = {16'd0, cnt_q}"
-reviewer = "pending: Karthik"
+reviewer = "Karthik, 2026-11-24"
 
 [[waiver]]
 id       = "CT-CNTVIEW-dma_apb_slave"
@@ -96,7 +96,7 @@ match    = "^(cnt_a\\[0\\]\\[16\\]:0\\->1|cnt_a\\[0\\]\\[16\\]:1\\->0|cnt_a\\[0\
 category = "constant"
 reason   = "CNT is 16 bits: bits 31:16 of each channel's CNT view read 0."
 evidence = "literal rtl/dma/dma_chan.sv assign cnt_o = {16'd0, cnt_q}"
-reviewer = "pending: Karthik"
+reviewer = "Karthik, 2026-11-24"
 
 [[waiver]]
 id       = "CT-CRRSV-dma_apb_slave"
@@ -106,7 +106,7 @@ match    = "^(cr_i\\[105\\]:0\\->1|cr_i\\[105\\]:1\\->0|cr_i\\[106\\]:0\\->1|cr_
 category = "constant"
 reason   = "CR bits 31:9 are reserved and read as 0 ([N-6.1])."
 evidence = "literal rtl/dma/dma_chan.sv:147 assign cr_o = {23'd0, ...}"
-reviewer = "pending: Karthik"
+reviewer = "Karthik, 2026-11-24"
 
 [[waiver]]
 id       = "CT-CRRSV-dma_top"
@@ -116,7 +116,7 @@ match    = "^(cr\\[105\\]:0\\->1|cr\\[105\\]:1\\->0|cr\\[106\\]:0\\->1|cr\\[106\
 category = "constant"
 reason   = "CR bits 31:9 are reserved and read as 0 ([N-6.1])."
 evidence = "literal rtl/dma/dma_chan.sv:147 assign cr_o = {23'd0, ...}"
-reviewer = "pending: Karthik"
+reviewer = "Karthik, 2026-11-24"
 
 [[waiver]]
 id       = "CT-CRVIEW-dma_apb_slave"
@@ -126,7 +126,7 @@ match    = "^(cr_a\\[0\\]\\[10\\]:0\\->1|cr_a\\[0\\]\\[10\\]:1\\->0|cr_a\\[0\\]\
 category = "constant"
 reason   = "CR is 9 bits: bits 31:9 of each channel's CR view read 0."
 evidence = "literal rtl/dma/dma_chan.sv cr_o (9 bits of fields); DMA register map"
-reviewer = "pending: Karthik"
+reviewer = "Karthik, 2026-11-24"
 
 [[waiver]]
 id       = "CT-GSTATRSV-dma_apb_slave"
@@ -136,7 +136,7 @@ match    = "^(gstat_v\\[14\\]:0\\->1|gstat_v\\[14\\]:1\\->0|gstat_v\\[15\\]:0\\-
 category = "constant"
 reason   = "GSTAT holds ACTIVE[5:0], COMPLETE[13:8] and ERROR[21:16] of six channels; the other bits are 0."
 evidence = "literal rtl/dma/dma_apb_slave.sv:90-94 (gstat_v = 0, then bits n, 8+n, 16+n for n < 6)"
-reviewer = "pending: Karthik"
+reviewer = "Karthik, 2026-11-24"
 
 [[waiver]]
 id       = "CT-HSIZE2-dma_engine"
@@ -146,7 +146,7 @@ match    = "^(hsize_o\\[2\\]:0\\->1|hsize_o\\[2\\]:1\\->0)$"
 category = "constant"
 reason   = "HSIZE = {0, SIZE} (at most a word): bit 2 is 0."
 evidence = "literal rtl/dma/dma_engine.sv:95,124,148 hsize_o <= 3'b010 / {1'b0, size}"
-reviewer = "pending: Karthik"
+reviewer = "Karthik, 2026-11-24"
 
 [[waiver]]
 id       = "CT-HSIZE2-dma_top"
@@ -156,7 +156,7 @@ match    = "^(hsize_o\\[2\\]:0\\->1|hsize_o\\[2\\]:1\\->0)$"
 category = "constant"
 reason   = "HSIZE = {0, SIZE} (at most a word): bit 2 is 0."
 evidence = "literal rtl/dma/dma_engine.sv:95,124,148 hsize_o <= 3'b010 / {1'b0, size}"
-reviewer = "pending: Karthik"
+reviewer = "Karthik, 2026-11-24"
 
 [[waiver]]
 id       = "CT-HTRANS0-dma_engine"
@@ -166,7 +166,7 @@ match    = "^(htrans_o\\[0\\]:0\\->1|htrans_o\\[0\\]:1\\->0)$"
 category = "constant"
 reason   = "HTRANS is only IDLE (00) or NONSEQ (10): bit 0 is 0."
 evidence = "literal rtl/dma/dma_engine.sv:94,122,129,146,154 htrans_o <= 2'b00 / 2'b10"
-reviewer = "pending: Karthik"
+reviewer = "Karthik, 2026-11-24"
 
 [[waiver]]
 id       = "CT-HTRANS0-dma_top"
@@ -176,7 +176,7 @@ match    = "^(htrans_o\\[0\\]:0\\->1|htrans_o\\[0\\]:1\\->0)$"
 category = "constant"
 reason   = "HTRANS is only IDLE (00) or NONSEQ (10): bit 0 is 0."
 evidence = "literal rtl/dma/dma_engine.sv:94,122,129,146,154 htrans_o <= 2'b00 / 2'b10"
-reviewer = "pending: Karthik"
+reviewer = "Karthik, 2026-11-24"
 
 [[waiver]]
 id       = "CT-PREADY-dma_apb_slave"
@@ -186,7 +186,7 @@ match    = "^(pready_o:1\\->0)$"
 category = "constant"
 reason   = "The APB slave has no wait states: PREADY is tied high."
 evidence = "literal rtl/dma/dma_apb_slave.sv:122 assign pready_o = 1'b1"
-reviewer = "pending: Karthik"
+reviewer = "Karthik, 2026-11-24"
 
 [[waiver]]
 id       = "CT-PREADY-dma_top"
@@ -196,7 +196,7 @@ match    = "^(pready_o:1\\->0)$"
 category = "constant"
 reason   = "The APB slave has no wait states: PREADY is tied high."
 evidence = "literal rtl/dma/dma_apb_slave.sv:122 assign pready_o = 1'b1"
-reviewer = "pending: Karthik"
+reviewer = "Karthik, 2026-11-24"
 
 [[waiver]]
 id       = "CT-SLOTPAD-dma_apb_slave"
@@ -206,7 +206,7 @@ match    = "^(cnt_a\\[6\\]\\[0\\]:0\\->1|cnt_a\\[6\\]\\[0\\]:1\\->0|cnt_a\\[6\\]
 category = "constant"
 reason   = "Array slots 6 and 7 pad the six channels to CH_SLOTS = 8 (a 3-bit channel index); they are tied to 0 and never selected."
 evidence = "literal rtl/dma/dma_engine.sv:146-147 and rtl/dma/dma_apb_slave.sv g_slot else-branch (assign ... = '0)"
-reviewer = "pending: Karthik"
+reviewer = "Karthik, 2026-11-24"
 
 [[waiver]]
 id       = "CT-SLOTPAD-dma_engine"
@@ -216,7 +216,7 @@ match    = "^(dar_a\\[6\\]\\[0\\]:0\\->1|dar_a\\[6\\]\\[0\\]:1\\->0|dar_a\\[6\\]
 category = "constant"
 reason   = "Array slots 6 and 7 pad the six channels to CH_SLOTS = 8 (a 3-bit channel index); they are tied to 0 and never selected."
 evidence = "literal rtl/dma/dma_engine.sv:146-147 and rtl/dma/dma_apb_slave.sv g_slot else-branch (assign ... = '0)"
-reviewer = "pending: Karthik"
+reviewer = "Karthik, 2026-11-24"
 
 [[waiver]]
 id       = "CT-SLOTPADM2M-dma_engine"
@@ -226,7 +226,7 @@ match    = "^(m2m_a\\[6\\]:0\\->1|m2m_a\\[6\\]:1\\->0|m2m_a\\[7\\]:0\\->1|m2m_a\
 category = "constant"
 reason   = "m2m_a bits 6 and 7 pad the six channels to CH_SLOTS = 8."
 evidence = "literal rtl/dma/dma_engine.sv:133 {{(CH_SLOTS - DMA_NCH){1'b0}}, m2m_i}"
-reviewer = "pending: Karthik"
+reviewer = "Karthik, 2026-11-24"
 
 [[waiver]]
 id       = "CT-STATHI-dma_apb_slave"
@@ -236,7 +236,7 @@ match    = "^(stat_i\\[117\\]:0\\->1|stat_i\\[117\\]:1\\->0|stat_i\\[118\\]:0\\-
 category = "constant"
 reason   = "STAT bits 31:22 are reserved (literal 0); bit 21 is ERRPHASE[2], and ERRPHASE takes only 0, 1 (read) and 2 (write)."
 evidence = "literal rtl/dma/dma_chan.sv:151 assign stat_o = {10'd0, errph_q, ...}; bit 21: PROVEN fv_dma_cov cov_prove (tb/dma/formal/cov_unreach.toml, tb/dma/formal/dma_cov_sva.sv) a_cov_errph_bit2"
-reviewer = "pending: Karthik"
+reviewer = "Karthik, 2026-11-24"
 
 [[waiver]]
 id       = "CT-STATHI-dma_top"
@@ -246,7 +246,7 @@ match    = "^(stat\\[117\\]:0\\->1|stat\\[117\\]:1\\->0|stat\\[118\\]:0\\->1|sta
 category = "constant"
 reason   = "STAT bits 31:22 are reserved (literal 0); bit 21 is ERRPHASE[2], and ERRPHASE takes only 0, 1 (read) and 2 (write)."
 evidence = "literal rtl/dma/dma_chan.sv:151 assign stat_o = {10'd0, errph_q, ...}; bit 21: PROVEN fv_dma_cov cov_prove (tb/dma/formal/cov_unreach.toml, tb/dma/formal/dma_cov_sva.sv) a_cov_errph_bit2"
-reviewer = "pending: Karthik"
+reviewer = "Karthik, 2026-11-24"
 
 [[waiver]]
 id       = "CT-STATVIEW-dma_apb_slave"
@@ -256,7 +256,7 @@ match    = "^(stat_a\\[0\\]\\[21\\]:0\\->1|stat_a\\[0\\]\\[21\\]:1\\->0|stat_a\\
 category = "constant"
 reason   = "STAT is 21 bits: bits 31:21 of each channel's STAT view read 0."
 evidence = "literal rtl/dma/dma_chan.sv assign stat_o = {errph_q, err_q, comp_q, active, rem_q} (21 bits)"
-reviewer = "pending: Karthik"
+reviewer = "Karthik, 2026-11-24"
 
 [[waiver]]
 id       = "CT-STEP-dma_chan"
@@ -266,5 +266,5 @@ match    = "^(step\\[10\\]:0\\->1|step\\[10\\]:1\\->0|step\\[11\\]:0\\->1|step\\
 category = "constant"
 reason   = "The address step is 1, 2 or 4 (SIZE 3 is refused, F03): bits 31:3 are 0."
 evidence = "literal rtl/dma/dma_chan.sv:76"
-reviewer = "pending: Karthik"
+reviewer = "Karthik, 2026-11-24"
 

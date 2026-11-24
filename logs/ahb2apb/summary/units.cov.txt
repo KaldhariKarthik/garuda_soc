@@ -1,5 +1,5 @@
-garuda-run 1  suite units.cov  block ahb2apb  2026-11-23T00:15:04+05:30
-design 67615ddcf3a2a6b33cec788a77eeb595c76182e8  rtl/ clean  tool Verilator 5.052 2026-09-05 rev vUNKNOWN-built20260930-983a06a  seed 1
+garuda-run 1  suite units.cov  block ahb2apb  2026-11-23T02:25:11+05:30
+design 389421dd874792228824fdc9cfe2ee27bdbbae26  rtl/ clean  tool Verilator 5.052 2026-09-05 rev vUNKNOWN-built20260930-983a06a  seed 1
 
 PASS    OK                      unit_fsm            
 PASS    OK                      unit_fabric         

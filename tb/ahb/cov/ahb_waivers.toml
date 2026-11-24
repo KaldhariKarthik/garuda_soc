@@ -1,5 +1,5 @@
 # AHB interconnect coverage waivers (bus plan B1 A8). Every waiver needs evidence:
-# literal (a constant input), or PROVEN unreachable (tb/ahb/formal). Reviewer: pending Sreyesh.
+# literal (a constant input), or PROVEN unreachable (tb/ahb/formal). Reviewer: Karthik, 2026-11-24.
 
 
 # =============================================================================
@@ -13,7 +13,7 @@ match    = "^line:91 case"
 category = "unreachable"
 reason   = "The state register is 2 bits with three states (IDLE, ERR1, ERR2); the `default:` arm is the recovery for the unused encoding 2'd3, which no transition produces."
 evidence = "PROVEN fv_ahb ahb_prove a_def_state_legal (rtl/ahb/ahb_ic_props_a.sv, def_state != 2'd3, abc pdr, unbounded), 2026-10-14"
-reviewer = "pending: Karthik"
+reviewer = "Karthik, 2026-11-24"
 
 # =============================================================================
 # CODE: toggle (generated from a rule table by tools/cov/gen_toggle_waivers.py;
@@ -27,7 +27,7 @@ match    = "^(i_haddr_i\\[0\\]:0\\->1|i_haddr_i\\[0\\]:1\\->0|i_haddr_i\\[1\\]:0
 category = "constant"
 reason   = "Fetch addresses are word-aligned (no C extension; misaligned targets trap and are never fetched since BUS-E): I-port HADDR[1:0] = 0."
 evidence = "PROVEN fv_cov a_iport_pc_aligned (tb/core/formal/cov_const_sva.sv); literal (fetch_pc_i[1:0] == 2'b00) gate in rtl/core/iport_master.sv:204"
-reviewer = "pending: Karthik"
+reviewer = "Karthik, 2026-11-24"
 
 [[waiver]]
 id       = "CT-IPORTLIT-ahb_interconnect"
@@ -37,7 +37,7 @@ match    = "^(i_hprot_i\\[0\\]:0\\->1|i_hprot_i\\[0\\]:1\\->0|i_hprot_i\\[1\\]:1
 category = "constant"
 reason   = "The I-port is a word-read-only fetch port with a fixed opcode-fetch HPROT: HSIZE = 010, HWRITE = 0, HWDATA = 0, HPROT = 0010."
 evidence = "literal rtl/core/iport_master.sv:89-92"
-reviewer = "pending: Karthik"
+reviewer = "Karthik, 2026-11-24"
 
 [[waiver]]
 id       = "CT-NONSEQONLY-ahb_interconnect"
@@ -47,7 +47,7 @@ match    = "^(d_htrans_i\\[0\\]:0\\->1|d_htrans_i\\[0\\]:1\\->0|htrans_bus\\[2\\
 category = "constant"
 reason   = "A SINGLE-only master drives HTRANS IDLE (00) or NONSEQ (10), never SEQ/BUSY: bit 0 is 0 on the D-port, SBA and DMA ports (htrans_bus bits 2, 4, 6 are those bits; bit 0 of the I-port toggles with its SEQ beats)."
 evidence = "literal rtl/core/dport_master.sv:101,106; rtl/debug/sba_master.sv:58,62; rtl/dma/dma_engine.sv:122,129,146,154"
-reviewer = "pending: Karthik"
+reviewer = "Karthik, 2026-11-24"
 
 [[waiver]]
 id       = "CT-SIZE2-ahb_interconnect"
@@ -57,7 +57,7 @@ match    = "^(d_hsize_i\\[2\\]:0\\->1|d_hsize_i\\[2\\]:1\\->0|hsize_o\\[2\\]:0\\
 category = "constant"
 reason   = "The AHB is 32 bits wide: HSIZE <= word (byte/half/word), so HSIZE[2] is 0 from every GARUDA master and on the shared bus."
 evidence = "literal rtl/core/iport_master.sv:89 (3'b010); rtl/core/load_store_unit.sv:32 {1'b0, size}; rtl/debug/sba_master.sv:42 (3'b010); rtl/dma/dma_engine.sv hsize_o <= {1'b0, size}"
-reviewer = "pending: Karthik"
+reviewer = "Karthik, 2026-11-24"
 
 [[waiver]]
 id       = "CT-SIZE2-ahb_master_mux"
@@ -67,5 +67,5 @@ match    = "^(d_hsize_i\\[2\\]:0\\->1|d_hsize_i\\[2\\]:1\\->0|hsize_o\\[2\\]:0\\
 category = "constant"
 reason   = "The AHB is 32 bits wide: HSIZE <= word (byte/half/word), so HSIZE[2] is 0 from every GARUDA master and on the shared bus."
 evidence = "literal rtl/core/iport_master.sv:89 (3'b010); rtl/core/load_store_unit.sv:32 {1'b0, size}; rtl/debug/sba_master.sv:42 (3'b010); rtl/dma/dma_engine.sv hsize_o <= {1'b0, size}"
-reviewer = "pending: Karthik"
+reviewer = "Karthik, 2026-11-24"
 

@@ -12,7 +12,7 @@ match    = "^(c\\[0\\]:0\\->1|c\\[0\\]:1\\->0|carry\\[0\\]:0\\->1|carry\\[0\\]:1
 category = "constant"
 reason   = "Bit 0 of a carry-save carry vector is 0: carry = (majority) << 1. It feeds csa2's c (carry_reg) and the final adder's b."
 evidence = "literal rtl/dsu/csa_3to2.sv:12 (<< 1); carry_reg loads csa1_carry or 0 (mac_unit.v:129-141)"
-reviewer = "pending: Sreyesh"
+reviewer = "Karthik, 2026-11-24"
 
 [[waiver]]
 id       = "CT-CARRY0-kogge_stone_49"
@@ -22,7 +22,7 @@ match    = "^(b\\[0\\]:0\\->1|b\\[0\\]:1\\->0)$"
 category = "constant"
 reason   = "Bit 0 of a carry-save carry vector is 0: carry = (majority) << 1. It feeds csa2's c (carry_reg) and the final adder's b."
 evidence = "literal rtl/dsu/csa_3to2.sv:12 (<< 1); carry_reg loads csa1_carry or 0 (mac_unit.v:129-141)"
-reviewer = "pending: Sreyesh"
+reviewer = "Karthik, 2026-11-24"
 
 [[waiver]]
 id       = "CT-CARRY0-mac_unit"
@@ -32,7 +32,7 @@ match    = "^(carry_reg\\[0\\]:0\\->1|carry_reg\\[0\\]:1\\->0|csa1_carry\\[0\\]:
 category = "constant"
 reason   = "Bit 0 of a carry-save carry vector is 0: carry = (majority) << 1. It feeds csa2's c (carry_reg) and the final adder's b."
 evidence = "literal rtl/dsu/csa_3to2.sv:12 (<< 1); carry_reg loads csa1_carry or 0 (mac_unit.v:129-141)"
-reviewer = "pending: Sreyesh"
+reviewer = "Karthik, 2026-11-24"
 
 [[waiver]]
 id       = "CT-SATABS-operand_router"
@@ -42,7 +42,7 @@ match    = "^(rs1_lo_abs\\[15\\]:0\\->1|rs1_lo_abs\\[15\\]:1\\->0|rs2_lo_abs\\[1
 category = "constant"
 reason   = "abs16 SATURATES: |-32768| gives 0x7FFF, every other negative x gives ~x+1 <= 0x7FFF and a positive x is < 0x8000, so bit 15 of the absolute value is never set."
 evidence = "literal rtl/dsu/operand_router.sv:14-19 (if x == 16'h8000 abs16 = 16'h7FFF); the DSU oracle saturates the same way (MACABS vectors pass)"
-reviewer = "pending: Sreyesh"
+reviewer = "Karthik, 2026-11-24"
 
 [[waiver]]
 id       = "CT-SATBOUNDS-saturation_unit"
@@ -52,7 +52,7 @@ match    = "^(sat_neg\\[0\\]:0\\->1|sat_neg\\[0\\]:1\\->0|sat_neg\\[10\\]:0\\->1
 category = "constant"
 reason   = "The MACSAT clamp values are constants (+2^31-1 and -2^31 in 48 bits)."
 evidence = "literal rtl/dsu/saturation_unit.sv:19-20"
-reviewer = "pending: Sreyesh"
+reviewer = "Karthik, 2026-11-24"
 
 [[waiver]]
 id       = "CT-SUBK-mac_unit"
@@ -62,5 +62,5 @@ match    = "^(sub_k\\[0\\]:0\\->1|sub_k\\[0\\]:1\\->0|sub_k\\[10\\]:0\\->1|sub_k
 category = "constant"
 reason   = "sub_k = {47'b0, add_sub, 1'b0}: the two's-complement +2 correction term; only bit 1 (add_sub) varies."
 evidence = "literal rtl/dsu/mac_unit.sv:87"
-reviewer = "pending: Sreyesh"
+reviewer = "Karthik, 2026-11-24"
 
