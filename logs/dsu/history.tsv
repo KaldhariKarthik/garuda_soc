@@ -557,3 +557,9 @@ date	sha	rtl_dirty	suite	test	seed	verdict	class	detail
 2026-11-22T22:13:05+05:30	67615ddcf3a2	False	model.cov	tb_dsu_top_ovf_fx	1	PASS	OK	
 2026-11-22T22:13:05+05:30	67615ddcf3a2	False	model.cov	tb_dsu_top_ovf_fy	1	PASS	OK	
 2026-11-22T22:13:05+05:30	67615ddcf3a2	False	model.cov	tb_dsu_top_ovf_mag	1	PASS	OK	
+2026-11-23T02:14:39+05:30	389421dd8747	False	model.cov	tb_dsu_top	1	PASS	OK	
+2026-11-23T02:14:39+05:30	389421dd8747	False	model.cov	tb_dsu_top_clamp	1	PASS	OK	
+2026-11-23T02:14:39+05:30	389421dd8747	False	model.cov	tb_dsu_top_10k	1	PASS	OK	
+2026-11-23T02:14:39+05:30	389421dd8747	False	model.cov	tb_dsu_top_ovf_fx	1	PASS	OK	
+2026-11-23T02:14:39+05:30	389421dd8747	False	model.cov	tb_dsu_top_ovf_fy	1	PASS	OK	
+2026-11-23T02:14:39+05:30	389421dd8747	False	model.cov	tb_dsu_top_ovf_mag	1	PASS	OK	

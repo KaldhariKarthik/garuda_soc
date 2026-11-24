@@ -13,7 +13,7 @@
 #
 # A rule not listed is ON in both scopes. An OFF row whose rule fires nowhere fails the gate
 # (stale). Findings of ON rules are fixed, or excepted per line in hal_exceptions.tsv.
-# Approved by: Karthik (pending, review 2026-11-20).
+# Approved by: Karthik, 2026-11-24 (reviewed 2026-11-20).
 #
 # ---- information only: HAL reports a fact, not a defect -----------------------------------------
 FFASRT	off	off	info	Notes every flop with an asynchronous reset. Asynchronous assert, synchronous release is the chip's reset style (D-14, D-36).	JasperGold RDC (flow/2_static/cdc), reset_ctrl formal, RST* rules stay on

@@ -1,6 +1,6 @@
 # GARUDA SoC: coverage by block
 
-Written by `tools/gen/cov_chart.py` on 2026-11-21 from IMC 15.2 reports, tree `9910e6c`. No figure here is typed by hand: each is a covered/total pair IMC printed, added over the modules of the block. To make it again: `make cov_chart`.
+Written by `tools/gen/cov_chart.py` on 2026-11-23 from IMC 15.2 reports, tree `389421d`. No figure here is typed by hand: each is a covered/total pair IMC printed, added over the modules of the block. To make it again: `make cov_chart`.
 
 ![coverage by block](coverage_by_block.svg)
 
@@ -14,7 +14,7 @@ Written by `tools/gen/cov_chart.py` on 2026-11-21 from IMC 15.2 reports, tree `9
 
 | Block | Track | Measured on | Statement | Expression | Toggle | FSM | Functional | Assertions triggered | Waivers |
 |---|---|---|---|---|---|---|---|---|---|
-| RV32IM core | A | all directed tests, merged (no waivers applied here); **signed off on Verilator: `cov_core_report` PASS** | 100.0% (290/290) | 100.0% (85/85) | 95.7% (8551/8931) | none | 94.2% (1786/1895) | 100.0% (138/138) | 62, in `tb/core/cov/core_waivers.toml` (Verilator sign-off) |
+| RV32IM core | A | all directed tests, merged (no waivers applied here); **signed off on Verilator: `cov_core_report` PASS** | 100.0% (290/290) | 100.0% (85/85) | 95.7% (8551/8931) | none | 99.8% (1891/1895) | 100.0% (138/138) | 62, in `tb/core/cov/core_waivers.toml` (Verilator sign-off) |
 | DSU | A | all directed tests, merged (no waivers applied here); **signed off on Verilator: `cov_dsu_report` PASS** | 100.0% (63/63) | none | 95.9% (3537/3689) | none | 59.7% (191/320) | none | 6, in `tb/dsu/cov/dsu_waivers.toml` (Verilator sign-off) |
 | AHB interconnect | A | all directed tests, merged (no waivers applied here); **signed off on Verilator: `cov_ahb_report` PASS** | 100.0% (78/78) | 100.0% (9/9) | 92.5% (1300/1405) | 100.0% (7/7) | 71.8% (102/142) | 97.3% (36/37) | 6, in `tb/ahb/cov/ahb_waivers.toml` (Verilator sign-off) |
 | AHB to APB bridge | A | all directed tests, merged (no waivers applied here); **signed off on Verilator: `cov_apb_report` PASS** | 100.0% (53/53) | 100.0% (6/6) | 83.4% (1074/1287) | none | 38.4% (53/138) | 96.7% (29/30) | 7, in `tb/ahb2apb/cov/ahb2apb_waivers.toml` (Verilator sign-off) |
@@ -78,12 +78,12 @@ Measured on all directed tests merged, per module. No waiver applied.
 | `pipe_ctrl` | none | none | 98.1% (153/156) | none |
 | **whole block** | 100.0% (290/290) | 100.0% (85/85) | 95.7% (8551/8931) | none |
 
-Functional coverage: 94.2% (1786/1895).
+Functional coverage: 99.8% (1891/1895).
 
 | Covergroups of | Bins covered |
 |---|---|
 | garuda_cov (tb_boot: ISA and sanity programs; chip programs) | 100.0% (224/224) |
-| garuda_core_cov_ext (tb_boot: ISA and sanity programs; chip programs) | 42.0% (76/181) |
+| garuda_core_cov_ext (tb_boot: ISA and sanity programs; chip programs) | 100.0% (181/181) |
 | unit_alu | 100.0% (26/26) |
 | unit_alu_unit | 100.0% (152/152) |
 | unit_branch_predict | 100.0% (27/27) |
