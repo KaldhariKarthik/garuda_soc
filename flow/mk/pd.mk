@@ -12,6 +12,7 @@
 #   make pd_sta V=... [PD_STAGE=route|cts]   STA of all four DIVSEL scenarios
 #   make pd_skew V=...        clock-tree latency and skew after CTS
 #   make pd_margin_sweep V=... [PD_MODE=div2]   routed hold/setup slack vs hold uncertainty and OCV
+#   make pd_fmax_sweep V=...  routed reg-to-reg setup slack as the refclk period shrinks
 #   make pd_phase V=...       launch/capture edges of every clock crossing
 #   make pd_shot V=... [PD_VIEW=all|routing|30,40]   PNG of the final GDS
 #   make pd_qor V=...         one page: outcome, timing per mode, area, power, DRC, stages
@@ -28,7 +29,7 @@ PD_FROM    ?=
 # corners (PD-13): make pd_pnr V=r PD_CORNERS="WC TC BC" [PD_SAIF=<activity.saif>]
 export PD_CORNERS PD_MM_SCENES MMHOLD_MARGIN PD_SAIF
 
-.PHONY: help_pd pd_need_v pd_stage_shots pd_pnr pd_pnr_dry pd_mmhold pd_sta pd_margin_sweep pd_skew pd_phase pd_shot pd_qor pd_runs pd_check
+.PHONY: help_pd pd_need_v pd_stage_shots pd_pnr pd_pnr_dry pd_mmhold pd_sta pd_margin_sweep pd_fmax_sweep pd_skew pd_phase pd_shot pd_qor pd_runs pd_check
 
 help_pd:
 	@echo "  ---- physical design, ASAP7 (exploratory; V=<ORFS variant>) ----"
@@ -38,6 +39,7 @@ help_pd:
 	@echo "  make pd_sta V=r      -- STA of every DIVSEL scenario (PD_STAGE=route or cts)"
 	@echo "  make pd_skew V=r     -- clock latency and skew after CTS"
 	@echo "  make pd_margin_sweep V=r -- routed slack vs hold uncertainty and OCV, each corner"
+	@echo "  make pd_fmax_sweep V=r   -- maximum hclk per corner on the routed layout"
 	@echo "  make pd_phase V=r    -- STA launch/capture edges of every clock crossing"
 	@echo "  make pd_shot V=r     -- PNG of the GDS (PD_VIEW=all, routing or GDS layers)"
 	@echo "  make pd_stage_shots V=r -- layout PNG at each stage: floorplan, placement, global route, route"
@@ -64,6 +66,9 @@ pd_sta: pd_need_v
 
 pd_margin_sweep: pd_need_v
 	@$(PD_SCRIPTS)/run_margin_sweep.sh $(V) $(or $(PD_MODE),div2)
+
+pd_fmax_sweep: pd_need_v
+	@$(PD_SCRIPTS)/run_fmax_sweep.sh $(V) $(or $(PD_MODE),div2)
 
 pd_skew: pd_need_v
 	@$(PD_SCRIPTS)/run_skew.sh $(V)
