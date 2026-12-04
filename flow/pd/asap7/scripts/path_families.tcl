@@ -4,7 +4,10 @@
 #
 # env (run_path_families.sh): ODB, SPEF, SDC, LIB_FILES, ADDITIONAL_LIBS,
 #      PLATFORM_DIR, CORNER_TAG, PF_PATHS (paths to examine, e.g. 5000),
-#      PF_DEPTH (hierarchy levels that name a block, e.g. 3).
+#      PF_DEPTH (hierarchy levels that name a block, e.g. 3),
+#      PF_EXCLUDE (optional: cell name patterns, e.g. "*u_shim.*"; paths that
+#      start at these cells are not counted, to see what limits the clock
+#      behind them).
 #
 # A block is the first PF_DEPTH levels of the instance name, so
 # u_soc.u_core.u_if.u_pc_gen.fetch_pc_o[21] is u_soc.u_core.u_if at depth 3.
@@ -27,6 +30,13 @@ proc pf_block {pin depth} {
     return [join [lrange [split $inst .] 0 [expr {$depth - 1}]] .]
 }
 set regs [all_registers]
+if {[info exists ::env(PF_EXCLUDE)] && $::env(PF_EXCLUDE) ne ""} {
+    foreach pat $::env(PF_EXCLUDE) {
+        set cells [get_cells -quiet $pat]
+        puts "=== exclude $pat: [llength $cells] cells"
+        if {[llength $cells]} { set_false_path -from $cells }
+    }
+}
 set depth $::env(PF_DEPTH)
 array set worst {}
 array set count {}
