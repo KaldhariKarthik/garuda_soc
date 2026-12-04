@@ -14,6 +14,8 @@ import pathlib
 HERE = pathlib.Path(__file__).resolve().parent
 
 REFCLK_PS = 2000          # 500 MHz: ADR-0001, CLKRST R-1, yaml clocks.refclk
+# Experiments only (not the chip): GEN_REFCLK_PS overrides the refclk period and
+# GEN_OUTDIR the output folder, e.g. hclk500/ for a 1 GHz refclk (hclk 500 MHz at DIV2).
 TCK_PS = 50000            # <= 20 MHz: yaml clocks.tck.freq_mhz_max
 IO_PCT = 0.30             # PROVISIONAL I/O budget, see section 7 of the output
 DERIVED_UNC_PS = 150      # ASSUMPTION: derived-clock setup uncertainty (= refclk's PHYS 5.2 value)
@@ -189,19 +191,23 @@ set_false_path -from [get_ports i2c_sda_i] -to [get_pins {{u_i2c.u_sync.g_line?1
 
 
 def main():
+    import os
+    refclk = int(os.environ.get("GEN_REFCLK_PS", REFCLK_PS))
+    out = pathlib.Path(os.environ.get("GEN_OUTDIR", HERE))
+    out.mkdir(parents=True, exist_ok=True)
     for div, (sel, leg) in MODES.items():
-        hclk_ps = REFCLK_PS * div
+        hclk_ps = refclk * div
         pclk_ps = hclk_ps * 2
         text = TEMPLATE.format(
             div=div, sel=sel, primary="  -- PRIMARY TARGET" if div == 2 else "",
-            refclk=REFCLK_PS, tck=TCK_PS, leg=leg,
+            refclk=refclk, tck=TCK_PS, leg=leg,
             qn0=1 - int(sel[1]), qn1=1 - int(sel[0]),
             hclk_ps=hclk_ps, io_pct=IO_PCT, unc=DERIVED_UNC_PS,
             hunc=HOLD_UNC_PS, ocv_early=OCV_EARLY, ocv_late=OCV_LATE,
             h_edges=f"1 {1 + div} {1 + 2 * div}",
             p_edges=f"1 {1 + 2 * div} {1 + 4 * div}",
             tck_io=int(TCK_PS * IO_PCT), pclk_io=int(pclk_ps * IO_PCT))
-        (HERE / f"garuda_div{div}.sdc").write_text(text)
+        (out / f"garuda_div{div}.sdc").write_text(text)
         print(f"garuda_div{div}.sdc: hclk {hclk_ps} ps, pclk {pclk_ps} ps")
 
 
