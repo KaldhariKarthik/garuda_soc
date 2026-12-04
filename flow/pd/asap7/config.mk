@@ -64,7 +64,8 @@ export VERILOG_DEFINES = $(shell cd $(GARUDA_ROOT) && python3 scripts/expand_fil
 # Constraints (ASAP7 time unit = 1 ps): the implementation is driven by the
 # PRIMARY scenario, DIV2. The other DIVSEL modes are checked by separate STA
 # runs on the routed database (flow/constraints/asap7/garuda_div{4,8,16}.sdc).
-export SDC_FILE = $(GARUDA_ROOT)/flow/constraints/asap7/garuda_div2.sdc
+# PD_SDC_DIR (pd_env.sh) selects another constraint set, e.g. hclk500/ for experiments
+export SDC_FILE = $(or $(PD_SDC_DIR),$(GARUDA_ROOT)/flow/constraints/asap7)/garuda_div2.sdc
 
 # Floorplan (EXPLORATORY; approved 2026-10-13: 320 x 300 um start, up to
 # 380 x 340 um if channels, the power grid or congestion need it; every
