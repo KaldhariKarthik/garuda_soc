@@ -203,11 +203,14 @@ own clear won.
 ### 7.1 Instruction set
 
 All in the Custom-0 opcode space (`0x0B`), distinguished by `funct3` and `funct7`.
+Ten instructions: nine R-type (`funct3` = 000, `funct5` 0 to 8) and `MACSHIFT` (I-type,
+`funct3` = 001). Every one names its accumulator in its own `acc_sel` field (§7.2); there is no
+separate select instruction. *(Corrected 2026-12-08: the table had a `MAC_SEL acc` row; `MAC_SEL` is
+the RTL's name for the `MAC` encoding, `rtl/dsu/dsu_pkg.sv`.)*
 
 | Instruction | Operation | Result | Cycles |
 |---|---|---|---|
-| `MAC_SEL acc` | Select the target accumulator | — | 1 |
-| `MAC rs1, rs2` | `acc += rs1[15:0] × rs2[15:0]` | — | 1 |
+| `MAC rs1, rs2` (funct5 0, `FUNCT5_MAC_SEL` in the RTL) | `acc += rs1[15:0] × rs2[15:0]` | — | 1 |
 | `MACSUB rs1, rs2` | `acc -= rs1[15:0] × rs2[15:0]` | — | 1 |
 | `MACDOT rs1, rs2` | `acc += rs1[15:0] × rs2[15:0] + rs1[31:16] × rs2[31:16]` (both products into the selected accumulator) | — | 1 |
 | `MACCLEAR` | `acc = 0`; overflow flag unchanged | — | 1 |
@@ -336,12 +339,13 @@ mechanism (`GARUDA-DEBUG-SPEC-001` §6.8).
 
 ### 7.7 Clock gating
 
-**[N-7.20]** The DSU is inside the core's WFI clock gate, and additionally gated by
-`dsu_idle` — no Custom-0 instruction in EX and no interlock pending.
+**[N-7.20]** The DSU has no clock gate of its own. It is clocked by the core's `gclk`, the output
+of the core's root clock gate (`GARUDA-CORE-SPEC-001` [N-7.28]), so it stops with the core and
+at no other time. Its registers hold their value through write enables (`acc_we` in
+`mac_unit`). *(Corrected 2026-12-08, AUD-12 item 2: this note and [N-7.21] described a second
+gate driven by a `dsu_idle` signal; neither exists in `rtl/dsu`.)*
 
-**[N-7.21]** `dsu_idle` is derived in `dsu_decode` from `dsu_valid_i` and the interlock state,
-both of which are already registered. It is not a second opinion about pipeline state, so it
-does not fall foul of `GARUDA-CORE-SPEC-001` [N-7.29].
+**[N-7.21]** Withdrawn 2026-12-08 (AUD-12 item 2): there is no `dsu_idle` signal.
 
 **[N-7.22]** The accumulators must retain their values while gated, so they are not reset by
 the gate and the gate is enable-based, never a reset. An accumulator cleared by entering an
@@ -496,7 +500,7 @@ a_single_cycle: assert property (
 | Req | Test | Oracle | Coverage goal | Status |
 |---|---|---|---|---|
 | R-1 | `t_dsu_mac` | each accumulator accumulates correctly | all 3 | **passing** |
-| R-2 | `t_dsu_decode` | all 9 instructions decode and execute | 9/9 | **passing** |
+| R-2 | `tb_dsu_decoder_spec` (every encoding), `t_dsu` (execution) | all 10 instructions decode and execute | 10/10 | passing on Verilator; Cadence (irun) rerun open, 2026-12-08. *(The test name `t_dsu_decode` cited here before did not exist.)* |
 | R-3 | `t_dsu_qformat` | Q1.15 × Q1.15 → Q2.30 → Q18.30 against a Python golden model | ≥10⁴ random operand pairs | **new** |
 | R-3 | `t_dsu_qformat_edge` | ±1.0−ε, ±smallest, zero, and all sign combinations | all 9 combinations | **new** |
 | R-4 | `t_dsu_saturate` | positive and negative saturation; no wrap | both directions | extend |
