@@ -17,6 +17,8 @@ PASSED=()
 # ---- bench tb_dsu_top  (tb/dsu/filelist_dsu_top.f, 7 tests)
 cat > $D/tb_dsu_top_tb_dsu_filelist_dsu_top_f.f <<'EOF'
 +incdir+rtl/dsu
+rtl/common/garuda_pkg.sv
+rtl/dsu/dsu_pkg.sv
 rtl/dsu/csa_3to2.sv
 rtl/dsu/kogge_stone_49.sv
 rtl/dsu/mult_16x16.sv
@@ -31,7 +33,10 @@ rtl/dsu/overflow_flag.sv
 rtl/dsu/dsu_stall.sv
 rtl/dsu/dsu_decoder.sv
 rtl/dsu/dsu_top.sv
+rtl/dsu/dsu_sva.sv
+rtl/dsu/dsu_arith_sva.sv
 rtl/dsu/dsu_props_a.sv
+tb/dsu/dsu_cov.sv
 tb/dsu/dsu_cov_vplan.sv
 tb/dsu/tb_dsu_top.sv
 EOF
@@ -51,6 +56,7 @@ cat > $D/tb_top_tb_core_filelist_decode_control_f.f <<'EOF'
 +incdir+rtl/common
 +incdir+rtl/core
 +define+GARUDA_REAL_RTL
+rtl/common/garuda_pkg.sv
 rtl/core/decode_control.sv
 tb/core/tb_decode_control.sv
 EOF
@@ -64,6 +70,7 @@ cat > $D/tb_top_tb_core_filelist_imm_gen_f.f <<'EOF'
 +incdir+rtl/common
 +incdir+rtl/core
 +define+GARUDA_REAL_RTL
+rtl/common/garuda_pkg.sv
 rtl/core/imm_gen.sv
 tb/core/tb_imm_gen.sv
 EOF
@@ -77,6 +84,7 @@ cat > $D/tb_top_tb_core_filelist_reg_file_f.f <<'EOF'
 +incdir+rtl/common
 +incdir+rtl/core
 +define+GARUDA_REAL_RTL
+rtl/common/garuda_pkg.sv
 rtl/core/regfile.sv
 tb/core/tb_reg_file.sv
 EOF
@@ -90,6 +98,7 @@ cat > $D/tb_top_tb_core_filelist_branch_predict_f.f <<'EOF'
 +incdir+rtl/common
 +incdir+rtl/core
 +define+GARUDA_REAL_RTL
+rtl/common/garuda_pkg.sv
 rtl/core/branch_predict.sv
 tb/core/tb_branch_predict.sv
 EOF
@@ -99,16 +108,17 @@ if [ $ONLY_COMPILE = 0 ]; then
 fi
 
 # ---- bench tb_top  (tb/core/filelist_hazard_fwd_unit.f, 1 tests)
-cat > $D/tb_top_tb_core_filelist_hazard_forward_unit_f.f <<'EOF'
+cat > $D/tb_top_tb_core_filelist_hazard_fwd_unit_f.f <<'EOF'
 +incdir+rtl/common
 +incdir+rtl/core
 +define+GARUDA_REAL_RTL
+rtl/common/garuda_pkg.sv
 rtl/core/hazard_fwd_unit.sv
 tb/core/tb_hazard_forward_unit.sv
 EOF
-irun -64bit -sv -elaborate -access +r -timescale 1ns/1ps -f $D/tb_top_tb_core_filelist_hazard_forward_unit_f.f -top tb_top -nclibdirname $D/INCA_tb_top_tb_core_filelist_hazard_forward_unit_f $COV -l $D/tb_top_tb_core_filelist_hazard_forward_unit_f.compile.log || { echo "COMPILE FAILED: tb_top_tb_core_filelist_hazard_forward_unit_f (see $D/tb_top_tb_core_filelist_hazard_forward_unit_f.compile.log)"; }
+irun -64bit -sv -elaborate -access +r -timescale 1ns/1ps -f $D/tb_top_tb_core_filelist_hazard_fwd_unit_f.f -top tb_top -nclibdirname $D/INCA_tb_top_tb_core_filelist_hazard_fwd_unit_f $COV -l $D/tb_top_tb_core_filelist_hazard_fwd_unit_f.compile.log || { echo "COMPILE FAILED: tb_top_tb_core_filelist_hazard_fwd_unit_f (see $D/tb_top_tb_core_filelist_hazard_fwd_unit_f.compile.log)"; }
 if [ $ONLY_COMPILE = 0 ]; then
-  irun -64bit -R -nclibdirname $D/INCA_tb_top_tb_core_filelist_hazard_forward_unit_f -covworkdir $D/cov_work -covdesign dsu -covtest units__U_hazard_forward_unit -svseed 1  -l $D/units__U_hazard_forward_unit.log > /dev/null 2>&1; if grep -Eq 'ALL CHECKS PASSED|^ RESULT: PASSED' $D/units__U_hazard_forward_unit.log; then v=PASS; PASSED+=("$D/cov_work/scope/units__U_hazard_forward_unit"); else v=FAIL; fi; echo -e "tb_top_tb_core_filelist_hazard_forward_unit_f\tunits__U_hazard_forward_unit\t$v\t$D/units__U_hazard_forward_unit.log" >> "$D/runs.tsv"
+  irun -64bit -R -nclibdirname $D/INCA_tb_top_tb_core_filelist_hazard_fwd_unit_f -covworkdir $D/cov_work -covdesign dsu -covtest units__U_hazard_forward_unit -svseed 1  -l $D/units__U_hazard_forward_unit.log > /dev/null 2>&1; if grep -Eq 'ALL CHECKS PASSED|^ RESULT: PASSED' $D/units__U_hazard_forward_unit.log; then v=PASS; PASSED+=("$D/cov_work/scope/units__U_hazard_forward_unit"); else v=FAIL; fi; echo -e "tb_top_tb_core_filelist_hazard_fwd_unit_f\tunits__U_hazard_forward_unit\t$v\t$D/units__U_hazard_forward_unit.log" >> "$D/runs.tsv"
 fi
 
 # ---- bench tb_top  (tb/core/filelist_id_stage.f, 1 tests)
@@ -116,6 +126,7 @@ cat > $D/tb_top_tb_core_filelist_id_stage_f.f <<'EOF'
 +incdir+rtl/common
 +incdir+rtl/core
 +define+GARUDA_REAL_RTL
+rtl/common/garuda_pkg.sv
 rtl/core/decode_control.sv
 rtl/core/imm_gen.sv
 rtl/core/regfile.sv
@@ -133,6 +144,7 @@ fi
 cat > $D/tb_top_tb_core_filelist_garuda_pc_gen_f.f <<'EOF'
 +incdir+rtl/common
 +incdir+rtl/core
+rtl/common/garuda_pkg.sv
 rtl/core/garuda_pc_gen.sv
 tb/core/garuda_tb_pkg.sv
 tb/core/tb_garuda_pc_gen.sv
@@ -143,35 +155,38 @@ if [ $ONLY_COMPILE = 0 ]; then
 fi
 
 # ---- bench tb_top  (tb/core/filelist_prefetch_buf.f, 1 tests)
-cat > $D/tb_top_tb_core_filelist_garuda_prefetch_buffer_f.f <<'EOF'
+cat > $D/tb_top_tb_core_filelist_prefetch_buf_f.f <<'EOF'
 +incdir+rtl/common
 +incdir+rtl/core
+rtl/common/garuda_pkg.sv
 rtl/core/prefetch_buf.sv
 tb/core/garuda_tb_pkg.sv
 tb/core/tb_garuda_prefetch_buffer.sv
 EOF
-irun -64bit -sv -elaborate -access +r -timescale 1ns/1ps -f $D/tb_top_tb_core_filelist_garuda_prefetch_buffer_f.f -top tb_top -nclibdirname $D/INCA_tb_top_tb_core_filelist_garuda_prefetch_buffer_f $COV -l $D/tb_top_tb_core_filelist_garuda_prefetch_buffer_f.compile.log || { echo "COMPILE FAILED: tb_top_tb_core_filelist_garuda_prefetch_buffer_f (see $D/tb_top_tb_core_filelist_garuda_prefetch_buffer_f.compile.log)"; }
+irun -64bit -sv -elaborate -access +r -timescale 1ns/1ps -f $D/tb_top_tb_core_filelist_prefetch_buf_f.f -top tb_top -nclibdirname $D/INCA_tb_top_tb_core_filelist_prefetch_buf_f $COV -l $D/tb_top_tb_core_filelist_prefetch_buf_f.compile.log || { echo "COMPILE FAILED: tb_top_tb_core_filelist_prefetch_buf_f (see $D/tb_top_tb_core_filelist_prefetch_buf_f.compile.log)"; }
 if [ $ONLY_COMPILE = 0 ]; then
-  irun -64bit -R -nclibdirname $D/INCA_tb_top_tb_core_filelist_garuda_prefetch_buffer_f -covworkdir $D/cov_work -covdesign dsu -covtest elements__E_garuda_prefetch_buffer -svseed 1  -l $D/elements__E_garuda_prefetch_buffer.log > /dev/null 2>&1; if grep -Eq 'ALL CHECKS PASSED|^ RESULT: PASSED' $D/elements__E_garuda_prefetch_buffer.log; then v=PASS; PASSED+=("$D/cov_work/scope/elements__E_garuda_prefetch_buffer"); else v=FAIL; fi; echo -e "tb_top_tb_core_filelist_garuda_prefetch_buffer_f\telements__E_garuda_prefetch_buffer\t$v\t$D/elements__E_garuda_prefetch_buffer.log" >> "$D/runs.tsv"
+  irun -64bit -R -nclibdirname $D/INCA_tb_top_tb_core_filelist_prefetch_buf_f -covworkdir $D/cov_work -covdesign dsu -covtest elements__E_garuda_prefetch_buffer -svseed 1  -l $D/elements__E_garuda_prefetch_buffer.log > /dev/null 2>&1; if grep -Eq 'ALL CHECKS PASSED|^ RESULT: PASSED' $D/elements__E_garuda_prefetch_buffer.log; then v=PASS; PASSED+=("$D/cov_work/scope/elements__E_garuda_prefetch_buffer"); else v=FAIL; fi; echo -e "tb_top_tb_core_filelist_prefetch_buf_f\telements__E_garuda_prefetch_buffer\t$v\t$D/elements__E_garuda_prefetch_buffer.log" >> "$D/runs.tsv"
 fi
 
 # ---- bench tb_top  (tb/core/filelist_iport_master.f, 1 tests)
-cat > $D/tb_top_tb_core_filelist_garuda_iport_ahb_master_f.f <<'EOF'
+cat > $D/tb_top_tb_core_filelist_iport_master_f.f <<'EOF'
 +incdir+rtl/common
 +incdir+rtl/core
+rtl/common/garuda_pkg.sv
 rtl/core/iport_master.sv
 tb/core/garuda_tb_pkg.sv
 tb/core/tb_garuda_iport_ahb_master.sv
 EOF
-irun -64bit -sv -elaborate -access +r -timescale 1ns/1ps -f $D/tb_top_tb_core_filelist_garuda_iport_ahb_master_f.f -top tb_top -nclibdirname $D/INCA_tb_top_tb_core_filelist_garuda_iport_ahb_master_f $COV -l $D/tb_top_tb_core_filelist_garuda_iport_ahb_master_f.compile.log || { echo "COMPILE FAILED: tb_top_tb_core_filelist_garuda_iport_ahb_master_f (see $D/tb_top_tb_core_filelist_garuda_iport_ahb_master_f.compile.log)"; }
+irun -64bit -sv -elaborate -access +r -timescale 1ns/1ps -f $D/tb_top_tb_core_filelist_iport_master_f.f -top tb_top -nclibdirname $D/INCA_tb_top_tb_core_filelist_iport_master_f $COV -l $D/tb_top_tb_core_filelist_iport_master_f.compile.log || { echo "COMPILE FAILED: tb_top_tb_core_filelist_iport_master_f (see $D/tb_top_tb_core_filelist_iport_master_f.compile.log)"; }
 if [ $ONLY_COMPILE = 0 ]; then
-  irun -64bit -R -nclibdirname $D/INCA_tb_top_tb_core_filelist_garuda_iport_ahb_master_f -covworkdir $D/cov_work -covdesign dsu -covtest elements__E_garuda_iport_ahb_master -svseed 1  -l $D/elements__E_garuda_iport_ahb_master.log > /dev/null 2>&1; if grep -Eq 'ALL CHECKS PASSED|^ RESULT: PASSED' $D/elements__E_garuda_iport_ahb_master.log; then v=PASS; PASSED+=("$D/cov_work/scope/elements__E_garuda_iport_ahb_master"); else v=FAIL; fi; echo -e "tb_top_tb_core_filelist_garuda_iport_ahb_master_f\telements__E_garuda_iport_ahb_master\t$v\t$D/elements__E_garuda_iport_ahb_master.log" >> "$D/runs.tsv"
+  irun -64bit -R -nclibdirname $D/INCA_tb_top_tb_core_filelist_iport_master_f -covworkdir $D/cov_work -covdesign dsu -covtest elements__E_garuda_iport_ahb_master -svseed 1  -l $D/elements__E_garuda_iport_ahb_master.log > /dev/null 2>&1; if grep -Eq 'ALL CHECKS PASSED|^ RESULT: PASSED' $D/elements__E_garuda_iport_ahb_master.log; then v=PASS; PASSED+=("$D/cov_work/scope/elements__E_garuda_iport_ahb_master"); else v=FAIL; fi; echo -e "tb_top_tb_core_filelist_iport_master_f\telements__E_garuda_iport_ahb_master\t$v\t$D/elements__E_garuda_iport_ahb_master.log" >> "$D/runs.tsv"
 fi
 
 # ---- bench tb_top  (tb/core/filelist_if_stage_top.f, 1 tests)
-cat > $D/tb_top_tb_core_filelist_garuda_if_stage_top_f.f <<'EOF'
+cat > $D/tb_top_tb_core_filelist_if_stage_top_f.f <<'EOF'
 +incdir+rtl/common
 +incdir+rtl/core
+rtl/common/garuda_pkg.sv
 rtl/core/garuda_pc_gen.sv
 rtl/core/iport_master.sv
 rtl/core/prefetch_buf.sv
@@ -179,28 +194,46 @@ rtl/core/if_stage_top.sv
 tb/core/garuda_tb_pkg.sv
 tb/core/tb_garuda_if_stage_top.sv
 EOF
-irun -64bit -sv -elaborate -access +r -timescale 1ns/1ps -f $D/tb_top_tb_core_filelist_garuda_if_stage_top_f.f -top tb_top -nclibdirname $D/INCA_tb_top_tb_core_filelist_garuda_if_stage_top_f $COV -l $D/tb_top_tb_core_filelist_garuda_if_stage_top_f.compile.log || { echo "COMPILE FAILED: tb_top_tb_core_filelist_garuda_if_stage_top_f (see $D/tb_top_tb_core_filelist_garuda_if_stage_top_f.compile.log)"; }
+irun -64bit -sv -elaborate -access +r -timescale 1ns/1ps -f $D/tb_top_tb_core_filelist_if_stage_top_f.f -top tb_top -nclibdirname $D/INCA_tb_top_tb_core_filelist_if_stage_top_f $COV -l $D/tb_top_tb_core_filelist_if_stage_top_f.compile.log || { echo "COMPILE FAILED: tb_top_tb_core_filelist_if_stage_top_f (see $D/tb_top_tb_core_filelist_if_stage_top_f.compile.log)"; }
 if [ $ONLY_COMPILE = 0 ]; then
-  irun -64bit -R -nclibdirname $D/INCA_tb_top_tb_core_filelist_garuda_if_stage_top_f -covworkdir $D/cov_work -covdesign dsu -covtest elements__E_garuda_if_stage_top -svseed 1  -l $D/elements__E_garuda_if_stage_top.log > /dev/null 2>&1; if grep -Eq 'ALL CHECKS PASSED|^ RESULT: PASSED' $D/elements__E_garuda_if_stage_top.log; then v=PASS; PASSED+=("$D/cov_work/scope/elements__E_garuda_if_stage_top"); else v=FAIL; fi; echo -e "tb_top_tb_core_filelist_garuda_if_stage_top_f\telements__E_garuda_if_stage_top\t$v\t$D/elements__E_garuda_if_stage_top.log" >> "$D/runs.tsv"
+  irun -64bit -R -nclibdirname $D/INCA_tb_top_tb_core_filelist_if_stage_top_f -covworkdir $D/cov_work -covdesign dsu -covtest elements__E_garuda_if_stage_top -svseed 1  -l $D/elements__E_garuda_if_stage_top.log > /dev/null 2>&1; if grep -Eq 'ALL CHECKS PASSED|^ RESULT: PASSED' $D/elements__E_garuda_if_stage_top.log; then v=PASS; PASSED+=("$D/cov_work/scope/elements__E_garuda_if_stage_top"); else v=FAIL; fi; echo -e "tb_top_tb_core_filelist_if_stage_top_f\telements__E_garuda_if_stage_top\t$v\t$D/elements__E_garuda_if_stage_top.log" >> "$D/runs.tsv"
 fi
 
 # ---- bench tb_top  (tb/core/filelist_alu_unit.f, 1 tests)
-cat > $D/tb_top_tb_core_filelist_alu_f.f <<'EOF'
+cat > $D/tb_top_tb_core_filelist_alu_unit_f.f <<'EOF'
 +incdir+rtl/common
 +incdir+rtl/core
+rtl/common/garuda_pkg.sv
+rtl/core/core_ex_pkg.sv
 rtl/core/alu_unit.sv
 tb/core/garuda_tb_pkg.sv
 tb/core/tb_alu.sv
 EOF
-irun -64bit -sv -elaborate -access +r -timescale 1ns/1ps -f $D/tb_top_tb_core_filelist_alu_f.f -top tb_top -nclibdirname $D/INCA_tb_top_tb_core_filelist_alu_f $COV -l $D/tb_top_tb_core_filelist_alu_f.compile.log || { echo "COMPILE FAILED: tb_top_tb_core_filelist_alu_f (see $D/tb_top_tb_core_filelist_alu_f.compile.log)"; }
+irun -64bit -sv -elaborate -access +r -timescale 1ns/1ps -f $D/tb_top_tb_core_filelist_alu_unit_f.f -top tb_top -nclibdirname $D/INCA_tb_top_tb_core_filelist_alu_unit_f $COV -l $D/tb_top_tb_core_filelist_alu_unit_f.compile.log || { echo "COMPILE FAILED: tb_top_tb_core_filelist_alu_unit_f (see $D/tb_top_tb_core_filelist_alu_unit_f.compile.log)"; }
 if [ $ONLY_COMPILE = 0 ]; then
-  irun -64bit -R -nclibdirname $D/INCA_tb_top_tb_core_filelist_alu_f -covworkdir $D/cov_work -covdesign dsu -covtest elements__E_alu -svseed 1  -l $D/elements__E_alu.log > /dev/null 2>&1; if grep -Eq 'ALL CHECKS PASSED|^ RESULT: PASSED' $D/elements__E_alu.log; then v=PASS; PASSED+=("$D/cov_work/scope/elements__E_alu"); else v=FAIL; fi; echo -e "tb_top_tb_core_filelist_alu_f\telements__E_alu\t$v\t$D/elements__E_alu.log" >> "$D/runs.tsv"
+  irun -64bit -R -nclibdirname $D/INCA_tb_top_tb_core_filelist_alu_unit_f -covworkdir $D/cov_work -covdesign dsu -covtest elements__E_alu -svseed 1  -l $D/elements__E_alu.log > /dev/null 2>&1; if grep -Eq 'ALL CHECKS PASSED|^ RESULT: PASSED' $D/elements__E_alu.log; then v=PASS; PASSED+=("$D/cov_work/scope/elements__E_alu"); else v=FAIL; fi; echo -e "tb_top_tb_core_filelist_alu_unit_f\telements__E_alu\t$v\t$D/elements__E_alu.log" >> "$D/runs.tsv"
+fi
+
+# ---- bench tb_top  (tb/core/filelist_forward_unit.f, 1 tests)
+cat > $D/tb_top_tb_core_filelist_forward_unit_f.f <<'EOF'
++incdir+rtl/common
++incdir+rtl/core
+rtl/common/garuda_pkg.sv
+rtl/core/core_ex_pkg.sv
+rtl/core/forward_unit.sv
+tb/core/tb_forward_unit.sv
+EOF
+irun -64bit -sv -elaborate -access +r -timescale 1ns/1ps -f $D/tb_top_tb_core_filelist_forward_unit_f.f -top tb_top -nclibdirname $D/INCA_tb_top_tb_core_filelist_forward_unit_f $COV -l $D/tb_top_tb_core_filelist_forward_unit_f.compile.log || { echo "COMPILE FAILED: tb_top_tb_core_filelist_forward_unit_f (see $D/tb_top_tb_core_filelist_forward_unit_f.compile.log)"; }
+if [ $ONLY_COMPILE = 0 ]; then
+  irun -64bit -R -nclibdirname $D/INCA_tb_top_tb_core_filelist_forward_unit_f -covworkdir $D/cov_work -covdesign dsu -covtest elements__E_forward_unit -svseed 1  -l $D/elements__E_forward_unit.log > /dev/null 2>&1; if grep -Eq 'ALL CHECKS PASSED|^ RESULT: PASSED' $D/elements__E_forward_unit.log; then v=PASS; PASSED+=("$D/cov_work/scope/elements__E_forward_unit"); else v=FAIL; fi; echo -e "tb_top_tb_core_filelist_forward_unit_f\telements__E_forward_unit\t$v\t$D/elements__E_forward_unit.log" >> "$D/runs.tsv"
 fi
 
 # ---- bench tb_top  (tb/core/filelist_mul32.f, 1 tests)
 cat > $D/tb_top_tb_core_filelist_mul32_f.f <<'EOF'
 +incdir+rtl/common
 +incdir+rtl/core
+rtl/common/garuda_pkg.sv
+rtl/core/core_ex_pkg.sv
 rtl/core/mul32.sv
 tb/core/garuda_tb_pkg.sv
 tb/core/tb_mul32.sv
@@ -214,6 +247,8 @@ fi
 cat > $D/tb_top_tb_core_filelist_branch_unit_f.f <<'EOF'
 +incdir+rtl/common
 +incdir+rtl/core
+rtl/common/garuda_pkg.sv
+rtl/core/core_ex_pkg.sv
 rtl/core/branch_unit.sv
 tb/core/garuda_tb_pkg.sv
 tb/core/tb_branch_unit.sv
@@ -227,6 +262,8 @@ fi
 cat > $D/tb_top_tb_core_filelist_csr_rw_f.f <<'EOF'
 +incdir+rtl/common
 +incdir+rtl/core
+rtl/common/garuda_pkg.sv
+rtl/core/core_ex_pkg.sv
 rtl/core/csr_rw.sv
 tb/core/garuda_tb_pkg.sv
 tb/core/tb_csr_rw.sv
@@ -240,6 +277,7 @@ fi
 cat > $D/tb_top_tb_core_filelist_load_store_unit_f.f <<'EOF'
 +incdir+rtl/common
 +incdir+rtl/core
+rtl/common/garuda_pkg.sv
 rtl/core/load_store_unit.sv
 tb/core/garuda_tb_pkg.sv
 tb/core/tb_load_store_unit.sv
@@ -253,6 +291,7 @@ fi
 cat > $D/tb_top_tb_core_filelist_load_formatter_f.f <<'EOF'
 +incdir+rtl/common
 +incdir+rtl/core
+rtl/common/garuda_pkg.sv
 rtl/core/load_formatter.sv
 tb/core/garuda_tb_pkg.sv
 tb/core/tb_load_formatter.sv
@@ -263,22 +302,24 @@ if [ $ONLY_COMPILE = 0 ]; then
 fi
 
 # ---- bench tb_top  (tb/core/filelist_dport_master.f, 1 tests)
-cat > $D/tb_top_tb_core_filelist_d_port_ahb_master_f.f <<'EOF'
+cat > $D/tb_top_tb_core_filelist_dport_master_f.f <<'EOF'
 +incdir+rtl/common
 +incdir+rtl/core
+rtl/common/garuda_pkg.sv
 rtl/core/dport_master.sv
 tb/core/garuda_tb_pkg.sv
 tb/core/tb_d_port_ahb_master.sv
 EOF
-irun -64bit -sv -elaborate -access +r -timescale 1ns/1ps -f $D/tb_top_tb_core_filelist_d_port_ahb_master_f.f -top tb_top -nclibdirname $D/INCA_tb_top_tb_core_filelist_d_port_ahb_master_f $COV -l $D/tb_top_tb_core_filelist_d_port_ahb_master_f.compile.log || { echo "COMPILE FAILED: tb_top_tb_core_filelist_d_port_ahb_master_f (see $D/tb_top_tb_core_filelist_d_port_ahb_master_f.compile.log)"; }
+irun -64bit -sv -elaborate -access +r -timescale 1ns/1ps -f $D/tb_top_tb_core_filelist_dport_master_f.f -top tb_top -nclibdirname $D/INCA_tb_top_tb_core_filelist_dport_master_f $COV -l $D/tb_top_tb_core_filelist_dport_master_f.compile.log || { echo "COMPILE FAILED: tb_top_tb_core_filelist_dport_master_f (see $D/tb_top_tb_core_filelist_dport_master_f.compile.log)"; }
 if [ $ONLY_COMPILE = 0 ]; then
-  irun -64bit -R -nclibdirname $D/INCA_tb_top_tb_core_filelist_d_port_ahb_master_f -covworkdir $D/cov_work -covdesign dsu -covtest elements__E_d_port_ahb_master -svseed 1  -l $D/elements__E_d_port_ahb_master.log > /dev/null 2>&1; if grep -Eq 'ALL CHECKS PASSED|^ RESULT: PASSED' $D/elements__E_d_port_ahb_master.log; then v=PASS; PASSED+=("$D/cov_work/scope/elements__E_d_port_ahb_master"); else v=FAIL; fi; echo -e "tb_top_tb_core_filelist_d_port_ahb_master_f\telements__E_d_port_ahb_master\t$v\t$D/elements__E_d_port_ahb_master.log" >> "$D/runs.tsv"
+  irun -64bit -R -nclibdirname $D/INCA_tb_top_tb_core_filelist_dport_master_f -covworkdir $D/cov_work -covdesign dsu -covtest elements__E_d_port_ahb_master -svseed 1  -l $D/elements__E_d_port_ahb_master.log > /dev/null 2>&1; if grep -Eq 'ALL CHECKS PASSED|^ RESULT: PASSED' $D/elements__E_d_port_ahb_master.log; then v=PASS; PASSED+=("$D/cov_work/scope/elements__E_d_port_ahb_master"); else v=FAIL; fi; echo -e "tb_top_tb_core_filelist_dport_master_f\telements__E_d_port_ahb_master\t$v\t$D/elements__E_d_port_ahb_master.log" >> "$D/runs.tsv"
 fi
 
 # ---- bench tb_top  (tb/core/filelist_mem_stage.f, 1 tests)
 cat > $D/tb_top_tb_core_filelist_mem_stage_f.f <<'EOF'
 +incdir+rtl/common
 +incdir+rtl/core
+rtl/common/garuda_pkg.sv
 rtl/core/load_store_unit.sv
 rtl/core/dport_master.sv
 rtl/core/load_formatter.sv
@@ -295,6 +336,7 @@ fi
 cat > $D/tb_top_tb_core_filelist_mem_wb_reg_f.f <<'EOF'
 +incdir+rtl/common
 +incdir+rtl/core
+rtl/common/garuda_pkg.sv
 rtl/core/mem_wb_reg.sv
 rtl/core/wb_stage.sv
 tb/core/garuda_tb_pkg.sv
@@ -309,6 +351,7 @@ fi
 cat > $D/tb_top_tb_core_filelist_clic_ctrl_f.f <<'EOF'
 +incdir+rtl/common
 +incdir+rtl/core
+rtl/common/garuda_pkg.sv
 rtl/core/clic_ctrl.sv
 tb/core/garuda_tb_pkg.sv
 tb/core/tb_clic_ctrl.sv
@@ -322,6 +365,8 @@ fi
 cat > $D/tb_ex_smoke_tb_core_filelist_ex_smoke_f.f <<'EOF'
 +incdir+rtl/common
 +incdir+rtl/core
+rtl/common/garuda_pkg.sv
+rtl/core/core_ex_pkg.sv
 rtl/core/alu_unit.sv
 rtl/core/mul32.sv
 rtl/core/branch_unit.sv
@@ -340,6 +385,9 @@ cat > $D/tb_ex_smoke_tb_core_filelist_ex_smoke_dsu_f.f <<'EOF'
 +incdir+rtl/common
 +incdir+rtl/core
 +incdir+rtl/dsu
+rtl/common/garuda_pkg.sv
+rtl/core/core_ex_pkg.sv
+rtl/dsu/dsu_pkg.sv
 rtl/core/alu_unit.sv
 rtl/core/mul32.sv
 rtl/core/branch_unit.sv
@@ -370,6 +418,8 @@ fi
 cat > $D/tb_id_ex_fwd_tb_core_filelist_idex_fwd_f.f <<'EOF'
 +incdir+rtl/common
 +incdir+rtl/core
+rtl/common/garuda_pkg.sv
+rtl/core/core_ex_pkg.sv
 rtl/core/id_ex.sv
 rtl/core/forward_unit.sv
 tb/core/tb_id_ex_fwd.v
@@ -383,6 +433,7 @@ fi
 cat > $D/tb_exmem_ifid_tb_core_filelist_exmem_ifid_f.f <<'EOF'
 +incdir+rtl/common
 +incdir+rtl/core
+rtl/common/garuda_pkg.sv
 rtl/core/ex_mem.sv
 rtl/core/if_id.sv
 tb/core/tb_exmem_ifid.v
@@ -396,6 +447,7 @@ fi
 cat > $D/tb_pipe_ctrl_tb_core_filelist_pipe_ctrl_f.f <<'EOF'
 +incdir+rtl/common
 +incdir+rtl/core
+rtl/common/garuda_pkg.sv
 rtl/core/pipe_ctrl.sv
 tb/core/tb_pipe_ctrl.v
 EOF
@@ -408,6 +460,8 @@ fi
 cat > $D/tb_csr_file_tb_core_filelist_csr_file_f.f <<'EOF'
 +incdir+rtl/common
 +incdir+rtl/core
+rtl/common/garuda_pkg.sv
+rtl/core/core_ex_pkg.sv
 rtl/core/csr_file.sv
 tb/core/tb_csr_file.sv
 EOF
@@ -420,6 +474,7 @@ fi
 cat > $D/tb_trap_ctrl_tb_core_filelist_trap_ctrl_f.f <<'EOF'
 +incdir+rtl/common
 +incdir+rtl/core
+rtl/common/garuda_pkg.sv
 rtl/core/trap_ctrl.sv
 tb/core/tb_trap_ctrl.v
 EOF
@@ -428,13 +483,15 @@ if [ $ONLY_COMPILE = 0 ]; then
   irun -64bit -R -nclibdirname $D/INCA_tb_trap_ctrl_tb_core_filelist_trap_ctrl_f -covworkdir $D/cov_work -covdesign dsu -covtest smokes__S_trap_ctrl -svseed 1  -l $D/smokes__S_trap_ctrl.log > /dev/null 2>&1; if grep -Eq 'ALL CHECKS PASSED|^ RESULT: PASSED' $D/smokes__S_trap_ctrl.log; then v=PASS; PASSED+=("$D/cov_work/scope/smokes__S_trap_ctrl"); else v=FAIL; fi; echo -e "tb_trap_ctrl_tb_core_filelist_trap_ctrl_f\tsmokes__S_trap_ctrl\t$v\t$D/smokes__S_trap_ctrl.log" >> "$D/runs.tsv"
 fi
 
-# ---- bench tb_boot  (tb/soc/filelist_boot_cov.f, 65 tests)
+# ---- bench tb_boot  (tb/soc/filelist_boot_cov.f, 66 tests)
 cat > $D/core_isa_tb_boot.f <<'EOF'
 +incdir+rtl/common
 +incdir+rtl/core
 +incdir+rtl/dsu
 +define+GARUDA_COV
-rtl/dsu/dsu_props_a.sv
+rtl/common/garuda_pkg.sv
+rtl/core/core_ex_pkg.sv
+rtl/dsu/dsu_pkg.sv
 rtl/core/garuda_pc_gen.sv
 rtl/core/iport_master.sv
 rtl/core/prefetch_buf.sv
@@ -465,6 +522,12 @@ rtl/core/clic_ctrl.sv
 rtl/core/trap_ctrl.sv
 rtl/core/pipe_ctrl.sv
 rtl/core/pipe_ctrl_sva.sv
+rtl/core/pipe_regs_sva.sv
+rtl/core/core_units_sva.sv
+rtl/core/core_units2_sva.sv
+rtl/core/trap_ctrl_sva.sv
+rtl/core/core_units3_sva.sv
+rtl/core/decode_control_sva.sv
 rtl/core/trap_ctrl_props_a.sv
 rtl/core/csr_file_props_a.sv
 rtl/core/core_ctl_sva.sv
@@ -486,10 +549,13 @@ rtl/dsu/overflow_flag.sv
 rtl/dsu/dsu_stall.sv
 rtl/dsu/dsu_decoder.sv
 rtl/dsu/dsu_top.sv
+rtl/dsu/dsu_sva.sv
+rtl/dsu/dsu_arith_sva.sv
 rtl/ahb/ahb_mem_slave.sv
 tb/ahb/ahb_lite_checker.v
 tb/soc/tb_boot.sv
 tb/cov/garuda_cov.sv
+tb/cov/garuda_core_cov_ext.sv
 tb/cov/garuda_cov_ext.sv
 tb/cov/garuda_cov_vplan.sv
 tb/dsu/dsu_cov_vplan.sv
@@ -535,6 +601,7 @@ if [ $ONLY_COMPILE = 0 ]; then
   irun -64bit -R -nclibdirname $D/INCA_core_isa_tb_boot -covworkdir $D/cov_work -covdesign dsu -covtest isa__p-ma_data -svseed 1 "+HEX=$R/sw/riscv-tests/build/p-ma_data.hex" +COMMIT=/dev/null +MAXCYC=100000 +QUIET -l $D/isa__p-ma_data.log > /dev/null 2>&1; if grep -Eq 'TOHOST=1 -> PASSED' $D/isa__p-ma_data.log; then v=PASS; PASSED+=("$D/cov_work/scope/isa__p-ma_data"); else v=FAIL; fi; echo -e "core_isa_tb_boot\tisa__p-ma_data\t$v\t$D/isa__p-ma_data.log" >> "$D/runs.tsv"
   irun -64bit -R -nclibdirname $D/INCA_core_isa_tb_boot -covworkdir $D/cov_work -covdesign dsu -covtest isa__p-ma_fetch -svseed 1 "+HEX=$R/sw/riscv-tests/build/p-ma_fetch.hex" +COMMIT=/dev/null +MAXCYC=100000 +QUIET -l $D/isa__p-ma_fetch.log > /dev/null 2>&1; if grep -Eq 'TOHOST=1 -> PASSED' $D/isa__p-ma_fetch.log; then v=PASS; PASSED+=("$D/cov_work/scope/isa__p-ma_fetch"); else v=FAIL; fi; echo -e "core_isa_tb_boot\tisa__p-ma_fetch\t$v\t$D/isa__p-ma_fetch.log" >> "$D/runs.tsv"
   irun -64bit -R -nclibdirname $D/INCA_core_isa_tb_boot -covworkdir $D/cov_work -covdesign dsu -covtest isa__p-mcsr -svseed 1 "+HEX=$R/sw/riscv-tests/build/p-mcsr.hex" +COMMIT=/dev/null +MAXCYC=100000 +QUIET -l $D/isa__p-mcsr.log > /dev/null 2>&1; if grep -Eq 'TOHOST=1 -> PASSED' $D/isa__p-mcsr.log; then v=PASS; PASSED+=("$D/cov_work/scope/isa__p-mcsr"); else v=FAIL; fi; echo -e "core_isa_tb_boot\tisa__p-mcsr\t$v\t$D/isa__p-mcsr.log" >> "$D/runs.tsv"
+  irun -64bit -R -nclibdirname $D/INCA_core_isa_tb_boot -covworkdir $D/cov_work -covdesign dsu -covtest isa__p-minstret -svseed 1 "+HEX=$R/sw/riscv-tests/build/p-minstret.hex" +COMMIT=/dev/null +MAXCYC=100000 +QUIET -l $D/isa__p-minstret.log > /dev/null 2>&1; if grep -Eq 'TOHOST=1 -> PASSED' $D/isa__p-minstret.log; then v=PASS; PASSED+=("$D/cov_work/scope/isa__p-minstret"); else v=FAIL; fi; echo -e "core_isa_tb_boot\tisa__p-minstret\t$v\t$D/isa__p-minstret.log" >> "$D/runs.tsv"
   irun -64bit -R -nclibdirname $D/INCA_core_isa_tb_boot -covworkdir $D/cov_work -covdesign dsu -covtest isa__p-rem -svseed 1 "+HEX=$R/sw/riscv-tests/build/p-rem.hex" +COMMIT=/dev/null +MAXCYC=100000 +QUIET -l $D/isa__p-rem.log > /dev/null 2>&1; if grep -Eq 'TOHOST=1 -> PASSED' $D/isa__p-rem.log; then v=PASS; PASSED+=("$D/cov_work/scope/isa__p-rem"); else v=FAIL; fi; echo -e "core_isa_tb_boot\tisa__p-rem\t$v\t$D/isa__p-rem.log" >> "$D/runs.tsv"
   irun -64bit -R -nclibdirname $D/INCA_core_isa_tb_boot -covworkdir $D/cov_work -covdesign dsu -covtest isa__p-remu -svseed 1 "+HEX=$R/sw/riscv-tests/build/p-remu.hex" +COMMIT=/dev/null +MAXCYC=100000 +QUIET -l $D/isa__p-remu.log > /dev/null 2>&1; if grep -Eq 'TOHOST=1 -> PASSED' $D/isa__p-remu.log; then v=PASS; PASSED+=("$D/cov_work/scope/isa__p-remu"); else v=FAIL; fi; echo -e "core_isa_tb_boot\tisa__p-remu\t$v\t$D/isa__p-remu.log" >> "$D/runs.tsv"
   irun -64bit -R -nclibdirname $D/INCA_core_isa_tb_boot -covworkdir $D/cov_work -covdesign dsu -covtest isa__p-sbreak -svseed 1 "+HEX=$R/sw/riscv-tests/build/p-sbreak.hex" +COMMIT=/dev/null +MAXCYC=100000 +QUIET -l $D/isa__p-sbreak.log > /dev/null 2>&1; if grep -Eq 'TOHOST=1 -> PASSED' $D/isa__p-sbreak.log; then v=PASS; PASSED+=("$D/cov_work/scope/isa__p-sbreak"); else v=FAIL; fi; echo -e "core_isa_tb_boot\tisa__p-sbreak\t$v\t$D/isa__p-sbreak.log" >> "$D/runs.tsv"
@@ -563,13 +630,15 @@ if [ $ONLY_COMPILE = 0 ]; then
   irun -64bit -R -nclibdirname $D/INCA_core_isa_tb_boot -covworkdir $D/cov_work -covdesign dsu -covtest isa__xori -svseed 1 "+HEX=$R/sw/riscv-tests/build/xori.hex" +COMMIT=/dev/null +MAXCYC=100000 +QUIET -l $D/isa__xori.log > /dev/null 2>&1; if grep -Eq 'TOHOST=1 -> PASSED' $D/isa__xori.log; then v=PASS; PASSED+=("$D/cov_work/scope/isa__xori"); else v=FAIL; fi; echo -e "core_isa_tb_boot\tisa__xori\t$v\t$D/isa__xori.log" >> "$D/runs.tsv"
 fi
 
-# ---- bench tb_boot  (tb/soc/filelist_boot_cov.f, 65 tests)
+# ---- bench tb_boot  (tb/soc/filelist_boot_cov.f, 66 tests)
 cat > $D/core_isa_rand_tb_boot.f <<'EOF'
 +incdir+rtl/common
 +incdir+rtl/core
 +incdir+rtl/dsu
 +define+GARUDA_COV
-rtl/dsu/dsu_props_a.sv
+rtl/common/garuda_pkg.sv
+rtl/core/core_ex_pkg.sv
+rtl/dsu/dsu_pkg.sv
 rtl/core/garuda_pc_gen.sv
 rtl/core/iport_master.sv
 rtl/core/prefetch_buf.sv
@@ -600,6 +669,12 @@ rtl/core/clic_ctrl.sv
 rtl/core/trap_ctrl.sv
 rtl/core/pipe_ctrl.sv
 rtl/core/pipe_ctrl_sva.sv
+rtl/core/pipe_regs_sva.sv
+rtl/core/core_units_sva.sv
+rtl/core/core_units2_sva.sv
+rtl/core/trap_ctrl_sva.sv
+rtl/core/core_units3_sva.sv
+rtl/core/decode_control_sva.sv
 rtl/core/trap_ctrl_props_a.sv
 rtl/core/csr_file_props_a.sv
 rtl/core/core_ctl_sva.sv
@@ -621,10 +696,13 @@ rtl/dsu/overflow_flag.sv
 rtl/dsu/dsu_stall.sv
 rtl/dsu/dsu_decoder.sv
 rtl/dsu/dsu_top.sv
+rtl/dsu/dsu_sva.sv
+rtl/dsu/dsu_arith_sva.sv
 rtl/ahb/ahb_mem_slave.sv
 tb/ahb/ahb_lite_checker.v
 tb/soc/tb_boot.sv
 tb/cov/garuda_cov.sv
+tb/cov/garuda_core_cov_ext.sv
 tb/cov/garuda_cov_ext.sv
 tb/cov/garuda_cov_vplan.sv
 tb/dsu/dsu_cov_vplan.sv
@@ -670,6 +748,7 @@ if [ $ONLY_COMPILE = 0 ]; then
   irun -64bit -R -nclibdirname $D/INCA_core_isa_rand_tb_boot -covworkdir $D/cov_work -covdesign dsu -covtest isa_rand__p-ma_data -svseed 1 "+HEX=$R/sw/riscv-tests/build/p-ma_data.hex" +COMMIT=/dev/null +MAXCYC=600000 +QUIET +IWAIT=8 +DWAIT=8 +IRAND=1 +DRAND=1 +SEED=3 -l $D/isa_rand__p-ma_data.log > /dev/null 2>&1; if grep -Eq 'TOHOST=1 -> PASSED' $D/isa_rand__p-ma_data.log; then v=PASS; PASSED+=("$D/cov_work/scope/isa_rand__p-ma_data"); else v=FAIL; fi; echo -e "core_isa_rand_tb_boot\tisa_rand__p-ma_data\t$v\t$D/isa_rand__p-ma_data.log" >> "$D/runs.tsv"
   irun -64bit -R -nclibdirname $D/INCA_core_isa_rand_tb_boot -covworkdir $D/cov_work -covdesign dsu -covtest isa_rand__p-ma_fetch -svseed 1 "+HEX=$R/sw/riscv-tests/build/p-ma_fetch.hex" +COMMIT=/dev/null +MAXCYC=600000 +QUIET +IWAIT=8 +DWAIT=8 +IRAND=1 +DRAND=1 +SEED=3 -l $D/isa_rand__p-ma_fetch.log > /dev/null 2>&1; if grep -Eq 'TOHOST=1 -> PASSED' $D/isa_rand__p-ma_fetch.log; then v=PASS; PASSED+=("$D/cov_work/scope/isa_rand__p-ma_fetch"); else v=FAIL; fi; echo -e "core_isa_rand_tb_boot\tisa_rand__p-ma_fetch\t$v\t$D/isa_rand__p-ma_fetch.log" >> "$D/runs.tsv"
   irun -64bit -R -nclibdirname $D/INCA_core_isa_rand_tb_boot -covworkdir $D/cov_work -covdesign dsu -covtest isa_rand__p-mcsr -svseed 1 "+HEX=$R/sw/riscv-tests/build/p-mcsr.hex" +COMMIT=/dev/null +MAXCYC=600000 +QUIET +IWAIT=8 +DWAIT=8 +IRAND=1 +DRAND=1 +SEED=3 -l $D/isa_rand__p-mcsr.log > /dev/null 2>&1; if grep -Eq 'TOHOST=1 -> PASSED' $D/isa_rand__p-mcsr.log; then v=PASS; PASSED+=("$D/cov_work/scope/isa_rand__p-mcsr"); else v=FAIL; fi; echo -e "core_isa_rand_tb_boot\tisa_rand__p-mcsr\t$v\t$D/isa_rand__p-mcsr.log" >> "$D/runs.tsv"
+  irun -64bit -R -nclibdirname $D/INCA_core_isa_rand_tb_boot -covworkdir $D/cov_work -covdesign dsu -covtest isa_rand__p-minstret -svseed 1 "+HEX=$R/sw/riscv-tests/build/p-minstret.hex" +COMMIT=/dev/null +MAXCYC=600000 +QUIET +IWAIT=8 +DWAIT=8 +IRAND=1 +DRAND=1 +SEED=3 -l $D/isa_rand__p-minstret.log > /dev/null 2>&1; if grep -Eq 'TOHOST=1 -> PASSED' $D/isa_rand__p-minstret.log; then v=PASS; PASSED+=("$D/cov_work/scope/isa_rand__p-minstret"); else v=FAIL; fi; echo -e "core_isa_rand_tb_boot\tisa_rand__p-minstret\t$v\t$D/isa_rand__p-minstret.log" >> "$D/runs.tsv"
   irun -64bit -R -nclibdirname $D/INCA_core_isa_rand_tb_boot -covworkdir $D/cov_work -covdesign dsu -covtest isa_rand__p-rem -svseed 1 "+HEX=$R/sw/riscv-tests/build/p-rem.hex" +COMMIT=/dev/null +MAXCYC=600000 +QUIET +IWAIT=8 +DWAIT=8 +IRAND=1 +DRAND=1 +SEED=3 -l $D/isa_rand__p-rem.log > /dev/null 2>&1; if grep -Eq 'TOHOST=1 -> PASSED' $D/isa_rand__p-rem.log; then v=PASS; PASSED+=("$D/cov_work/scope/isa_rand__p-rem"); else v=FAIL; fi; echo -e "core_isa_rand_tb_boot\tisa_rand__p-rem\t$v\t$D/isa_rand__p-rem.log" >> "$D/runs.tsv"
   irun -64bit -R -nclibdirname $D/INCA_core_isa_rand_tb_boot -covworkdir $D/cov_work -covdesign dsu -covtest isa_rand__p-remu -svseed 1 "+HEX=$R/sw/riscv-tests/build/p-remu.hex" +COMMIT=/dev/null +MAXCYC=600000 +QUIET +IWAIT=8 +DWAIT=8 +IRAND=1 +DRAND=1 +SEED=3 -l $D/isa_rand__p-remu.log > /dev/null 2>&1; if grep -Eq 'TOHOST=1 -> PASSED' $D/isa_rand__p-remu.log; then v=PASS; PASSED+=("$D/cov_work/scope/isa_rand__p-remu"); else v=FAIL; fi; echo -e "core_isa_rand_tb_boot\tisa_rand__p-remu\t$v\t$D/isa_rand__p-remu.log" >> "$D/runs.tsv"
   irun -64bit -R -nclibdirname $D/INCA_core_isa_rand_tb_boot -covworkdir $D/cov_work -covdesign dsu -covtest isa_rand__p-sbreak -svseed 1 "+HEX=$R/sw/riscv-tests/build/p-sbreak.hex" +COMMIT=/dev/null +MAXCYC=600000 +QUIET +IWAIT=8 +DWAIT=8 +IRAND=1 +DRAND=1 +SEED=3 -l $D/isa_rand__p-sbreak.log > /dev/null 2>&1; if grep -Eq 'TOHOST=1 -> PASSED' $D/isa_rand__p-sbreak.log; then v=PASS; PASSED+=("$D/cov_work/scope/isa_rand__p-sbreak"); else v=FAIL; fi; echo -e "core_isa_rand_tb_boot\tisa_rand__p-sbreak\t$v\t$D/isa_rand__p-sbreak.log" >> "$D/runs.tsv"
@@ -698,13 +777,15 @@ if [ $ONLY_COMPILE = 0 ]; then
   irun -64bit -R -nclibdirname $D/INCA_core_isa_rand_tb_boot -covworkdir $D/cov_work -covdesign dsu -covtest isa_rand__xori -svseed 1 "+HEX=$R/sw/riscv-tests/build/xori.hex" +COMMIT=/dev/null +MAXCYC=600000 +QUIET +IWAIT=8 +DWAIT=8 +IRAND=1 +DRAND=1 +SEED=3 -l $D/isa_rand__xori.log > /dev/null 2>&1; if grep -Eq 'TOHOST=1 -> PASSED' $D/isa_rand__xori.log; then v=PASS; PASSED+=("$D/cov_work/scope/isa_rand__xori"); else v=FAIL; fi; echo -e "core_isa_rand_tb_boot\tisa_rand__xori\t$v\t$D/isa_rand__xori.log" >> "$D/runs.tsv"
 fi
 
-# ---- bench tb_boot  (tb/soc/filelist_boot_cov.f, 14 tests)
+# ---- bench tb_boot  (tb/soc/filelist_boot_cov.f, 16 tests)
 cat > $D/core_sanity_tb_boot.f <<'EOF'
 +incdir+rtl/common
 +incdir+rtl/core
 +incdir+rtl/dsu
 +define+GARUDA_COV
-rtl/dsu/dsu_props_a.sv
+rtl/common/garuda_pkg.sv
+rtl/core/core_ex_pkg.sv
+rtl/dsu/dsu_pkg.sv
 rtl/core/garuda_pc_gen.sv
 rtl/core/iport_master.sv
 rtl/core/prefetch_buf.sv
@@ -735,6 +816,12 @@ rtl/core/clic_ctrl.sv
 rtl/core/trap_ctrl.sv
 rtl/core/pipe_ctrl.sv
 rtl/core/pipe_ctrl_sva.sv
+rtl/core/pipe_regs_sva.sv
+rtl/core/core_units_sva.sv
+rtl/core/core_units2_sva.sv
+rtl/core/trap_ctrl_sva.sv
+rtl/core/core_units3_sva.sv
+rtl/core/decode_control_sva.sv
 rtl/core/trap_ctrl_props_a.sv
 rtl/core/csr_file_props_a.sv
 rtl/core/core_ctl_sva.sv
@@ -756,10 +843,13 @@ rtl/dsu/overflow_flag.sv
 rtl/dsu/dsu_stall.sv
 rtl/dsu/dsu_decoder.sv
 rtl/dsu/dsu_top.sv
+rtl/dsu/dsu_sva.sv
+rtl/dsu/dsu_arith_sva.sv
 rtl/ahb/ahb_mem_slave.sv
 tb/ahb/ahb_lite_checker.v
 tb/soc/tb_boot.sv
 tb/cov/garuda_cov.sv
+tb/cov/garuda_core_cov_ext.sv
 tb/cov/garuda_cov_ext.sv
 tb/cov/garuda_cov_vplan.sv
 tb/dsu/dsu_cov_vplan.sv
@@ -780,6 +870,8 @@ if [ $ONLY_COMPILE = 0 ]; then
   irun -64bit -R -nclibdirname $D/INCA_core_sanity_tb_boot -covworkdir $D/cov_work -covdesign dsu -covtest sanity__t_dsu_b2b -svseed 1 "+HEX=$R/sw/build/t_dsu_b2b.hex" +COMMIT=/dev/null +MAXCYC=200000 +QUIET -l $D/sanity__t_dsu_b2b.log > /dev/null 2>&1; if grep -Eq 'TOHOST=1 -> PASSED' $D/sanity__t_dsu_b2b.log; then v=PASS; PASSED+=("$D/cov_work/scope/sanity__t_dsu_b2b"); else v=FAIL; fi; echo -e "core_sanity_tb_boot\tsanity__t_dsu_b2b\t$v\t$D/sanity__t_dsu_b2b.log" >> "$D/runs.tsv"
   irun -64bit -R -nclibdirname $D/INCA_core_sanity_tb_boot -covworkdir $D/cov_work -covdesign dsu -covtest sanity__t_dsu_gate -svseed 1 "+HEX=$R/sw/build/t_dsu_gate.hex" +COMMIT=/dev/null +MAXCYC=200000 +QUIET +IRQ_AT=3000 -l $D/sanity__t_dsu_gate.log > /dev/null 2>&1; if grep -Eq 'TOHOST=1 -> PASSED' $D/sanity__t_dsu_gate.log; then v=PASS; PASSED+=("$D/cov_work/scope/sanity__t_dsu_gate"); else v=FAIL; fi; echo -e "core_sanity_tb_boot\tsanity__t_dsu_gate\t$v\t$D/sanity__t_dsu_gate.log" >> "$D/runs.tsv"
   irun -64bit -R -nclibdirname $D/INCA_core_sanity_tb_boot -covworkdir $D/cov_work -covdesign dsu -covtest sanity__t_cov_wfi_mti -svseed 1 "+HEX=$R/sw/build/t_cov_wfi_mti.hex" +COMMIT=/dev/null +MAXCYC=200000 +QUIET +MTIP_AT=600 -l $D/sanity__t_cov_wfi_mti.log > /dev/null 2>&1; if grep -Eq 'TOHOST=1 -> PASSED' $D/sanity__t_cov_wfi_mti.log; then v=PASS; PASSED+=("$D/cov_work/scope/sanity__t_cov_wfi_mti"); else v=FAIL; fi; echo -e "core_sanity_tb_boot\tsanity__t_cov_wfi_mti\t$v\t$D/sanity__t_cov_wfi_mti.log" >> "$D/runs.tsv"
+  irun -64bit -R -nclibdirname $D/INCA_core_sanity_tb_boot -covworkdir $D/cov_work -covdesign dsu -covtest sanity__t_hazard -svseed 1 "+HEX=$R/sw/build/t_hazard.hex" +COMMIT=/dev/null +MAXCYC=200000 +QUIET +IWAIT=2 +IRAND=1 +DWAIT=3 +DRAND=1 +SEED=5 -l $D/sanity__t_hazard.log > /dev/null 2>&1; if grep -Eq 'TOHOST=1 -> PASSED' $D/sanity__t_hazard.log; then v=PASS; PASSED+=("$D/cov_work/scope/sanity__t_hazard"); else v=FAIL; fi; echo -e "core_sanity_tb_boot\tsanity__t_hazard\t$v\t$D/sanity__t_hazard.log" >> "$D/runs.tsv"
+  irun -64bit -R -nclibdirname $D/INCA_core_sanity_tb_boot -covworkdir $D/cov_work -covdesign dsu -covtest sanity__t_hazard_nowait -svseed 1 "+HEX=$R/sw/build/t_hazard.hex" +COMMIT=/dev/null +MAXCYC=200000 +QUIET -l $D/sanity__t_hazard_nowait.log > /dev/null 2>&1; if grep -Eq 'TOHOST=1 -> PASSED' $D/sanity__t_hazard_nowait.log; then v=PASS; PASSED+=("$D/cov_work/scope/sanity__t_hazard_nowait"); else v=FAIL; fi; echo -e "core_sanity_tb_boot\tsanity__t_hazard_nowait\t$v\t$D/sanity__t_hazard_nowait.log" >> "$D/runs.tsv"
 fi
 
 # ---- bench tb_boot  (tb/soc/filelist_boot_cov.f, 3 tests)
@@ -788,7 +880,9 @@ cat > $D/core_extra_tb_boot.f <<'EOF'
 +incdir+rtl/core
 +incdir+rtl/dsu
 +define+GARUDA_COV
-rtl/dsu/dsu_props_a.sv
+rtl/common/garuda_pkg.sv
+rtl/core/core_ex_pkg.sv
+rtl/dsu/dsu_pkg.sv
 rtl/core/garuda_pc_gen.sv
 rtl/core/iport_master.sv
 rtl/core/prefetch_buf.sv
@@ -819,6 +913,12 @@ rtl/core/clic_ctrl.sv
 rtl/core/trap_ctrl.sv
 rtl/core/pipe_ctrl.sv
 rtl/core/pipe_ctrl_sva.sv
+rtl/core/pipe_regs_sva.sv
+rtl/core/core_units_sva.sv
+rtl/core/core_units2_sva.sv
+rtl/core/trap_ctrl_sva.sv
+rtl/core/core_units3_sva.sv
+rtl/core/decode_control_sva.sv
 rtl/core/trap_ctrl_props_a.sv
 rtl/core/csr_file_props_a.sv
 rtl/core/core_ctl_sva.sv
@@ -840,10 +940,13 @@ rtl/dsu/overflow_flag.sv
 rtl/dsu/dsu_stall.sv
 rtl/dsu/dsu_decoder.sv
 rtl/dsu/dsu_top.sv
+rtl/dsu/dsu_sva.sv
+rtl/dsu/dsu_arith_sva.sv
 rtl/ahb/ahb_mem_slave.sv
 tb/ahb/ahb_lite_checker.v
 tb/soc/tb_boot.sv
 tb/cov/garuda_cov.sv
+tb/cov/garuda_core_cov_ext.sv
 tb/cov/garuda_cov_ext.sv
 tb/cov/garuda_cov_vplan.sv
 tb/dsu/dsu_cov_vplan.sv
@@ -855,13 +958,15 @@ if [ $ONLY_COMPILE = 0 ]; then
   irun -64bit -R -nclibdirname $D/INCA_core_extra_tb_boot -covworkdir $D/cov_work -covdesign dsu -covtest extra__dsu_flag2 -svseed 1 "+HEX=$R/sw/build/dsu_flag2.hex" +COMMIT=/dev/null +MAXCYC=2000 +QUIET -l $D/extra__dsu_flag2.log > /dev/null 2>&1; if grep -Eq 'TOHOST=1 -> PASSED' $D/extra__dsu_flag2.log; then v=PASS; PASSED+=("$D/cov_work/scope/extra__dsu_flag2"); else v=FAIL; fi; echo -e "core_extra_tb_boot\textra__dsu_flag2\t$v\t$D/extra__dsu_flag2.log" >> "$D/runs.tsv"
 fi
 
-# ---- bench tb_boot  (tb/soc/filelist_boot_cov.f, 12 tests)
+# ---- bench tb_boot  (tb/soc/filelist_boot_cov.f, 17 tests)
 cat > $D/core_directed_tb_boot.f <<'EOF'
 +incdir+rtl/common
 +incdir+rtl/core
 +incdir+rtl/dsu
 +define+GARUDA_COV
-rtl/dsu/dsu_props_a.sv
+rtl/common/garuda_pkg.sv
+rtl/core/core_ex_pkg.sv
+rtl/dsu/dsu_pkg.sv
 rtl/core/garuda_pc_gen.sv
 rtl/core/iport_master.sv
 rtl/core/prefetch_buf.sv
@@ -892,6 +997,12 @@ rtl/core/clic_ctrl.sv
 rtl/core/trap_ctrl.sv
 rtl/core/pipe_ctrl.sv
 rtl/core/pipe_ctrl_sva.sv
+rtl/core/pipe_regs_sva.sv
+rtl/core/core_units_sva.sv
+rtl/core/core_units2_sva.sv
+rtl/core/trap_ctrl_sva.sv
+rtl/core/core_units3_sva.sv
+rtl/core/decode_control_sva.sv
 rtl/core/trap_ctrl_props_a.sv
 rtl/core/csr_file_props_a.sv
 rtl/core/core_ctl_sva.sv
@@ -913,10 +1024,13 @@ rtl/dsu/overflow_flag.sv
 rtl/dsu/dsu_stall.sv
 rtl/dsu/dsu_decoder.sv
 rtl/dsu/dsu_top.sv
+rtl/dsu/dsu_sva.sv
+rtl/dsu/dsu_arith_sva.sv
 rtl/ahb/ahb_mem_slave.sv
 tb/ahb/ahb_lite_checker.v
 tb/soc/tb_boot.sv
 tb/cov/garuda_cov.sv
+tb/cov/garuda_core_cov_ext.sv
 tb/cov/garuda_cov_ext.sv
 tb/cov/garuda_cov_vplan.sv
 tb/dsu/dsu_cov_vplan.sv
@@ -927,6 +1041,11 @@ if [ $ONLY_COMPILE = 0 ]; then
   irun -64bit -R -nclibdirname $D/INCA_core_directed_tb_boot -covworkdir $D/cov_work -covdesign dsu -covtest directed__t_core_mret_buserr_w2 -svseed 1 "+HEX=$R/sw/build/t_core_mret_buserr.hex" +COMMIT=/dev/null +MAXCYC=20000 +QUIET +ERR_EN=1 +ERR_BASE=10020000 +ERR_SIZE=1000 +DWAIT=2 -l $D/directed__t_core_mret_buserr_w2.log > /dev/null 2>&1; if grep -Eq 'TOHOST=1 -> PASSED' $D/directed__t_core_mret_buserr_w2.log; then v=PASS; PASSED+=("$D/cov_work/scope/directed__t_core_mret_buserr_w2"); else v=FAIL; fi; echo -e "core_directed_tb_boot\tdirected__t_core_mret_buserr_w2\t$v\t$D/directed__t_core_mret_buserr_w2.log" >> "$D/runs.tsv"
   irun -64bit -R -nclibdirname $D/INCA_core_directed_tb_boot -covworkdir $D/cov_work -covdesign dsu -covtest directed__t_core_wfi_buserr -svseed 1 "+HEX=$R/sw/build/t_core_wfi_buserr.hex" +COMMIT=/dev/null +MAXCYC=20000 +QUIET +ERR_EN=1 +ERR_BASE=10020000 +ERR_SIZE=1000 -l $D/directed__t_core_wfi_buserr.log > /dev/null 2>&1; if grep -Eq 'TOHOST=1 -> PASSED' $D/directed__t_core_wfi_buserr.log; then v=PASS; PASSED+=("$D/cov_work/scope/directed__t_core_wfi_buserr"); else v=FAIL; fi; echo -e "core_directed_tb_boot\tdirected__t_core_wfi_buserr\t$v\t$D/directed__t_core_wfi_buserr.log" >> "$D/runs.tsv"
   irun -64bit -R -nclibdirname $D/INCA_core_directed_tb_boot -covworkdir $D/cov_work -covdesign dsu -covtest directed__t_core_wfi_buserr_w2 -svseed 1 "+HEX=$R/sw/build/t_core_wfi_buserr.hex" +COMMIT=/dev/null +MAXCYC=20000 +QUIET +ERR_EN=1 +ERR_BASE=10020000 +ERR_SIZE=1000 +DWAIT=2 -l $D/directed__t_core_wfi_buserr_w2.log > /dev/null 2>&1; if grep -Eq 'TOHOST=1 -> PASSED' $D/directed__t_core_wfi_buserr_w2.log; then v=PASS; PASSED+=("$D/cov_work/scope/directed__t_core_wfi_buserr_w2"); else v=FAIL; fi; echo -e "core_directed_tb_boot\tdirected__t_core_wfi_buserr_w2\t$v\t$D/directed__t_core_wfi_buserr_w2.log" >> "$D/runs.tsv"
+  irun -64bit -R -nclibdirname $D/INCA_core_directed_tb_boot -covworkdir $D/cov_work -covdesign dsu -covtest directed__t_core_trap_wfi -svseed 1 "+HEX=$R/sw/build/t_core_trap_wfi.hex" +COMMIT=/dev/null +MAXCYC=20000 +QUIET -l $D/directed__t_core_trap_wfi.log > /dev/null 2>&1; if grep -Eq 'TOHOST=1 -> PASSED' $D/directed__t_core_trap_wfi.log; then v=PASS; PASSED+=("$D/cov_work/scope/directed__t_core_trap_wfi"); else v=FAIL; fi; echo -e "core_directed_tb_boot\tdirected__t_core_trap_wfi\t$v\t$D/directed__t_core_trap_wfi.log" >> "$D/runs.tsv"
+  irun -64bit -R -nclibdirname $D/INCA_core_directed_tb_boot -covworkdir $D/cov_work -covdesign dsu -covtest directed__t_core_trap_wfi_w2 -svseed 1 "+HEX=$R/sw/build/t_core_trap_wfi.hex" +COMMIT=/dev/null +MAXCYC=40000 +QUIET +IWAIT=2 +DWAIT=2 -l $D/directed__t_core_trap_wfi_w2.log > /dev/null 2>&1; if grep -Eq 'TOHOST=1 -> PASSED' $D/directed__t_core_trap_wfi_w2.log; then v=PASS; PASSED+=("$D/cov_work/scope/directed__t_core_trap_wfi_w2"); else v=FAIL; fi; echo -e "core_directed_tb_boot\tdirected__t_core_trap_wfi_w2\t$v\t$D/directed__t_core_trap_wfi_w2.log" >> "$D/runs.tsv"
+  irun -64bit -R -nclibdirname $D/INCA_core_directed_tb_boot -covworkdir $D/cov_work -covdesign dsu -covtest directed__t_core_wfi_mret -svseed 1 "+HEX=$R/sw/build/t_core_wfi_mret.hex" +COMMIT=/dev/null +MAXCYC=40000 +QUIET +MTIP_AT=600 -l $D/directed__t_core_wfi_mret.log > /dev/null 2>&1; if grep -Eq 'TOHOST=1 -> PASSED' $D/directed__t_core_wfi_mret.log; then v=PASS; PASSED+=("$D/cov_work/scope/directed__t_core_wfi_mret"); else v=FAIL; fi; echo -e "core_directed_tb_boot\tdirected__t_core_wfi_mret\t$v\t$D/directed__t_core_wfi_mret.log" >> "$D/runs.tsv"
+  irun -64bit -R -nclibdirname $D/INCA_core_directed_tb_boot -covworkdir $D/cov_work -covdesign dsu -covtest directed__t_core_wfi_mret_w2 -svseed 1 "+HEX=$R/sw/build/t_core_wfi_mret.hex" +COMMIT=/dev/null +MAXCYC=40000 +QUIET +MTIP_AT=600 +IWAIT=2 -l $D/directed__t_core_wfi_mret_w2.log > /dev/null 2>&1; if grep -Eq 'TOHOST=1 -> PASSED' $D/directed__t_core_wfi_mret_w2.log; then v=PASS; PASSED+=("$D/cov_work/scope/directed__t_core_wfi_mret_w2"); else v=FAIL; fi; echo -e "core_directed_tb_boot\tdirected__t_core_wfi_mret_w2\t$v\t$D/directed__t_core_wfi_mret_w2.log" >> "$D/runs.tsv"
+  irun -64bit -R -nclibdirname $D/INCA_core_directed_tb_boot -covworkdir $D/cov_work -covdesign dsu -covtest directed__t_core_wfi_mret_w3 -svseed 1 "+HEX=$R/sw/build/t_core_wfi_mret.hex" +COMMIT=/dev/null +MAXCYC=40000 +QUIET +MTIP_AT=600 +IWAIT=3 +DWAIT=1 -l $D/directed__t_core_wfi_mret_w3.log > /dev/null 2>&1; if grep -Eq 'TOHOST=1 -> PASSED' $D/directed__t_core_wfi_mret_w3.log; then v=PASS; PASSED+=("$D/cov_work/scope/directed__t_core_wfi_mret_w3"); else v=FAIL; fi; echo -e "core_directed_tb_boot\tdirected__t_core_wfi_mret_w3\t$v\t$D/directed__t_core_wfi_mret_w3.log" >> "$D/runs.tsv"
   irun -64bit -R -nclibdirname $D/INCA_core_directed_tb_boot -covworkdir $D/cov_work -covdesign dsu -covtest directed__t_core_ctl -svseed 1 "+HEX=$R/sw/build/t_core_ctl.hex" +COMMIT=/dev/null +MAXCYC=200000 +QUIET -l $D/directed__t_core_ctl.log > /dev/null 2>&1; if grep -Eq 'TOHOST=1 -> PASSED' $D/directed__t_core_ctl.log; then v=PASS; PASSED+=("$D/cov_work/scope/directed__t_core_ctl"); else v=FAIL; fi; echo -e "core_directed_tb_boot\tdirected__t_core_ctl\t$v\t$D/directed__t_core_ctl.log" >> "$D/runs.tsv"
   irun -64bit -R -nclibdirname $D/INCA_core_directed_tb_boot -covworkdir $D/cov_work -covdesign dsu -covtest directed__t_core_ctl_w3 -svseed 1 "+HEX=$R/sw/build/t_core_ctl_arch.hex" +COMMIT=/dev/null +MAXCYC=400000 +QUIET +IWAIT=3 +DWAIT=3 -l $D/directed__t_core_ctl_w3.log > /dev/null 2>&1; if grep -Eq 'TOHOST=1 -> PASSED' $D/directed__t_core_ctl_w3.log; then v=PASS; PASSED+=("$D/cov_work/scope/directed__t_core_ctl_w3"); else v=FAIL; fi; echo -e "core_directed_tb_boot\tdirected__t_core_ctl_w3\t$v\t$D/directed__t_core_ctl_w3.log" >> "$D/runs.tsv"
   irun -64bit -R -nclibdirname $D/INCA_core_directed_tb_boot -covworkdir $D/cov_work -covdesign dsu -covtest directed__t_core_irq_nest -svseed 1 "+HEX=$R/sw/build/t_core_irq_nest.hex" +COMMIT=/dev/null +MAXCYC=100000 +QUIET -l $D/directed__t_core_irq_nest.log > /dev/null 2>&1; if grep -Eq 'TOHOST=1 -> PASSED' $D/directed__t_core_irq_nest.log; then v=PASS; PASSED+=("$D/cov_work/scope/directed__t_core_irq_nest"); else v=FAIL; fi; echo -e "core_directed_tb_boot\tdirected__t_core_irq_nest\t$v\t$D/directed__t_core_irq_nest.log" >> "$D/runs.tsv"
@@ -943,7 +1062,9 @@ cat > $D/core_csr_map_tb_boot.f <<'EOF'
 +incdir+rtl/core
 +incdir+rtl/dsu
 +define+GARUDA_COV
-rtl/dsu/dsu_props_a.sv
+rtl/common/garuda_pkg.sv
+rtl/core/core_ex_pkg.sv
+rtl/dsu/dsu_pkg.sv
 rtl/core/garuda_pc_gen.sv
 rtl/core/iport_master.sv
 rtl/core/prefetch_buf.sv
@@ -974,6 +1095,12 @@ rtl/core/clic_ctrl.sv
 rtl/core/trap_ctrl.sv
 rtl/core/pipe_ctrl.sv
 rtl/core/pipe_ctrl_sva.sv
+rtl/core/pipe_regs_sva.sv
+rtl/core/core_units_sva.sv
+rtl/core/core_units2_sva.sv
+rtl/core/trap_ctrl_sva.sv
+rtl/core/core_units3_sva.sv
+rtl/core/decode_control_sva.sv
 rtl/core/trap_ctrl_props_a.sv
 rtl/core/csr_file_props_a.sv
 rtl/core/core_ctl_sva.sv
@@ -995,10 +1122,13 @@ rtl/dsu/overflow_flag.sv
 rtl/dsu/dsu_stall.sv
 rtl/dsu/dsu_decoder.sv
 rtl/dsu/dsu_top.sv
+rtl/dsu/dsu_sva.sv
+rtl/dsu/dsu_arith_sva.sv
 rtl/ahb/ahb_mem_slave.sv
 tb/ahb/ahb_lite_checker.v
 tb/soc/tb_boot.sv
 tb/cov/garuda_cov.sv
+tb/cov/garuda_core_cov_ext.sv
 tb/cov/garuda_cov_ext.sv
 tb/cov/garuda_cov_vplan.sv
 tb/dsu/dsu_cov_vplan.sv
@@ -1008,13 +1138,15 @@ if [ $ONLY_COMPILE = 0 ]; then
   irun -64bit -R -nclibdirname $D/INCA_core_csr_map_tb_boot -covworkdir $D/cov_work -covdesign dsu -covtest csr_map__csr_sweep -svseed 1 "+HEX=$R/logs/core/raw/csrmap_img/csr_sweep.hex" +COMMIT=/dev/null +MAXCYC=400000 +QUIET -l $D/csr_map__csr_sweep.log > /dev/null 2>&1; if grep -Eq 'TOHOST=1 -> PASSED' $D/csr_map__csr_sweep.log; then v=PASS; PASSED+=("$D/cov_work/scope/csr_map__csr_sweep"); else v=FAIL; fi; echo -e "core_csr_map_tb_boot\tcsr_map__csr_sweep\t$v\t$D/csr_map__csr_sweep.log" >> "$D/runs.tsv"
 fi
 
-# ---- bench tb_boot  (tb/soc/filelist_boot_cov.f, 14 tests)
+# ---- bench tb_boot  (tb/soc/filelist_boot_cov.f, 19 tests)
 cat > $D/core_covtests_tb_boot.f <<'EOF'
 +incdir+rtl/common
 +incdir+rtl/core
 +incdir+rtl/dsu
 +define+GARUDA_COV
-rtl/dsu/dsu_props_a.sv
+rtl/common/garuda_pkg.sv
+rtl/core/core_ex_pkg.sv
+rtl/dsu/dsu_pkg.sv
 rtl/core/garuda_pc_gen.sv
 rtl/core/iport_master.sv
 rtl/core/prefetch_buf.sv
@@ -1045,6 +1177,12 @@ rtl/core/clic_ctrl.sv
 rtl/core/trap_ctrl.sv
 rtl/core/pipe_ctrl.sv
 rtl/core/pipe_ctrl_sva.sv
+rtl/core/pipe_regs_sva.sv
+rtl/core/core_units_sva.sv
+rtl/core/core_units2_sva.sv
+rtl/core/trap_ctrl_sva.sv
+rtl/core/core_units3_sva.sv
+rtl/core/decode_control_sva.sv
 rtl/core/trap_ctrl_props_a.sv
 rtl/core/csr_file_props_a.sv
 rtl/core/core_ctl_sva.sv
@@ -1066,10 +1204,13 @@ rtl/dsu/overflow_flag.sv
 rtl/dsu/dsu_stall.sv
 rtl/dsu/dsu_decoder.sv
 rtl/dsu/dsu_top.sv
+rtl/dsu/dsu_sva.sv
+rtl/dsu/dsu_arith_sva.sv
 rtl/ahb/ahb_mem_slave.sv
 tb/ahb/ahb_lite_checker.v
 tb/soc/tb_boot.sv
 tb/cov/garuda_cov.sv
+tb/cov/garuda_core_cov_ext.sv
 tb/cov/garuda_cov_ext.sv
 tb/cov/garuda_cov_vplan.sv
 tb/dsu/dsu_cov_vplan.sv
@@ -1079,8 +1220,12 @@ if [ $ONLY_COMPILE = 0 ]; then
   irun -64bit -R -nclibdirname $D/INCA_core_covtests_tb_boot -covworkdir $D/cov_work -covdesign dsu -covtest covtests__t_cov_fault -svseed 1 "+HEX=$R/sw/build/t_cov_fault.hex" +COMMIT=/dev/null +MAXCYC=200000 +QUIET -l $D/covtests__t_cov_fault.log > /dev/null 2>&1; if grep -Eq 'TOHOST=1 -> PASSED' $D/covtests__t_cov_fault.log; then v=PASS; PASSED+=("$D/cov_work/scope/covtests__t_cov_fault"); else v=FAIL; fi; echo -e "core_covtests_tb_boot\tcovtests__t_cov_fault\t$v\t$D/covtests__t_cov_fault.log" >> "$D/runs.tsv"
   irun -64bit -R -nclibdirname $D/INCA_core_covtests_tb_boot -covworkdir $D/cov_work -covdesign dsu -covtest covtests__t_cov_fault_w3 -svseed 1 "+HEX=$R/sw/build/t_cov_fault.hex" +COMMIT=/dev/null +MAXCYC=400000 +QUIET +IWAIT=3 +DWAIT=3 -l $D/covtests__t_cov_fault_w3.log > /dev/null 2>&1; if grep -Eq 'TOHOST=1 -> PASSED' $D/covtests__t_cov_fault_w3.log; then v=PASS; PASSED+=("$D/cov_work/scope/covtests__t_cov_fault_w3"); else v=FAIL; fi; echo -e "core_covtests_tb_boot\tcovtests__t_cov_fault_w3\t$v\t$D/covtests__t_cov_fault_w3.log" >> "$D/runs.tsv"
   irun -64bit -R -nclibdirname $D/INCA_core_covtests_tb_boot -covworkdir $D/cov_work -covdesign dsu -covtest covtests__t_cov_csr -svseed 1 "+HEX=$R/sw/build/t_cov_csr.hex" +COMMIT=/dev/null +MAXCYC=200000 +QUIET -l $D/covtests__t_cov_csr.log > /dev/null 2>&1; if grep -Eq 'TOHOST=1 -> PASSED' $D/covtests__t_cov_csr.log; then v=PASS; PASSED+=("$D/cov_work/scope/covtests__t_cov_csr"); else v=FAIL; fi; echo -e "core_covtests_tb_boot\tcovtests__t_cov_csr\t$v\t$D/covtests__t_cov_csr.log" >> "$D/runs.tsv"
+  irun -64bit -R -nclibdirname $D/INCA_core_covtests_tb_boot -covworkdir $D/cov_work -covdesign dsu -covtest covtests__t_cov_csr_ro -svseed 1 "+HEX=$R/sw/build/t_cov_csr_ro.hex" +COMMIT=/dev/null +MAXCYC=200000 +QUIET -l $D/covtests__t_cov_csr_ro.log > /dev/null 2>&1; if grep -Eq 'TOHOST=1 -> PASSED' $D/covtests__t_cov_csr_ro.log; then v=PASS; PASSED+=("$D/cov_work/scope/covtests__t_cov_csr_ro"); else v=FAIL; fi; echo -e "core_covtests_tb_boot\tcovtests__t_cov_csr_ro\t$v\t$D/covtests__t_cov_csr_ro.log" >> "$D/runs.tsv"
+  irun -64bit -R -nclibdirname $D/INCA_core_covtests_tb_boot -covworkdir $D/cov_work -covdesign dsu -covtest covtests__t_cov_irq_ids -svseed 1 "+HEX=$R/sw/build/t_cov_irq_ids.hex" +COMMIT=/dev/null +MAXCYC=200000 +QUIET -l $D/covtests__t_cov_irq_ids.log > /dev/null 2>&1; if grep -Eq 'TOHOST=1 -> PASSED' $D/covtests__t_cov_irq_ids.log; then v=PASS; PASSED+=("$D/cov_work/scope/covtests__t_cov_irq_ids"); else v=FAIL; fi; echo -e "core_covtests_tb_boot\tcovtests__t_cov_irq_ids\t$v\t$D/covtests__t_cov_irq_ids.log" >> "$D/runs.tsv"
+  irun -64bit -R -nclibdirname $D/INCA_core_covtests_tb_boot -covworkdir $D/cov_work -covdesign dsu -covtest covtests__t_cov_irq_ids_fstop -svseed 1 "+HEX=$R/sw/build/t_cov_irq_ids.hex" +COMMIT=/dev/null +MAXCYC=200000 +QUIET +FSTOP_ON_WFI=1 -l $D/covtests__t_cov_irq_ids_fstop.log > /dev/null 2>&1; if grep -Eq 'TOHOST=1 -> PASSED' $D/covtests__t_cov_irq_ids_fstop.log; then v=PASS; PASSED+=("$D/cov_work/scope/covtests__t_cov_irq_ids_fstop"); else v=FAIL; fi; echo -e "core_covtests_tb_boot\tcovtests__t_cov_irq_ids_fstop\t$v\t$D/covtests__t_cov_irq_ids_fstop.log" >> "$D/runs.tsv"
   irun -64bit -R -nclibdirname $D/INCA_core_covtests_tb_boot -covworkdir $D/cov_work -covdesign dsu -covtest covtests__t_cov_illegal -svseed 1 "+HEX=$R/sw/build/t_cov_illegal.hex" +COMMIT=/dev/null +MAXCYC=200000 +QUIET -l $D/covtests__t_cov_illegal.log > /dev/null 2>&1; if grep -Eq 'TOHOST=1 -> PASSED' $D/covtests__t_cov_illegal.log; then v=PASS; PASSED+=("$D/cov_work/scope/covtests__t_cov_illegal"); else v=FAIL; fi; echo -e "core_covtests_tb_boot\tcovtests__t_cov_illegal\t$v\t$D/covtests__t_cov_illegal.log" >> "$D/runs.tsv"
   irun -64bit -R -nclibdirname $D/INCA_core_covtests_tb_boot -covworkdir $D/cov_work -covdesign dsu -covtest covtests__t_cov_dsu -svseed 1 "+HEX=$R/sw/build/t_cov_dsu.hex" +COMMIT=/dev/null +MAXCYC=8000000 +QUIET -l $D/covtests__t_cov_dsu.log > /dev/null 2>&1; if grep -Eq 'TOHOST=1 -> PASSED' $D/covtests__t_cov_dsu.log; then v=PASS; PASSED+=("$D/cov_work/scope/covtests__t_cov_dsu"); else v=FAIL; fi; echo -e "core_covtests_tb_boot\tcovtests__t_cov_dsu\t$v\t$D/covtests__t_cov_dsu.log" >> "$D/runs.tsv"
+  irun -64bit -R -nclibdirname $D/INCA_core_covtests_tb_boot -covworkdir $D/cov_work -covdesign dsu -covtest covtests__t_dsu_ovf_raw -svseed 1 "+HEX=$R/sw/build/t_dsu_ovf_raw.hex" +COMMIT=/dev/null +MAXCYC=8000000 +QUIET -l $D/covtests__t_dsu_ovf_raw.log > /dev/null 2>&1; if grep -Eq 'TOHOST=1 -> PASSED' $D/covtests__t_dsu_ovf_raw.log; then v=PASS; PASSED+=("$D/cov_work/scope/covtests__t_dsu_ovf_raw"); else v=FAIL; fi; echo -e "core_covtests_tb_boot\tcovtests__t_dsu_ovf_raw\t$v\t$D/covtests__t_dsu_ovf_raw.log" >> "$D/runs.tsv"
   irun -64bit -R -nclibdirname $D/INCA_core_covtests_tb_boot -covworkdir $D/cov_work -covdesign dsu -covtest covtests__t_cov_rereset -svseed 1 "+HEX=$R/sw/build/t_cov_rereset.hex" +COMMIT=/dev/null +MAXCYC=200000 +QUIET +RERESET_AT=3000 -l $D/covtests__t_cov_rereset.log > /dev/null 2>&1; if grep -Eq 'TOHOST=1 -> PASSED' $D/covtests__t_cov_rereset.log; then v=PASS; PASSED+=("$D/cov_work/scope/covtests__t_cov_rereset"); else v=FAIL; fi; echo -e "core_covtests_tb_boot\tcovtests__t_cov_rereset\t$v\t$D/covtests__t_cov_rereset.log" >> "$D/runs.tsv"
   irun -64bit -R -nclibdirname $D/INCA_core_covtests_tb_boot -covworkdir $D/cov_work -covdesign dsu -covtest covtests__t_cov_rereset_w2 -svseed 1 "+HEX=$R/sw/build/t_cov_rereset.hex" +COMMIT=/dev/null +MAXCYC=400000 +QUIET +RERESET_AT=7001 +IWAIT=2 +DWAIT=2 -l $D/covtests__t_cov_rereset_w2.log > /dev/null 2>&1; if grep -Eq 'TOHOST=1 -> PASSED' $D/covtests__t_cov_rereset_w2.log; then v=PASS; PASSED+=("$D/cov_work/scope/covtests__t_cov_rereset_w2"); else v=FAIL; fi; echo -e "core_covtests_tb_boot\tcovtests__t_cov_rereset_w2\t$v\t$D/covtests__t_cov_rereset_w2.log" >> "$D/runs.tsv"
   irun -64bit -R -nclibdirname $D/INCA_core_covtests_tb_boot -covworkdir $D/cov_work -covdesign dsu -covtest covtests__t_cov_irq -svseed 1 "+HEX=$R/sw/build/t_cov_irq.hex" +COMMIT=/dev/null +MAXCYC=100000 +QUIET -l $D/covtests__t_cov_irq.log > /dev/null 2>&1; if grep -Eq 'TOHOST=1 -> PASSED' $D/covtests__t_cov_irq.log; then v=PASS; PASSED+=("$D/cov_work/scope/covtests__t_cov_irq"); else v=FAIL; fi; echo -e "core_covtests_tb_boot\tcovtests__t_cov_irq\t$v\t$D/covtests__t_cov_irq.log" >> "$D/runs.tsv"
@@ -1088,6 +1233,7 @@ if [ $ONLY_COMPILE = 0 ]; then
   irun -64bit -R -nclibdirname $D/INCA_core_covtests_tb_boot -covworkdir $D/cov_work -covdesign dsu -covtest covtests__t_cov_misfetch -svseed 1 "+HEX=$R/sw/build/t_cov_misfetch.hex" +COMMIT=/dev/null +MAXCYC=50000 +QUIET -l $D/covtests__t_cov_misfetch.log > /dev/null 2>&1; if grep -Eq 'TOHOST=1 -> PASSED' $D/covtests__t_cov_misfetch.log; then v=PASS; PASSED+=("$D/cov_work/scope/covtests__t_cov_misfetch"); else v=FAIL; fi; echo -e "core_covtests_tb_boot\tcovtests__t_cov_misfetch\t$v\t$D/covtests__t_cov_misfetch.log" >> "$D/runs.tsv"
   irun -64bit -R -nclibdirname $D/INCA_core_covtests_tb_boot -covworkdir $D/cov_work -covdesign dsu -covtest covtests__t_cov_misfetch_w2 -svseed 1 "+HEX=$R/sw/build/t_cov_misfetch.hex" +COMMIT=/dev/null +MAXCYC=100000 +QUIET +IWAIT=2 +DWAIT=2 -l $D/covtests__t_cov_misfetch_w2.log > /dev/null 2>&1; if grep -Eq 'TOHOST=1 -> PASSED' $D/covtests__t_cov_misfetch_w2.log; then v=PASS; PASSED+=("$D/cov_work/scope/covtests__t_cov_misfetch_w2"); else v=FAIL; fi; echo -e "core_covtests_tb_boot\tcovtests__t_cov_misfetch_w2\t$v\t$D/covtests__t_cov_misfetch_w2.log" >> "$D/runs.tsv"
   irun -64bit -R -nclibdirname $D/INCA_core_covtests_tb_boot -covworkdir $D/cov_work -covdesign dsu -covtest covtests__t_cov_misfetch_d3 -svseed 1 "+HEX=$R/sw/build/t_cov_misfetch.hex" +COMMIT=/dev/null +MAXCYC=100000 +QUIET +DWAIT=3 -l $D/covtests__t_cov_misfetch_d3.log > /dev/null 2>&1; if grep -Eq 'TOHOST=1 -> PASSED' $D/covtests__t_cov_misfetch_d3.log; then v=PASS; PASSED+=("$D/cov_work/scope/covtests__t_cov_misfetch_d3"); else v=FAIL; fi; echo -e "core_covtests_tb_boot\tcovtests__t_cov_misfetch_d3\t$v\t$D/covtests__t_cov_misfetch_d3.log" >> "$D/runs.tsv"
+  irun -64bit -R -nclibdirname $D/INCA_core_covtests_tb_boot -covworkdir $D/cov_work -covdesign dsu -covtest covtests__t_dsu_macsat_rd -svseed 1 "+HEX=$R/sw/build/t_dsu_macsat_rd.hex" +COMMIT=/dev/null +MAXCYC=20000 +QUIET -l $D/covtests__t_dsu_macsat_rd.log > /dev/null 2>&1; if grep -Eq 'TOHOST=1 -> PASSED' $D/covtests__t_dsu_macsat_rd.log; then v=PASS; PASSED+=("$D/cov_work/scope/covtests__t_dsu_macsat_rd"); else v=FAIL; fi; echo -e "core_covtests_tb_boot\tcovtests__t_dsu_macsat_rd\t$v\t$D/covtests__t_dsu_macsat_rd.log" >> "$D/runs.tsv"
   irun -64bit -R -nclibdirname $D/INCA_core_covtests_tb_boot -covworkdir $D/cov_work -covdesign dsu -covtest covtests__t_cov_vplan -svseed 1 "+HEX=$R/sw/build/t_cov_vplan.hex" +COMMIT=/dev/null +MAXCYC=200000 +QUIET -l $D/covtests__t_cov_vplan.log > /dev/null 2>&1; if grep -Eq 'TOHOST=1 -> PASSED' $D/covtests__t_cov_vplan.log; then v=PASS; PASSED+=("$D/cov_work/scope/covtests__t_cov_vplan"); else v=FAIL; fi; echo -e "core_covtests_tb_boot\tcovtests__t_cov_vplan\t$v\t$D/covtests__t_cov_vplan.log" >> "$D/runs.tsv"
   irun -64bit -R -nclibdirname $D/INCA_core_covtests_tb_boot -covworkdir $D/cov_work -covdesign dsu -covtest covtests__t_cov_vplan_w2 -svseed 1 "+HEX=$R/sw/build/t_cov_vplan.hex" +COMMIT=/dev/null +MAXCYC=400000 +QUIET +IWAIT=2 +DWAIT=2 -l $D/covtests__t_cov_vplan_w2.log > /dev/null 2>&1; if grep -Eq 'TOHOST=1 -> PASSED' $D/covtests__t_cov_vplan_w2.log; then v=PASS; PASSED+=("$D/cov_work/scope/covtests__t_cov_vplan_w2"); else v=FAIL; fi; echo -e "core_covtests_tb_boot\tcovtests__t_cov_vplan_w2\t$v\t$D/covtests__t_cov_vplan_w2.log" >> "$D/runs.tsv"
 fi

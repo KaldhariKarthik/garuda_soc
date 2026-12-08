@@ -16,15 +16,20 @@ PASSED=()
 
 # ---- bench tb_ahb2apb  (tb/ahb2apb/filelist_ahb2apb.f, 1 tests)
 cat > $D/tb_ahb2apb_tb_ahb2apb_filelist_ahb2apb_f.f <<'EOF'
+rtl/common/garuda_pkg.sv
 rtl/clk_div/clk_div.sv
 rtl/clk_div/clk_div_sva.sv
 rtl/ahb2apb/ahb2apb_fabric.sv
+rtl/ahb2apb/apb_phase_fsm.sv
 rtl/ahb2apb/ahb2apb_apb_fsm.sv
+rtl/ahb2apb/brg_ahb_fsm.sv
 rtl/ahb2apb/ahb2apb_bridge.sv
+rtl/ahb2apb/ahb2apb_bridge_sva.sv
 rtl/ahb2apb/ahb2apb_sva.sv
 tb/ahb/ahb_lite_master_bfm.sv
 tb/common/apb_checker.v
 tb/ahb2apb/apb_slave_model.v
+tb/ahb2apb/ahb2apb_bridge_cov.sv
 tb/ahb2apb/tb_ahb2apb.sv
 EOF
 irun -64bit -sv -elaborate -access +r -timescale 1ns/1ps -f $D/tb_ahb2apb_tb_ahb2apb_filelist_ahb2apb_f.f -top tb_ahb2apb -nclibdirname $D/INCA_tb_ahb2apb_tb_ahb2apb_filelist_ahb2apb_f $COV -l $D/tb_ahb2apb_tb_ahb2apb_filelist_ahb2apb_f.compile.log || { echo "COMPILE FAILED: tb_ahb2apb_tb_ahb2apb_filelist_ahb2apb_f (see $D/tb_ahb2apb_tb_ahb2apb_filelist_ahb2apb_f.compile.log)"; }
@@ -34,11 +39,15 @@ fi
 
 # ---- bench tb_apb_probe  (tb/ahb2apb/filelist_apb_probe.f, 2 tests)
 cat > $D/tb_apb_probe_tb_ahb2apb_filelist_apb_probe_f.f <<'EOF'
+rtl/common/garuda_pkg.sv
 rtl/clk_div/clk_div.sv
 rtl/clk_div/clk_div_sva.sv
 rtl/ahb2apb/ahb2apb_fabric.sv
+rtl/ahb2apb/apb_phase_fsm.sv
 rtl/ahb2apb/ahb2apb_apb_fsm.sv
+rtl/ahb2apb/brg_ahb_fsm.sv
 rtl/ahb2apb/ahb2apb_bridge.sv
+rtl/ahb2apb/ahb2apb_bridge_sva.sv
 rtl/ahb2apb/ahb2apb_sva.sv
 tb/ahb/ahb_lite_master_bfm.sv
 tb/ahb2apb/tb_apb_probe.sv
@@ -49,20 +58,18 @@ if [ $ONLY_COMPILE = 0 ]; then
   irun -64bit -R -nclibdirname $D/INCA_tb_apb_probe_tb_ahb2apb_filelist_apb_probe_f -covworkdir $D/cov_work -covdesign ahb2apb -covtest probe__probe_control -svseed 1 +CASE=control -l $D/probe__probe_control.log > /dev/null 2>&1; if grep -Eq '^RESULT: PASSED' $D/probe__probe_control.log; then v=PASS; PASSED+=("$D/cov_work/scope/probe__probe_control"); else v=FAIL; fi; echo -e "tb_apb_probe_tb_ahb2apb_filelist_apb_probe_f\tprobe__probe_control\t$v\t$D/probe__probe_control.log" >> "$D/runs.tsv"
 fi
 
-# ---- bench tb_apb_env  (tb/ahb2apb/env/filelist_apb_env.f, 20 tests)
+# ---- bench tb_apb_env  (tb/ahb2apb/env/filelist_apb_env.f, 14 tests)
 cat > $D/tb_apb_env_tb_ahb2apb_env_filelist_apb_env_f.f <<'EOF'
+rtl/common/garuda_pkg.sv
 rtl/clk_div/clk_div.sv
 rtl/clk_div/clk_div_sva.sv
 rtl/ahb2apb/ahb2apb_fabric.sv
+rtl/ahb2apb/apb_phase_fsm.sv
 rtl/ahb2apb/ahb2apb_apb_fsm.sv
+rtl/ahb2apb/brg_ahb_fsm.sv
 rtl/ahb2apb/ahb2apb_bridge.sv
+rtl/ahb2apb/ahb2apb_bridge_sva.sv
 rtl/ahb2apb/ahb2apb_sva.sv
-rtl/dma/dma_chan.sv
-rtl/dma/dma_arbiter.sv
-rtl/dma/dma_engine.sv
-rtl/dma/dma_apb_slave.sv
-rtl/dma/dma_top.sv
-rtl/dma/dma_props_a.sv
 tb/common/garuda_map_pkg.sv
 tb/ahb/agent/ahb_agent_pkg.sv
 tb/ahb/agent/ahb_master_agent.sv
@@ -87,17 +94,138 @@ if [ $ONLY_COMPILE = 0 ]; then
   irun -64bit -R -nclibdirname $D/INCA_tb_apb_env_tb_ahb2apb_env_filelist_apb_env_f -covworkdir $D/cov_work -covdesign ahb2apb -covtest env__env_skew -svseed 1 +TEST=skew -l $D/env__env_skew.log > /dev/null 2>&1; if grep -Eq '^RESULT: PASSED' $D/env__env_skew.log; then v=PASS; PASSED+=("$D/cov_work/scope/env__env_skew"); else v=FAIL; fi; echo -e "tb_apb_env_tb_ahb2apb_env_filelist_apb_env_f\tenv__env_skew\t$v\t$D/env__env_skew.log" >> "$D/runs.tsv"
   irun -64bit -R -nclibdirname $D/INCA_tb_apb_env_tb_ahb2apb_env_filelist_apb_env_f -covworkdir $D/cov_work -covdesign ahb2apb -covtest env__env_toggle -svseed 1 +TEST=toggle -l $D/env__env_toggle.log > /dev/null 2>&1; if grep -Eq '^RESULT: PASSED' $D/env__env_toggle.log; then v=PASS; PASSED+=("$D/cov_work/scope/env__env_toggle"); else v=FAIL; fi; echo -e "tb_apb_env_tb_ahb2apb_env_filelist_apb_env_f\tenv__env_toggle\t$v\t$D/env__env_toggle.log" >> "$D/runs.tsv"
   irun -64bit -R -nclibdirname $D/INCA_tb_apb_env_tb_ahb2apb_env_filelist_apb_env_f -covworkdir $D/cov_work -covdesign ahb2apb -covtest env__env_mut_baseline -svseed 1 +TEST=mut -l $D/env__env_mut_baseline.log > /dev/null 2>&1; if grep -Eq '^RESULT: PASSED' $D/env__env_mut_baseline.log; then v=PASS; PASSED+=("$D/cov_work/scope/env__env_mut_baseline"); else v=FAIL; fi; echo -e "tb_apb_env_tb_ahb2apb_env_filelist_apb_env_f\tenv__env_mut_baseline\t$v\t$D/env__env_mut_baseline.log" >> "$D/runs.tsv"
-  irun -64bit -R -nclibdirname $D/INCA_tb_apb_env_tb_ahb2apb_env_filelist_apb_env_f -covworkdir $D/cov_work -covdesign ahb2apb -covtest env__env_div -svseed 1 +TEST=div -l $D/env__env_div.log > /dev/null 2>&1; if grep -Eq '^RESULT: PASSED' $D/env__env_div.log; then v=PASS; PASSED+=("$D/cov_work/scope/env__env_div"); else v=FAIL; fi; echo -e "tb_apb_env_tb_ahb2apb_env_filelist_apb_env_f\tenv__env_div\t$v\t$D/env__env_div.log" >> "$D/runs.tsv"
-  irun -64bit -R -nclibdirname $D/INCA_tb_apb_env_tb_ahb2apb_env_filelist_apb_env_f -covworkdir $D/cov_work -covdesign ahb2apb -covtest env__env_div_random -svseed 1 +TEST=random -l $D/env__env_div_random.log > /dev/null 2>&1; if grep -Eq '^RESULT: PASSED' $D/env__env_div_random.log; then v=PASS; PASSED+=("$D/cov_work/scope/env__env_div_random"); else v=FAIL; fi; echo -e "tb_apb_env_tb_ahb2apb_env_filelist_apb_env_f\tenv__env_div_random\t$v\t$D/env__env_div_random.log" >> "$D/runs.tsv"
-  irun -64bit -R -nclibdirname $D/INCA_tb_apb_env_tb_ahb2apb_env_filelist_apb_env_f -covworkdir $D/cov_work -covdesign ahb2apb -covtest env__env_mask_nospis -svseed 1 +TEST=random -l $D/env__env_mask_nospis.log > /dev/null 2>&1; if grep -Eq '^RESULT: PASSED' $D/env__env_mask_nospis.log; then v=PASS; PASSED+=("$D/cov_work/scope/env__env_mask_nospis"); else v=FAIL; fi; echo -e "tb_apb_env_tb_ahb2apb_env_filelist_apb_env_f\tenv__env_mask_nospis\t$v\t$D/env__env_mask_nospis.log" >> "$D/runs.tsv"
-  irun -64bit -R -nclibdirname $D/INCA_tb_apb_env_tb_ahb2apb_env_filelist_apb_env_f -covworkdir $D/cov_work -covdesign ahb2apb -covtest env__env_real_dma -svseed 1 +TEST=real_dma -l $D/env__env_real_dma.log > /dev/null 2>&1; if grep -Eq '^RESULT: PASSED' $D/env__env_real_dma.log; then v=PASS; PASSED+=("$D/cov_work/scope/env__env_real_dma"); else v=FAIL; fi; echo -e "tb_apb_env_tb_ahb2apb_env_filelist_apb_env_f\tenv__env_real_dma\t$v\t$D/env__env_real_dma.log" >> "$D/runs.tsv"
-  irun -64bit -R -nclibdirname $D/INCA_tb_apb_env_tb_ahb2apb_env_filelist_apb_env_f -covworkdir $D/cov_work -covdesign ahb2apb -covtest env__env_real_dma_smoke -svseed 1 +TEST=smoke -l $D/env__env_real_dma_smoke.log > /dev/null 2>&1; if grep -Eq '^RESULT: PASSED' $D/env__env_real_dma_smoke.log; then v=PASS; PASSED+=("$D/cov_work/scope/env__env_real_dma_smoke"); else v=FAIL; fi; echo -e "tb_apb_env_tb_ahb2apb_env_filelist_apb_env_f\tenv__env_real_dma_smoke\t$v\t$D/env__env_real_dma_smoke.log" >> "$D/runs.tsv"
-  irun -64bit -R -nclibdirname $D/INCA_tb_apb_env_tb_ahb2apb_env_filelist_apb_env_f -covworkdir $D/cov_work -covdesign ahb2apb -covtest env__env_real_dma_div8 -svseed 1 +TEST=real_dma -l $D/env__env_real_dma_div8.log > /dev/null 2>&1; if grep -Eq '^RESULT: PASSED' $D/env__env_real_dma_div8.log; then v=PASS; PASSED+=("$D/cov_work/scope/env__env_real_dma_div8"); else v=FAIL; fi; echo -e "tb_apb_env_tb_ahb2apb_env_filelist_apb_env_f\tenv__env_real_dma_div8\t$v\t$D/env__env_real_dma_div8.log" >> "$D/runs.tsv"
+fi
+
+# ---- bench tb_apb_env  (tb/ahb2apb/env/filelist_apb_env.f, 3 tests)
+cat > $D/tb_apb_env_tb_ahb2apb_env_filelist_apb_env_f_APB_ENV_DIV_24_hE4E4E4.f <<'EOF'
++define+APB_ENV_DIV=24'hE4E4E4
+rtl/common/garuda_pkg.sv
+rtl/clk_div/clk_div.sv
+rtl/clk_div/clk_div_sva.sv
+rtl/ahb2apb/ahb2apb_fabric.sv
+rtl/ahb2apb/apb_phase_fsm.sv
+rtl/ahb2apb/ahb2apb_apb_fsm.sv
+rtl/ahb2apb/brg_ahb_fsm.sv
+rtl/ahb2apb/ahb2apb_bridge.sv
+rtl/ahb2apb/ahb2apb_bridge_sva.sv
+rtl/ahb2apb/ahb2apb_sva.sv
+tb/common/garuda_map_pkg.sv
+tb/ahb/agent/ahb_agent_pkg.sv
+tb/ahb/agent/ahb_master_agent.sv
+tb/common/apb_checker.v
+tb/ahb2apb/env/apb_target.sv
+tb/ahb2apb/env/ahb2apb_cov.sv
+tb/ahb2apb/env/tb_apb_env.sv
+EOF
+irun -64bit -sv -elaborate -access +r -timescale 1ns/1ps -f $D/tb_apb_env_tb_ahb2apb_env_filelist_apb_env_f_APB_ENV_DIV_24_hE4E4E4.f -top tb_apb_env -nclibdirname $D/INCA_tb_apb_env_tb_ahb2apb_env_filelist_apb_env_f_APB_ENV_DIV_24_hE4E4E4 $COV -l $D/tb_apb_env_tb_ahb2apb_env_filelist_apb_env_f_APB_ENV_DIV_24_hE4E4E4.compile.log || { echo "COMPILE FAILED: tb_apb_env_tb_ahb2apb_env_filelist_apb_env_f_APB_ENV_DIV_24_hE4E4E4 (see $D/tb_apb_env_tb_ahb2apb_env_filelist_apb_env_f_APB_ENV_DIV_24_hE4E4E4.compile.log)"; }
+if [ $ONLY_COMPILE = 0 ]; then
+  irun -64bit -R -nclibdirname $D/INCA_tb_apb_env_tb_ahb2apb_env_filelist_apb_env_f_APB_ENV_DIV_24_hE4E4E4 -covworkdir $D/cov_work -covdesign ahb2apb -covtest env__env_div -svseed 1 +TEST=div -l $D/env__env_div.log > /dev/null 2>&1; if grep -Eq '^RESULT: PASSED' $D/env__env_div.log; then v=PASS; PASSED+=("$D/cov_work/scope/env__env_div"); else v=FAIL; fi; echo -e "tb_apb_env_tb_ahb2apb_env_filelist_apb_env_f_APB_ENV_DIV_24_hE4E4E4\tenv__env_div\t$v\t$D/env__env_div.log" >> "$D/runs.tsv"
+  irun -64bit -R -nclibdirname $D/INCA_tb_apb_env_tb_ahb2apb_env_filelist_apb_env_f_APB_ENV_DIV_24_hE4E4E4 -covworkdir $D/cov_work -covdesign ahb2apb -covtest env__env_div_random -svseed 1 +TEST=random -l $D/env__env_div_random.log > /dev/null 2>&1; if grep -Eq '^RESULT: PASSED' $D/env__env_div_random.log; then v=PASS; PASSED+=("$D/cov_work/scope/env__env_div_random"); else v=FAIL; fi; echo -e "tb_apb_env_tb_ahb2apb_env_filelist_apb_env_f_APB_ENV_DIV_24_hE4E4E4\tenv__env_div_random\t$v\t$D/env__env_div_random.log" >> "$D/runs.tsv"
+  irun -64bit -R -nclibdirname $D/INCA_tb_apb_env_tb_ahb2apb_env_filelist_apb_env_f_APB_ENV_DIV_24_hE4E4E4 -covworkdir $D/cov_work -covdesign ahb2apb -covtest env__env_mut_baseline_div -svseed 1 +TEST=mut -l $D/env__env_mut_baseline_div.log > /dev/null 2>&1; if grep -Eq '^RESULT: PASSED' $D/env__env_mut_baseline_div.log; then v=PASS; PASSED+=("$D/cov_work/scope/env__env_mut_baseline_div"); else v=FAIL; fi; echo -e "tb_apb_env_tb_ahb2apb_env_filelist_apb_env_f_APB_ENV_DIV_24_hE4E4E4\tenv__env_mut_baseline_div\t$v\t$D/env__env_mut_baseline_div.log" >> "$D/runs.tsv"
+fi
+
+# ---- bench tb_apb_env  (tb/ahb2apb/env/filelist_apb_env.f, 1 tests)
+cat > $D/tb_apb_env_tb_ahb2apb_env_filelist_apb_env_f_APB_ENV_MASK_16_h0FFE.f <<'EOF'
++define+APB_ENV_MASK=16'h0FFE
+rtl/common/garuda_pkg.sv
+rtl/clk_div/clk_div.sv
+rtl/clk_div/clk_div_sva.sv
+rtl/ahb2apb/ahb2apb_fabric.sv
+rtl/ahb2apb/apb_phase_fsm.sv
+rtl/ahb2apb/ahb2apb_apb_fsm.sv
+rtl/ahb2apb/brg_ahb_fsm.sv
+rtl/ahb2apb/ahb2apb_bridge.sv
+rtl/ahb2apb/ahb2apb_bridge_sva.sv
+rtl/ahb2apb/ahb2apb_sva.sv
+tb/common/garuda_map_pkg.sv
+tb/ahb/agent/ahb_agent_pkg.sv
+tb/ahb/agent/ahb_master_agent.sv
+tb/common/apb_checker.v
+tb/ahb2apb/env/apb_target.sv
+tb/ahb2apb/env/ahb2apb_cov.sv
+tb/ahb2apb/env/tb_apb_env.sv
+EOF
+irun -64bit -sv -elaborate -access +r -timescale 1ns/1ps -f $D/tb_apb_env_tb_ahb2apb_env_filelist_apb_env_f_APB_ENV_MASK_16_h0FFE.f -top tb_apb_env -nclibdirname $D/INCA_tb_apb_env_tb_ahb2apb_env_filelist_apb_env_f_APB_ENV_MASK_16_h0FFE $COV -l $D/tb_apb_env_tb_ahb2apb_env_filelist_apb_env_f_APB_ENV_MASK_16_h0FFE.compile.log || { echo "COMPILE FAILED: tb_apb_env_tb_ahb2apb_env_filelist_apb_env_f_APB_ENV_MASK_16_h0FFE (see $D/tb_apb_env_tb_ahb2apb_env_filelist_apb_env_f_APB_ENV_MASK_16_h0FFE.compile.log)"; }
+if [ $ONLY_COMPILE = 0 ]; then
+  irun -64bit -R -nclibdirname $D/INCA_tb_apb_env_tb_ahb2apb_env_filelist_apb_env_f_APB_ENV_MASK_16_h0FFE -covworkdir $D/cov_work -covdesign ahb2apb -covtest env__env_mask_nospis -svseed 1 +TEST=random -l $D/env__env_mask_nospis.log > /dev/null 2>&1; if grep -Eq '^RESULT: PASSED' $D/env__env_mask_nospis.log; then v=PASS; PASSED+=("$D/cov_work/scope/env__env_mask_nospis"); else v=FAIL; fi; echo -e "tb_apb_env_tb_ahb2apb_env_filelist_apb_env_f_APB_ENV_MASK_16_h0FFE\tenv__env_mask_nospis\t$v\t$D/env__env_mask_nospis.log" >> "$D/runs.tsv"
+fi
+
+# ---- bench tb_apb_env  (tb/ahb2apb/env/filelist_apb_env_dma.f, 2 tests)
+cat > $D/tb_apb_env_tb_ahb2apb_env_filelist_apb_env_dma_f_APB_ENV_REAL_DMA.f <<'EOF'
++define+APB_ENV_REAL_DMA
+rtl/common/garuda_pkg.sv
+rtl/clk_div/clk_div.sv
+rtl/clk_div/clk_div_sva.sv
+rtl/ahb2apb/ahb2apb_fabric.sv
+rtl/ahb2apb/apb_phase_fsm.sv
+rtl/ahb2apb/ahb2apb_apb_fsm.sv
+rtl/ahb2apb/brg_ahb_fsm.sv
+rtl/ahb2apb/ahb2apb_bridge.sv
+rtl/ahb2apb/ahb2apb_bridge_sva.sv
+rtl/ahb2apb/ahb2apb_sva.sv
+rtl/dma/dma_chan.sv
+rtl/dma/dma_arbiter.sv
+rtl/dma/dma_eng_fsm.sv
+rtl/dma/dma_engine.sv
+rtl/dma/dma_apb_slave.sv
+rtl/dma/dma_top.sv
+rtl/dma/dma_sva.sv
+rtl/dma/dma_props_a.sv
+tb/common/garuda_map_pkg.sv
+tb/ahb/agent/ahb_agent_pkg.sv
+tb/ahb/agent/ahb_master_agent.sv
+tb/common/apb_checker.v
+tb/ahb2apb/env/apb_target.sv
+tb/ahb2apb/env/ahb2apb_cov.sv
+tb/ahb2apb/env/tb_apb_env.sv
+EOF
+irun -64bit -sv -elaborate -access +r -timescale 1ns/1ps -f $D/tb_apb_env_tb_ahb2apb_env_filelist_apb_env_dma_f_APB_ENV_REAL_DMA.f -top tb_apb_env -nclibdirname $D/INCA_tb_apb_env_tb_ahb2apb_env_filelist_apb_env_dma_f_APB_ENV_REAL_DMA $COV -l $D/tb_apb_env_tb_ahb2apb_env_filelist_apb_env_dma_f_APB_ENV_REAL_DMA.compile.log || { echo "COMPILE FAILED: tb_apb_env_tb_ahb2apb_env_filelist_apb_env_dma_f_APB_ENV_REAL_DMA (see $D/tb_apb_env_tb_ahb2apb_env_filelist_apb_env_dma_f_APB_ENV_REAL_DMA.compile.log)"; }
+if [ $ONLY_COMPILE = 0 ]; then
+  irun -64bit -R -nclibdirname $D/INCA_tb_apb_env_tb_ahb2apb_env_filelist_apb_env_dma_f_APB_ENV_REAL_DMA -covworkdir $D/cov_work -covdesign ahb2apb -covtest env__env_real_dma -svseed 1 +TEST=real_dma -l $D/env__env_real_dma.log > /dev/null 2>&1; if grep -Eq '^RESULT: PASSED' $D/env__env_real_dma.log; then v=PASS; PASSED+=("$D/cov_work/scope/env__env_real_dma"); else v=FAIL; fi; echo -e "tb_apb_env_tb_ahb2apb_env_filelist_apb_env_dma_f_APB_ENV_REAL_DMA\tenv__env_real_dma\t$v\t$D/env__env_real_dma.log" >> "$D/runs.tsv"
+  irun -64bit -R -nclibdirname $D/INCA_tb_apb_env_tb_ahb2apb_env_filelist_apb_env_dma_f_APB_ENV_REAL_DMA -covworkdir $D/cov_work -covdesign ahb2apb -covtest env__env_real_dma_smoke -svseed 1 +TEST=smoke -l $D/env__env_real_dma_smoke.log > /dev/null 2>&1; if grep -Eq '^RESULT: PASSED' $D/env__env_real_dma_smoke.log; then v=PASS; PASSED+=("$D/cov_work/scope/env__env_real_dma_smoke"); else v=FAIL; fi; echo -e "tb_apb_env_tb_ahb2apb_env_filelist_apb_env_dma_f_APB_ENV_REAL_DMA\tenv__env_real_dma_smoke\t$v\t$D/env__env_real_dma_smoke.log" >> "$D/runs.tsv"
+fi
+
+# ---- bench tb_apb_env  (tb/ahb2apb/env/filelist_apb_env_dma.f, 1 tests)
+cat > $D/tb_apb_env_tb_ahb2apb_env_filelist_apb_env_dma_f_APB_ENV_REAL_DMA_APB_ENV_DIV_24_h000C00_DMA_SVA_APB_DIVIDED.f <<'EOF'
++define+APB_ENV_REAL_DMA
++define+APB_ENV_DIV=24'h000C00
++define+DMA_SVA_APB_DIVIDED
+rtl/common/garuda_pkg.sv
+rtl/clk_div/clk_div.sv
+rtl/clk_div/clk_div_sva.sv
+rtl/ahb2apb/ahb2apb_fabric.sv
+rtl/ahb2apb/apb_phase_fsm.sv
+rtl/ahb2apb/ahb2apb_apb_fsm.sv
+rtl/ahb2apb/brg_ahb_fsm.sv
+rtl/ahb2apb/ahb2apb_bridge.sv
+rtl/ahb2apb/ahb2apb_bridge_sva.sv
+rtl/ahb2apb/ahb2apb_sva.sv
+rtl/dma/dma_chan.sv
+rtl/dma/dma_arbiter.sv
+rtl/dma/dma_eng_fsm.sv
+rtl/dma/dma_engine.sv
+rtl/dma/dma_apb_slave.sv
+rtl/dma/dma_top.sv
+rtl/dma/dma_sva.sv
+rtl/dma/dma_props_a.sv
+tb/common/garuda_map_pkg.sv
+tb/ahb/agent/ahb_agent_pkg.sv
+tb/ahb/agent/ahb_master_agent.sv
+tb/common/apb_checker.v
+tb/ahb2apb/env/apb_target.sv
+tb/ahb2apb/env/ahb2apb_cov.sv
+tb/ahb2apb/env/tb_apb_env.sv
+EOF
+irun -64bit -sv -elaborate -access +r -timescale 1ns/1ps -f $D/tb_apb_env_tb_ahb2apb_env_filelist_apb_env_dma_f_APB_ENV_REAL_DMA_APB_ENV_DIV_24_h000C00_DMA_SVA_APB_DIVIDED.f -top tb_apb_env -nclibdirname $D/INCA_tb_apb_env_tb_ahb2apb_env_filelist_apb_env_dma_f_APB_ENV_REAL_DMA_APB_ENV_DIV_24_h000C00_DMA_SVA_APB_DIVIDED $COV -l $D/tb_apb_env_tb_ahb2apb_env_filelist_apb_env_dma_f_APB_ENV_REAL_DMA_APB_ENV_DIV_24_h000C00_DMA_SVA_APB_DIVIDED.compile.log || { echo "COMPILE FAILED: tb_apb_env_tb_ahb2apb_env_filelist_apb_env_dma_f_APB_ENV_REAL_DMA_APB_ENV_DIV_24_h000C00_DMA_SVA_APB_DIVIDED (see $D/tb_apb_env_tb_ahb2apb_env_filelist_apb_env_dma_f_APB_ENV_REAL_DMA_APB_ENV_DIV_24_h000C00_DMA_SVA_APB_DIVIDED.compile.log)"; }
+if [ $ONLY_COMPILE = 0 ]; then
+  irun -64bit -R -nclibdirname $D/INCA_tb_apb_env_tb_ahb2apb_env_filelist_apb_env_dma_f_APB_ENV_REAL_DMA_APB_ENV_DIV_24_h000C00_DMA_SVA_APB_DIVIDED -covworkdir $D/cov_work -covdesign ahb2apb -covtest env__env_real_dma_div8 -svseed 1 +TEST=real_dma -l $D/env__env_real_dma_div8.log > /dev/null 2>&1; if grep -Eq '^RESULT: PASSED' $D/env__env_real_dma_div8.log; then v=PASS; PASSED+=("$D/cov_work/scope/env__env_real_dma_div8"); else v=FAIL; fi; echo -e "tb_apb_env_tb_ahb2apb_env_filelist_apb_env_dma_f_APB_ENV_REAL_DMA_APB_ENV_DIV_24_h000C00_DMA_SVA_APB_DIVIDED\tenv__env_real_dma_div8\t$v\t$D/env__env_real_dma_div8.log" >> "$D/runs.tsv"
 fi
 
 # ---- bench tb_apb_units  (tb/ahb2apb/units/filelist_apb_units.f, 2 tests)
 cat > $D/tb_apb_units_tb_ahb2apb_units_filelist_apb_units_f.f <<'EOF'
+rtl/common/garuda_pkg.sv
 rtl/ahb2apb/ahb2apb_fabric.sv
+rtl/ahb2apb/apb_phase_fsm.sv
 rtl/ahb2apb/ahb2apb_apb_fsm.sv
 tb/ahb2apb/units/tb_apb_units.sv
 EOF
@@ -130,10 +258,15 @@ fi
 
 # ---- bench tb_apb_shim  (tb/common/filelist_shim.f, 1 tests)
 cat > $D/tb_apb_shim_tb_common_filelist_shim_f.f <<'EOF'
+rtl/common/garuda_pkg.sv
 rtl/common/garuda_apb_shim.sv
+rtl/common/garuda_sync_bit.sv
+rtl/common/garuda_pad_sync.sv
+rtl/common/garuda_apb_dma.sv
 tb/common/apb_checker.v
 tb/common/garuda_apb_bfm.sv
 tb/common/dma_req_checker.sv
+tb/common/garuda_apb_shim_cov.sv
 tb/common/tb_apb_shim.sv
 EOF
 irun -64bit -sv -elaborate -access +r -timescale 1ns/1ps -f $D/tb_apb_shim_tb_common_filelist_shim_f.f -top tb_apb_shim -nclibdirname $D/INCA_tb_apb_shim_tb_common_filelist_shim_f $COV -l $D/tb_apb_shim_tb_common_filelist_shim_f.compile.log || { echo "COMPILE FAILED: tb_apb_shim_tb_common_filelist_shim_f (see $D/tb_apb_shim_tb_common_filelist_shim_f.compile.log)"; }
