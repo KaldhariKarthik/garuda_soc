@@ -80,6 +80,8 @@ set_timing_derate -late  -net_delay  1.05
 
 # ---- 5. JTAG: tck, asynchronous to the family above. NOT grouped away.
 create_clock -name tck -period 50000 [get_ports tck]
+# PD-17: tck is created after 4c, so [all_clocks] there does not include it.
+set_clock_uncertainty -hold 30 [get_clocks tck]
 # The tck<->core crossing is dmi_cdc.v: toggle request/ack through 2-3 flop
 # synchronisers plus a payload held stable until acknowledged. Hold checks
 # between unrelated clocks are meaningless; setup is BOUNDED, not waived, at one

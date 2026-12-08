@@ -64,7 +64,12 @@ step() {   # step <description> <command...>: print it; run it unless --dry-run
 
 # ---- 1. results up to CTS -----------------------------------------------------
 copy_from() {   # every garuda* design (the core and its hardened memories)
-    local k d n
+    local k d n stamp
+    # One common, current date on every copied file. cp -a keeps the old dates,
+    # and ORFS rebuilds a stage whose inputs (the SDC, for example) are newer, so
+    # a constraint edit since the earlier run made the finish step redo synth..cts
+    # and drop the hold repair (PD-18).
+    stamp=$(date +%s)
     for k in results logs reports objects; do
         for d in "$PD_WORK/$k/asap7"/garuda*/"$FROM"; do
             [ -d "$d" ] || continue
@@ -82,6 +87,7 @@ copy_from() {   # every garuda* design (the core and its hardened memories)
             # only the core's route results are redone; a hardened memory block
             # keeps its 6_final (its LEF, liberty and corner models come from it)
             case $d in */asap7/garuda/*) rm -f "$n"/5_* "$n"/6_* "$n"/route.guide ;; esac
+            find "$n" -type f -exec touch -h -d "@$stamp" {} +
         done
     done
 }
@@ -157,6 +163,7 @@ finish() {   # finish <cores>: 0 = done, 1 = failed, 3 = stopped by the guard
 if [ $DRY -eq 1 ]; then
     say "STEP ORFS finish: NUM_CORES=$CORES (fallback $FALLBACK under the memory guard)"
 else
+    touch "$PD_RESULTS/.before_finish"
     finish "$CORES"; rc=$?
     if [ $rc -ne 0 ]; then
         if [ $rc -eq 3 ] || dmesg 2> /dev/null | tail -20 | grep -q "Killed process.*openroad"; then
@@ -165,6 +172,15 @@ else
         else
             say "finish failed: $PD_LOGS/run_pnr_finish_nc$CORES.log"; exit 1
         fi
+    fi
+fi
+# The finish step must only add route stages. A rebuilt synth..cts result
+# means the hold repair above is gone (PD-18): stop instead of reporting it.
+if [ $DRY -eq 0 ]; then
+    rebuilt=$(find "$PD_RESULTS" -maxdepth 1 -name '[1-4]_*' -newer "$PD_RESULTS/.before_finish" | head -3)
+    if [ -n "$rebuilt" ]; then
+        say "ERROR: ORFS finish rebuilt stages up to CTS ($(echo $rebuilt | xargs -n1 basename | tr '\n' ' ')); the hold repair is lost"
+        exit 1
     fi
 fi
 
