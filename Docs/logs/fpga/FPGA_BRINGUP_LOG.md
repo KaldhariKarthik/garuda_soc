@@ -160,6 +160,9 @@ reports the same path against 4 ns. The candidate fix is to register the CLIC's
 selected {id, level, valid} (+1 cycle of interrupt latency). That is a spec
 decision, and it may relate to OPEN-8 (`t_clic` timeout).
 
+2026-12-14: fix applied in RTL as IRQ-REG (`8a56157`): the CLIC winner is registered on
+`hclk` in `garuda_soc_top` before the core. Not yet rebuilt on the FPGA or in PD.
+
 ### 6. FPGA-only substitutions (the ASIC RTL is not modified)
 
 | ID | Substitution | Reason |
