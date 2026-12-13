@@ -72,7 +72,7 @@ configuration interface on window 10.
 | R-4 | All interrupts disabled at reset. | Safety |
 | R-5 | ID 0 shall never be assigned to any source. | ADR-0009 |
 | R-6 | The machine timer shall not consume a CLIC ID. | ADR-0010 |
-| R-7 | Selection shall complete in one cycle and add no latency to the core's take decision. | Timing |
+| R-7 | Selection shall complete in one cycle. The SoC registers the winner once on `hclk` before the core's take decision (IRQ-REG, one cycle of interrupt latency). | Timing |
 | R-8 | An ID's level shall be changeable while that ID is pending, without losing the pending state. | Firmware |
 
 ---
@@ -313,8 +313,9 @@ peripherals at equal level, which matches the priority reasoning in
 interrupt merely waits.
 
 **[N-7.8]** `clic_irq_valid_o` is the OR of `enable & pending`. It is presented to
-`clic_ctrl` in the same cycle, and `clic_ctrl` performs the take decision. This block adds
-one combinational tree to that path and no register stage (R-7).
+the SoC's IRQ-REG register, which presents it to `clic_ctrl` one `hclk` cycle later;
+`clic_ctrl` performs the take decision. This block adds one combinational tree and no
+register stage (R-7); the one register stage is in the SoC top.
 
 ### 7.4 The take decision (informative — implemented in the core)
 
