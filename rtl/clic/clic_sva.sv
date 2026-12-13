@@ -119,12 +119,13 @@ module clic_sva
         else $error("[SVA-FAIL] a_pready");
 
     // ---- F10: reset leaves everything disabled -------------------------------------
-    always_comb begin : c_reset_state
-        if (!preset_n) begin
-            a_reset_disabled: assert #0 (ie == {N{1'b0}} && level == {(N*8){1'b0}} && !clic_irq_valid_o)
-                else $error("[SVA-FAIL] a_reset_disabled");
-        end
-    end
+    // TB-A23: checked on pclk while in reset. As an immediate assertion in an
+    // always_comb block, Verilator evaluated it when preset_n fell, before the
+    // asynchronous reset had cleared ie and level (a false failure at the first
+    // instant of every system reset, t_chip_cov). pclk runs during a system reset.
+    a_reset_disabled: assert property (@(posedge pclk)
+        !preset_n |-> (ie == {N{1'b0}} && level == {(N*8){1'b0}} && !clic_irq_valid_o))
+        else $error("[SVA-FAIL] a_reset_disabled");
 
     // ---- each implication above must be seen to trigger (sign-off criterion 4) ----
     c_valid:        cover property (@(posedge pclk) preset_n && clic_irq_valid_o);
