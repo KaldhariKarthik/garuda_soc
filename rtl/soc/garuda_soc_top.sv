@@ -158,6 +158,10 @@ module garuda_soc_top
     wire        clic_valid;
     wire [CLIC_IDB_W-1:0] clic_id;
     wire [CLIC_LVL_W-1:0] clic_level;
+    // the CLIC winner registered on hclk (IRQ-REG, below) for the core
+    reg         clic_valid_q;
+    reg  [CLIC_IDB_W-1:0] clic_id_q;
+    reg  [CLIC_LVL_W-1:0] clic_level_q;
     wire [DMA_NCH-1:0] dma_complete;
     wire [DMA_NCH-1:0] dma_error;
     wire mtip;
@@ -184,8 +188,8 @@ module garuda_soc_top
         .d_haddr_o(d_haddr), .d_htrans_o(d_htrans), .d_hsize_o(d_hsize),
         .d_hwrite_o(d_hwrite), .d_hwdata_o(d_hwdata),
         .d_hrdata_i(d_hrdata), .d_hready_i(d_hready), .d_hresp_i(d_hresp),
-        .clic_irq_valid_i(clic_valid), .clic_irq_id_i(clic_id),
-            .clic_irq_level_i(clic_level),
+        .clic_irq_valid_i(clic_valid_q), .clic_irq_id_i(clic_id_q),
+            .clic_irq_level_i(clic_level_q),
         .mtip_i(mtip),
         .dbg_acc_0_o(acc_fx), .dbg_acc_1_o(acc_fy), .dbg_acc_2_o(acc_mag),
             .dsu_ovf_o(dsu_ovf));
@@ -383,6 +387,24 @@ module garuda_soc_top
         .irq_src_i(irq_src),
         .clic_irq_valid_o(clic_valid), .clic_irq_id_o(clic_id),
             .clic_irq_level_o(clic_level));
+
+    // IRQ-REG (2026-12-14): register the CLIC winner before the core.
+    // Without it, one hclk cycle held source register -> CLIC tree -> take
+    // decision -> trap -> PC redirect: the worst path of the chip at every
+    // corner in ASAP7 (Docs/logs/pd/PD_LOG_2026-12-03.md sections 7-9) and on
+    // the FPGA (TIMING-FPGA-1). Cost: one hclk cycle of interrupt latency.
+    // hclk is not gated, so WFI wake still sees the registered valid.
+    always_ff @(posedge hclk or negedge hreset_n) begin : p_clic_q
+        if (!hreset_n) begin
+            clic_valid_q <= 1'b0;
+            clic_id_q    <= '0;
+            clic_level_q <= '0;
+        end else begin
+            clic_valid_q <= clic_valid;
+            clic_id_q    <= clic_id;
+            clic_level_q <= clic_level;
+        end
+    end
 
     // =========================================================================
     // Block 11: timers + watchdog (APB window 11)
