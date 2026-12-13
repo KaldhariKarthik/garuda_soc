@@ -123,8 +123,17 @@ module reset_ctrl_sva #(
     c_reason_kept_wdt: cover property (@(posedge aon_clk) ext_rst_n && sys_req_q && ndm_rst_req_i && reason_q == 4'b0010);
     c_reason_kept_ndm: cover property (@(posedge aon_clk) ext_rst_n && sys_req_q && wdt_rst_req_i && reason_q == 4'b0100);
 
+    // TB-A23: aon_clk stops while the pin is low, so the attempt that starts at
+    // the last edge before a pin reset ends at the first edge after it. The pin
+    // reset sets reason_q to EXT in between. disable iff should cancel that
+    // attempt; Verilator did not (t_chip_cov). ext_rst_seen marks such an edge.
+    reg ext_rst_seen;
+    always @(posedge aon_clk or negedge ext_rst_n)
+        if (!ext_rst_n) ext_rst_seen <= 1'b1; else ext_rst_seen <= 1'b0;
     a_reason_survives: assert property (@(posedge aon_clk) disable iff (!ext_rst_n)
-        (ext_rst_n && !wdt_rst_req_i && !swrst_stb && !ndm_rst_req_i && reason_w1c[3:0] == 4'b0) |=> $stable(reason_q))
+        (!ext_rst_seen && $past(ext_rst_n && !wdt_rst_req_i && !swrst_stb && !ndm_rst_req_i
+                                && reason_w1c[3:0] == 4'b0))
+        |-> $stable(reason_q))
         else $error("[SVA-FAIL] a_reason_survives: the cause changed with no request and no clear");
     // ---- F05: DIVSEL is not touched by a reset other than the pin ---------------------------
     reg [1:0] ext_ok_p;                            // the pin has been high for two pclk edges
