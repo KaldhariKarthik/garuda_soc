@@ -49,16 +49,17 @@ module tb_timers;
     wire mtip, warn_irq, wdt_req;
     reg  hart_req = 0;                       // debugger holds the core in hartreset
 
-    clk_div u_clk (.refclk(refclk), .ext_rst_n(ext_rst_n), .div_sel_i(div_sel),
+    wire fast, fast_act;   // RSTCTL.FAST, CLKSTAT.FASTACT (R1)
+    clk_div u_clk (.refclk(refclk), .ext_rst_n(ext_rst_n), .div_sel_i(div_sel), .fast_i(fast),
         .aon_clk(aon), .hclk(hclk), .pclk(pclk), .pclk_phase_o(pclk_phase),
-        .div_act_o(div_act), .div_busy_o(div_busy));
+        .div_act_o(div_act), .fast_act_o(fast_act), .div_busy_o(div_busy));
 
     reset_ctrl u_rst (.aon_clk(aon), .hclk(hclk), .pclk(pclk),
         .ext_rst_n(ext_rst_n), .wdt_rst_req_i(wdt_req), .ndm_rst_req_i(1'b0),
         .hartreset_req_i(hart_req), .boot_sel_i(1'b0),
         .psel_i(sel[0]), .penable_i(penable), .pwrite_i(pwrite), .paddr_i(paddr),
         .pwdata_i(pwdata), .prdata_o(prd_r), .pready_o(rdy_r), .pslverr_o(err_r),
-        .div_sel_o(div_sel), .div_act_i(div_act), .div_busy_i(div_busy), .ilock_o(ilock),
+        .div_sel_o(div_sel), .div_act_i(div_act), .div_busy_i(div_busy), .fast_o(fast), .fast_act_i(fast_act), .ilock_o(ilock),
         .hreset_n(hreset_n), .preset_n(preset_n), .core_rst_n(core_rst_n),
         .dm_rst_n(dm_rst_n), .ext_hrst_n(ext_hrst_n));
 

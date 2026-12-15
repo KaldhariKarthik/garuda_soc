@@ -35,9 +35,9 @@ module tb_apb_probe;
 
     wire aon, hclk, pclk, pclk_phase, div_busy;
     wire [1:0] div_act;
-    clk_div u_clk (.refclk(refclk), .ext_rst_n(ext_rst_n), .div_sel_i(2'b00),
+    clk_div u_clk (.refclk(refclk), .ext_rst_n(ext_rst_n), .div_sel_i(2'b00), .fast_i(1'b0),
                    .aon_clk(aon), .hclk(hclk), .pclk(pclk), .pclk_phase_o(pclk_phase),
-                   .div_act_o(div_act), .div_busy_o(div_busy));
+                   .div_act_o(div_act), .fast_act_o(), .div_busy_o(div_busy));
 
     // resets driven non-blocking, as the reset controller's flops do (a blocking release on
     // a clock edge races the bridge's preset sync flop: see tb/ahb2apb/env/tb_apb_env.sv)

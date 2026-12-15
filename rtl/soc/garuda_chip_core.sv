@@ -97,11 +97,13 @@ module garuda_chip_core
     wire div_busy;
     wire [DIV_SEL_W-1:0] div_sel;
     wire [DIV_SEL_W-1:0] div_act;
+    wire fast;
+    wire fast_act;
 
     clk_div u_clk_div (
-        .refclk(refclk), .ext_rst_n(ext_rst_n), .div_sel_i(div_sel),
+        .refclk(refclk), .ext_rst_n(ext_rst_n), .div_sel_i(div_sel), .fast_i(fast),
         .aon_clk(aon_clk), .hclk(hclk), .pclk(pclk), .pclk_phase_o(pclk_phase),
-        .div_act_o(div_act), .div_busy_o(div_busy));
+        .div_act_o(div_act), .fast_act_o(fast_act), .div_busy_o(div_busy));
 
     // =========================================================================
     // Block 22: reset controller (+ its APB registers on window 9)
@@ -134,6 +136,7 @@ module garuda_chip_core
         .pwrite_i(ext_pwrite), .paddr_i(ext_paddr), .pwdata_i(ext_pwdata),
         .prdata_o(rst_prdata), .pready_o(rst_pready), .pslverr_o(rst_pslverr),
         .div_sel_o(div_sel), .div_act_i(div_act), .div_busy_i(div_busy),
+        .fast_o(fast), .fast_act_i(fast_act),
         .ilock_o(ilock),
         .hreset_n(hreset_n), .preset_n(preset_n), .core_rst_n(core_rst_n),
         .dm_rst_n(dm_rst_n), .ext_hrst_n(ext_hrst_n));

@@ -22,6 +22,7 @@ module reset_ctrl_sva #(
     input wire [11:0] paddr_i,
     input wire       pready_o,
     input wire [1:0] div_sel_o,
+    input wire       fast_o,               // RSTCTL.FAST (R1, hclk500)
     input wire       ilock_o,
     input wire       hreset_n, preset_n, core_rst_n, dm_rst_n, ext_hrst_n,
     input wire       swrst_stb,
@@ -140,8 +141,8 @@ module reset_ctrl_sva #(
     always @(posedge pclk or negedge ext_rst_n)
         if (!ext_rst_n) ext_ok_p <= 2'b00; else ext_ok_p <= {ext_ok_p[0], 1'b1};
     a_divsel_survives_swrst: assert property (@(posedge pclk) disable iff (!ext_rst_n)
-        (ext_ok_p == 2'b11 && $changed(div_sel_o)) |-> $past(psel_i && penable_i && pwrite_i && paddr_i == 12'h004))
-        else $error("[SVA-FAIL] a_divsel_survives_swrst: DIVSEL changed with no write to RSTCTL");
+        (ext_ok_p == 2'b11 && ($changed(div_sel_o) || $changed(fast_o))) |-> $past(psel_i && penable_i && pwrite_i && paddr_i == 12'h004))
+        else $error("[SVA-FAIL] a_divsel_survives_swrst: DIVSEL or FAST changed with no write to RSTCTL");
     // ---- F07: the lock is sticky until a reset ----------------------------------------------------
     a_ilock_sticky: assert property (@(posedge pclk) disable iff (!preset_n)
         (preset_n && ilock_o) |=> ilock_o)
@@ -161,7 +162,7 @@ bind reset_ctrl reset_ctrl_sva #(.STRETCH(STRETCH)) u_reset_ctrl_sva (
     .aon_clk(aon_clk), .hclk(hclk), .pclk(pclk), .ext_rst_n(ext_rst_n),
     .wdt_rst_req_i(wdt_rst_req_i), .ndm_rst_req_i(ndm_rst_req_i), .hartreset_req_i(hartreset_req_i),
     .psel_i(psel_i), .penable_i(penable_i), .pwrite_i(pwrite_i), .paddr_i(paddr_i), .pready_o(pready_o),
-    .div_sel_o(div_sel_o), .ilock_o(ilock_o),
+    .div_sel_o(div_sel_o), .fast_o(fast_o), .ilock_o(ilock_o),
     .hreset_n(hreset_n), .preset_n(preset_n), .core_rst_n(core_rst_n),
     .dm_rst_n(dm_rst_n), .ext_hrst_n(ext_hrst_n),
     .swrst_stb(swrst_stb), .reason_q(reason_q), .reason_w1c(reason_w1c), .ext_held(ext_held), .sys_req_q(sys_req_q));

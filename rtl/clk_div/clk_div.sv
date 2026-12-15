@@ -9,7 +9,8 @@
 //                           |
 //                           `-> [3-bit counter clocked by t1] - t2, t3, t4
 //
-//   hclk_o = one of t1/t2/t3/t4 (DIV 2/4/8/16), switched glitch-free
+//   hclk_o = one of t1/t2/t3/t4 (DIV 2/4/8/16), switched glitch-free,
+//            or refclk itself when FAST is set (DIV1, hclk500 track, R1)
 //   pclk_o = hclk / 2 toggle flop, 50% duty (blocking assignment: SIM-1, below)
 // pclk_phase_o = 1 on the hclk cycle whose closing edge raises pclk (own flop)
 //
@@ -19,6 +20,9 @@
 // [N-7.19]/[R-10]: the refclk net may reach exactly one flop, the pad-adjacent
 // toggle `u_t1`. Everything else is clocked by its output or slower. A 4-bit
 // counter on refclk would put four flops and an adder on the 500 MHz net.
+// R1 (hclk500, 2026-12-15) amends this: refclk also reaches a copy of the
+// toggle (`ph_q`, data only), the FAST select flop (falling edge) and the
+// output mux. At DIV1 refclk is the hclk tree root in any case.
 //
 // CHANGE PD-11 (2026-11-12). t2, t3 and t4 were a ripple chain: t3 was clocked
 // by t2 and t4 by t3. Each stage added one clock-to-Q and one clock buffer
@@ -49,6 +53,26 @@
 // the active ratio.
 //
 // -----------------------------------------------------------------------------
+// DIV1: FAST (R1, hclk500 track, 2026-12-15)
+// -----------------------------------------------------------------------------
+// fast_i (RSTCTL.FAST) selects hclk = refclk (500 MHz), pclk = 250 MHz. DIVSEL
+// keeps its value and applies again when FAST is cleared. fast_i is registered
+// on the t1 rising edge like div_sel_i. The active FAST select moves on the
+// refclk FALLING edge in the middle of the all-low interval above: refclk, t1
+// and the selected slow ratio are then all low, and all rise on the next
+// refclk edge. The switch is glitch-free in both directions, and the first
+// pulse at the new ratio is a full high phase. That falling edge is found from
+// `ph_q`, a data copy of t1 (a refclk-to-refclk half-cycle path), so no clock
+// net is used as data.
+//
+// SIMULATION: aon_clk is a BLOCKING toggle, for the reason of SIM-1 (below).
+// At DIV1 hclk is refclk itself, and aon_clk flops capture from hclk flops on
+// every other edge. With a non-blocking toggle aon_clk would rise one step
+// after the hclk flops took their new values, and an aon_clk flop would see
+// the value launched on the same edge. On silicon it sees the value from
+// before the edge. Synthesis builds the same toggle flop.
+//
+// -----------------------------------------------------------------------------
 // RESET ([N-7.16])
 // -----------------------------------------------------------------------------
 // The divider flops use raw_rst_n_i (ext_rst_n straight from the pad): the
@@ -64,11 +88,13 @@ module clk_div
     input wire ext_rst_n,  // ext_rst_n, unstretched, unsynchronised
     // 00=DIV2 01=DIV4 10=DIV8 11=DIV16 (RSTCTL.DIVSEL)
     input wire [DIV_SEL_W-1:0] div_sel_i,
+    input wire fast_i,  // RSTCTL.FAST: hclk = refclk (DIV1), over DIVSEL
     output reg aon_clk,  // refclk/2, always on, ratio-independent (D-14)
-    output wire hclk,  // 250 MHz at DIV2
+    output wire hclk,  // 250 MHz at DIV2, 500 MHz with FAST
     output wire pclk,  // hclk/2
     output wire pclk_phase_o,  // hclk domain
     output wire [DIV_SEL_W-1:0] div_act_o,  // CLKSTAT.DIVACT
+    output wire fast_act_o,  // CLKSTAT.FASTACT
     // CLKSTAT.DIVBUSY
     output wire div_busy_o
 );
@@ -78,11 +104,22 @@ module clk_div
     localparam int unsigned SEL_ACT_W = 32'd2;
 
     // ---- the only 500 MHz flop in the chip ([N-7.1]) ------------------------
+    // Blocking: see SIMULATION above.
     always_ff @(posedge refclk or negedge ext_rst_n) begin : p_aon_clk
         if (!ext_rst_n) begin
-            aon_clk <= 1'b0;
+            aon_clk = 1'b0;
         end else begin
-            aon_clk <= ~aon_clk;
+            aon_clk = ~aon_clk;
+        end
+    end
+
+    // Data copy of t1 for the FAST select (R1). Same waveform as aon_clk.
+    reg ph_q;
+    always_ff @(posedge refclk or negedge ext_rst_n) begin : p_ph
+        if (!ext_rst_n) begin
+            ph_q <= 1'b0;
+        end else begin
+            ph_q <= ~ph_q;
         end
     end
 
@@ -129,10 +166,34 @@ module clk_div
         end
     end
 
-    // Output clock mux. Select only changes while every input is low.
-    wire hclk_mux = (sel_act_q == 2'b00) ? aon_clk :
-                    (sel_act_q == 2'b01) ? t2_q    :
-                    (sel_act_q == 2'b10) ? t3_q    : t4_q;
+    // Slow clock mux. Select only changes while every input is low.
+    wire hclk_slow = (sel_act_q == 2'b00) ? aon_clk :
+                     (sel_act_q == 2'b01) ? t2_q    :
+                     (sel_act_q == 2'b10) ? t3_q    : t4_q;
+
+    // ---- FAST select (R1) ---------------------------------------------------
+    reg fast_req_q;
+    always_ff @(posedge aon_clk or negedge ext_rst_n) begin : p_fast_req
+        if (!ext_rst_n) begin
+            fast_req_q <= 1'b0;
+        end else begin
+            fast_req_q <= fast_i;
+        end
+    end
+
+    // At this refclk falling edge t1 (ph_q) is low and t2..t4 are low: every
+    // input of both muxes is low and rises on the next refclk edge.
+    reg fast_act_q;
+    always_ff @(negedge refclk or negedge ext_rst_n) begin : p_fast_act
+        if (!ext_rst_n) begin
+            fast_act_q <= 1'b0;
+        end else if (!ph_q && all_low_next) begin
+            fast_act_q <= fast_req_q;
+        end
+    end
+
+    // Output clock mux.
+    wire hclk_mux = fast_act_q ? refclk : hclk_slow;
 
     // ---- pclk = hclk / 2 toggle ([N-7.3]) -----------------------------------
     // ERRATUM SIM-1 (2026-10-14). pclk is a CLOCK made by a flop on hclk.
@@ -174,6 +235,8 @@ module clk_div
     assign pclk       = pclk_q;
     assign pclk_phase_o = phase_q;
     assign div_act_o    = sel_act_q;
-    assign div_busy_o   = (sel_act_q != sel_req_q) || (sel_req_q != div_sel_i);
+    assign fast_act_o   = fast_act_q;
+    assign div_busy_o   = (sel_act_q != sel_req_q) || (sel_req_q != div_sel_i) ||
+                          (fast_act_q != fast_req_q) || (fast_req_q != fast_i);
 
 endmodule

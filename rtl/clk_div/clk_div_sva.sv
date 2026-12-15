@@ -18,8 +18,10 @@ module clk_div_sva (
     input wire       refclk,
     input wire       ext_rst_n,
     input wire [1:0] div_sel_i,
+    input wire       fast_i,           // R1 (hclk500): RSTCTL.FAST, hclk = refclk
     input wire       hclk, pclk, pclk_phase_o,
     input wire [1:0] div_act_o,
+    input wire       fast_act_o,
     input wire       div_busy_o
 );
     // ---- the reference period, measured -----------------------------------
@@ -31,20 +33,23 @@ module clk_div_sva (
 
     // ---- F09, F13, F14: every half period of hclk is the selected ratio; never shorter
     //      than the fastest ratio's, whatever is being changed ---------------
-    realtime t_hclk = 0, t_hclk_rise = 0, w;
+    // R1 (hclk500): the fastest ratio is now DIV1 (FASTACT), whose half period is half
+    // the reference period. {FASTACT, DIVACT} is the active ratio.
+    realtime t_hclk = 0, t_hclk_rise = 0, w, w_exp;
     integer  settled = 0;                       // hclk half periods since the ratio last changed
-    reg [1:0] act_prev = 2'b00;
+    reg [2:0] act_prev = 3'b000;
     always @(hclk) if (ext_rst_n === 1'b1) begin
+        w_exp = fast_act_o ? t_ref / 2 : t_ref * (1 << div_act_o);
         if (t_hclk != 0 && t_ref != 0) begin
             w = $realtime - t_hclk;
-            a_div_no_glitch: assert (w >= t_ref * 0.999)
+            a_div_no_glitch: assert (w >= t_ref * 0.5 * 0.999)
                 else $error("[SVA-FAIL] a_div_no_glitch: an hclk %s time of %0t, the reference period is %0t", hclk ? "low" : "high", w, t_ref);
-            if (div_act_o == act_prev && !div_busy_o && settled >= 2)
-                a_hclk_ratio: assert (w >= t_ref * (1 << div_act_o) * 0.999 && w <= t_ref * (1 << div_act_o) * 1.001)
-                    else $error("[SVA-FAIL] a_hclk_ratio: hclk half period %0t with DIVACT %0d, expected %0t", w, div_act_o, t_ref * (1 << div_act_o));
+            if ({fast_act_o, div_act_o} == act_prev && !div_busy_o && settled >= 2)
+                a_hclk_ratio: assert (w >= w_exp * 0.999 && w <= w_exp * 1.001)
+                    else $error("[SVA-FAIL] a_hclk_ratio: hclk half period %0t with FASTACT %0d DIVACT %0d, expected %0t", w, fast_act_o, div_act_o, w_exp);
         end
-        settled  = (div_act_o == act_prev && !div_busy_o) ? settled + 1 : 0;
-        act_prev = div_act_o;
+        settled  = ({fast_act_o, div_act_o} == act_prev && !div_busy_o) ? settled + 1 : 0;
+        act_prev = {fast_act_o, div_act_o};
         t_hclk   = $realtime;
         if (hclk) t_hclk_rise = $realtime;
     end
@@ -62,7 +67,7 @@ module clk_div_sva (
     always @(pclk) if (ext_rst_n === 1'b1 && $realtime != 0) begin
         t_pchg = $realtime;
         if (t_pclk != 0 && t_ref != 0)
-            a_pclk_no_glitch: assert (t_pchg - t_pclk >= 2 * t_ref * 0.999)
+            a_pclk_no_glitch: assert (t_pchg - t_pclk >= t_ref * 0.999)   // DIV1: pclk half = t_ref (R1)
                 else $error("[SVA-FAIL] a_pclk_no_glitch: a pclk %s time of %0t", pclk ? "low" : "high", t_pchg - t_pclk);
         t_pclk = t_pchg;
         #0.001;
@@ -104,8 +109,12 @@ module clk_div_sva (
         (ext_rst_n && div_act_o != div_sel_i) |-> ##[1:40] (div_act_o == div_sel_i || $changed(div_sel_i)))
         else $error("[SVA-FAIL] a_div_takes_effect: DIVSEL %0d not in effect after 40 reference cycles", div_sel_i);
     a_div_busy: assert property (@(posedge refclk) disable iff (!ext_rst_n)
-        (div_act_o != div_sel_i) |-> div_busy_o)
+        (div_act_o != div_sel_i || fast_act_o != fast_i) |-> div_busy_o)
         else $error("[SVA-FAIL] a_div_busy: a change is pending and DIVBUSY is 0");
+    // ---- R1: a FAST request is in effect within one full count of the dividers ------
+    a_fast_takes_effect: assert property (@(posedge refclk) disable iff (!ext_rst_n)
+        (ext_rst_n && fast_act_o != fast_i) |-> ##[1:40] (fast_act_o == fast_i || $changed(fast_i)))
+        else $error("[SVA-FAIL] a_fast_takes_effect: FAST %0d not in effect after 40 reference cycles", fast_i);
     // ---- F16: the divider runs as soon as the raw reset is released --------------------
     a_div_runs_in_reset: assert property (@(posedge refclk)
         $rose(ext_rst_n) |-> ##[1:10] $changed(hclk))
@@ -116,6 +125,7 @@ module clk_div_sva (
     c_ratio_8:  cover property (@(posedge refclk) ext_rst_n && div_act_o == 2'd2);
     c_ratio_16: cover property (@(posedge refclk) ext_rst_n && div_act_o == 2'd3);
     c_busy:     cover property (@(posedge refclk) ext_rst_n && div_busy_o);
+    c_ratio_1:  cover property (@(posedge refclk) ext_rst_n && fast_act_o);
 endmodule
 
 bind clk_div clk_div_sva u_clk_div_sva (.*);

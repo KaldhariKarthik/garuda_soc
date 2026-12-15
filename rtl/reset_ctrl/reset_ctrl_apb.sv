@@ -8,7 +8,10 @@
 //   0x04 RSTCTL     RW     [0] SWRST (W, self-clearing)
 //                          [4] SETBOOTFAIL (W, self-clearing)      - D-14
 //                          [9:8] DIVSEL (RW, ext-only reset, [N-6.5])
-//   0x08 CLKSTAT    RO     [1:0] DIVACT, [2] DIVBUSY, [8] BOOTSEL (pin, 2-flop
+//                          [10] FAST (RW, ext-only reset): hclk = refclk
+//                               (DIV1, 500 MHz), over DIVSEL (R1, hclk500)
+//   0x08 CLKSTAT    RO     [1:0] DIVACT, [2] DIVBUSY, [3] FASTACT,
+//                          [8] BOOTSEL (pin, 2-flop
 //                          synchronised - D-19: the bootloader reads it here)
 //   0x20 MEMCTL     RW1S   [0] ILOCK, sticky, cleared only by reset ([N-6.1])
 //   other offsets   PSLVERR
@@ -41,6 +44,8 @@ module reset_ctrl_apb
     output wire swrst_o,
     output wire [DIV_SEL_W-1:0] div_sel_o,
     input wire [DIV_SEL_W-1:0] div_act_i,
+    output wire fast_o,
+    input wire fast_act_i,
     input wire div_busy_i,
     input wire boot_sel_i,
     output wire ilock_o
@@ -77,6 +82,17 @@ module reset_ctrl_apb
     end
     assign div_sel_o = div_sel_q;
 
+    // ---- FAST (R1): same reset and write as DIVSEL ---------------------------
+    reg fast_q;
+    always_ff @(posedge pclk or negedge ext_prst_n) begin : p_fast
+        if (!ext_prst_n) begin
+            fast_q <= 1'b0;
+        end else if (wr && at12(paddr_i, A_RSTCTL)) begin
+            fast_q <= pwdata_i[10];
+        end
+    end
+    assign fast_o = fast_q;
+
     // ---- MEMCTL.ILOCK: RW1S, sticky -----------------------------------------
     reg ilock_q;
     always_ff @(posedge pclk or negedge preset_n) begin : p_ilock
@@ -103,9 +119,9 @@ module reset_ctrl_apb
         case (paddr_i)
             A_RSTREASON: prdata_o = {27'b000000000000000000000000000, reason_i};
             A_RSTCTL : prdata_o
-                = {22'b0000000000000000000000, div_sel_q, 8'b00000000};
+                = {21'b000000000000000000000, fast_q, div_sel_q, 8'b00000000};
             A_CLKSTAT : prdata_o = {23'b00000000000000000000000, bsel_q[1],
-                5'b00000, div_busy_i, div_act_i};
+                4'b0000, fast_act_i, div_busy_i, div_act_i};
             A_MEMCTL: prdata_o = {31'b0000000000000000000000000000000, ilock_q};
             default: prdata_o = 32'b00000000000000000000000000000000;
         endcase

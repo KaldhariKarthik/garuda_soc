@@ -70,6 +70,8 @@ module reset_ctrl
     // ---- clk_div interface -------------------------------------------------
     output wire [DIV_SEL_W-1:0] div_sel_o,
     input wire [DIV_SEL_W-1:0] div_act_i,
+    output wire fast_o,
+    input wire fast_act_i,
     input wire div_busy_i,
     // ---- MEMCTL ------------------------------------------------------------
     output wire ilock_o,  // to isram (hclk-domain consumer)
@@ -263,6 +265,8 @@ module reset_ctrl
         .swrst_o       (swrst_stb),
         .div_sel_o     (div_sel_o),
         .div_act_i     (div_act_i),
+        .fast_o        (fast_o),
+        .fast_act_i    (fast_act_i),
         .div_busy_i    (div_busy_i),
         .boot_sel_i    (boot_sel_i),
         .ilock_o       (ilock_o)
