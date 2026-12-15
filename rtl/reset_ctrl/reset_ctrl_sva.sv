@@ -143,6 +143,11 @@ module reset_ctrl_sva #(
     a_divsel_survives_swrst: assert property (@(posedge pclk) disable iff (!ext_rst_n)
         (ext_ok_p == 2'b11 && ($changed(div_sel_o) || $changed(fast_o))) |-> $past(psel_i && penable_i && pwrite_i && paddr_i == 12'h004))
         else $error("[SVA-FAIL] a_divsel_survives_swrst: DIVSEL or FAST changed with no write to RSTCTL");
+    // ---- R2 (hclk500): a software reset strobe starts a reset at every ratio, also when
+    //      hclk runs at twice aon_clk (RSTCTL.FAST) -------------------------------------------
+    a_swrst_taken: assert property (@(posedge pclk) disable iff (!ext_rst_n)
+        swrst_stb |-> ##[0:2] sys_req_q)
+        else $error("[SVA-FAIL] a_swrst_taken: a software reset strobe did not start a reset");
     // ---- F07: the lock is sticky until a reset ----------------------------------------------------
     a_ilock_sticky: assert property (@(posedge pclk) disable iff (!preset_n)
         (preset_n && ilock_o) |=> ilock_o)

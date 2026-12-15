@@ -38,9 +38,20 @@
 // releases through its own 2-flop synchroniser. preset_n's synchroniser shifts
 // in hreset_n rather than 1, so pclk can never leave reset before hclk.
 //
-// All request inputs come from hclk/pclk logic, whose rising edges are a subset
-// of aon_clk's rising edges; sampling them on aon_clk is a synchronous path,
-// and a one-hclk-cycle pulse lasts at least one aon cycle.
+// All request inputs come from hclk/pclk logic. All clocks come from refclk,
+// so sampling them on aon_clk is a synchronous path.
+//
+// R2 (hclk500, 2026-12-15): with RSTCTL.FAST, hclk is refclk and runs at twice
+// aon_clk, so a one-hclk-cycle pulse can fall between two aon_clk edges. No
+// request input is such a pulse:
+//   swrst_stb, reason_w1c, bootfail_set: one pclk cycle; pclk >= 2 refclk
+//     periods at every ratio, so one aon_clk rising edge is always inside it
+//     (at ratio 1 it can be one refclk period after the pclk edge: a 2 ns path)
+//   wdt_rst_req_i: a level, held until hreset_n falls (timers_sva
+//     a_wdt_req_cleared_only_by_ctrl)
+//   ndm_rst_req_i: a level from the Debug Module
+// reset_ctrl_sva a_swrst_taken checks that a software reset strobe starts a
+// reset at every ratio.
 // =============================================================================
 
 module reset_ctrl
