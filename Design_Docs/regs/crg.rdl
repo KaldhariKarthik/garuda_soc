@@ -24,10 +24,12 @@ addrmap crg {
           field { sw = w; hw = r; desc = "Write 1: a full reset"; } swrst[0:0];
           field { sw = w; hw = r; desc = "Write 1: set RSTREASON.BOOTFAIL"; } bootfail_set[4:4];
           field { sw = rw; hw = r; reset = 2'b00; desc = "Divide ratio: 00 2, 01 4, 10 8, 11 16. Reset by the pin only."; } divsel[9:8];
+          field { sw = rw; hw = r; reset = 1'b0; desc = "1: hclk = refclk (ratio 1, 500 MHz), over DIVSEL. Reset by the pin only."; } fast[10:10];
     } RSTCTL @ 0x04;
     reg { name = "Clock status";
           field { sw = r; hw = w; desc = "The ratio in effect"; } divact[1:0];
           field { sw = r; hw = w; desc = "A ratio change is pending"; } divbusy[2:2];
+          field { sw = r; hw = w; desc = "Ratio 1 (FAST) is in effect"; } fastact[3:3];
           field { sw = r; hw = w; desc = "The boot select pin"; } bootsel[8:8];
     } CLKSTAT @ 0x08;
     reg { name = "Memory control";
