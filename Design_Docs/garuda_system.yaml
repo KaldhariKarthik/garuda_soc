@@ -36,7 +36,7 @@ clocks:
     source: external_500mhz_reference   # fixed by the 1-TOPS programme - ADR-0001
     freq_mhz: 500.0
     pins: 1
-    floorplan: divider_flop_abuts_pad   # ADR-0018: 500 MHz exists only at the pad
+    floorplan: divider_flop_abuts_pad   # ADR-0018: 500 MHz exists only at the pad, except the hclk tree with FAST
     duty_tolerance_pct: 45..55
     jitter_ps_pp_max: 200
   hclk:
@@ -44,6 +44,8 @@ clocks:
     divider: clk_div
     div_default: 2
     div_options: [2, 4, 8, 16]        # DIV=4 (125 MHz) is the timing fallback - ADR-0001
+    fast_option: 1                    # RSTCTL.FAST: hclk = refclk, 500 MHz; pclk 250 MHz. Reset value 0
+                                      # (branch hclk500, R1; CLKRST-SPEC-001 Rev 2.1 [N-7.22])
     freq_mhz: 250.0
     domain_of: [core, dsu, ahb, dma, clic, timers, bridge, debug_dm, memories]   # apb peripherals moved to pclk (ADR-0002 Rev 2)
   pclk:
