@@ -40,10 +40,11 @@ module tb_crg;
 
     always #(TREF/2) refclk = ~refclk;
 
+    wire fast, fast_act;   // RSTCTL.FAST, CLKSTAT.FASTACT (R1)
     clk_div u_clkdiv (
-        .refclk(refclk), .ext_rst_n(ext_rst_n), .div_sel_i(div_sel),
+        .refclk(refclk), .ext_rst_n(ext_rst_n), .div_sel_i(div_sel), .fast_i(fast),
         .aon_clk(aon), .hclk(hclk), .pclk(pclk), .pclk_phase_o(pclk_phase),
-        .div_act_o(div_act), .div_busy_o(div_busy));
+        .div_act_o(div_act), .fast_act_o(fast_act), .div_busy_o(div_busy));
 
     reset_ctrl u_rst (
         .aon_clk(aon), .hclk(hclk), .pclk(pclk),
@@ -51,7 +52,7 @@ module tb_crg;
         .ndm_rst_req_i(ndm_req), .hartreset_req_i(hart_req), .boot_sel_i(1'b1),
         .psel_i(psel), .penable_i(penable), .pwrite_i(pwrite), .paddr_i(paddr),
         .pwdata_i(pwdata), .prdata_o(prdata), .pready_o(pready), .pslverr_o(pslverr),
-        .div_sel_o(div_sel), .div_act_i(div_act), .div_busy_i(div_busy),
+        .div_sel_o(div_sel), .div_act_i(div_act), .div_busy_i(div_busy), .fast_o(fast), .fast_act_i(fast_act),
         .ilock_o(ilock),
         .hreset_n(hreset_n), .preset_n(preset_n), .core_rst_n(core_rst_n),
         .dm_rst_n(dm_rst_n), .ext_hrst_n(ext_hrst_n));
@@ -165,6 +166,44 @@ module tb_crg;
         apb_rd(12'h008, rd, err);
         check(rd[1:0] == div_sel && !rd[2], "CLKSTAT.DIVACT tracks DIVSEL");
 
+        // ---- R1 (hclk500): FAST = DIV1, entered from and left to every DIVSEL ---
+        min_phase = 1e9;
+        for (j = 0; j < 4; j++) begin
+            apb_wr(12'h004, j << 8, err);
+            repeat (40) @(posedge refclk);
+            wait (!div_busy);
+            apb_wr(12'h004, (1 << 10) | (j << 8), err);
+            repeat (40) @(posedge refclk);
+            wait (!div_busy);
+            measure(ph, pp);
+            apb_rd(12'h008, rd, err);
+            check(ph == TREF && pp == 2*TREF && rd[3] && !rd[2] && rd[1:0] == j,
+                  $sformatf("t_fast: DIV%0d -> FAST gives hclk %0.0f ns, pclk %0.0f ns, FASTACT %0d",
+                            2 << j, ph, pp, rd[3]));
+            apb_wr(12'h004, j << 8, err);
+            repeat (40) @(posedge refclk);
+            wait (!div_busy);
+            measure(ph, pp);
+            apb_rd(12'h008, rd, err);
+            check(ph == (2.0*TREF)*(1 << j) && pp == 2*ph && !rd[3] && rd[1:0] == j,
+                  $sformatf("t_fast: FAST -> DIVSEL %0d gives DIV%0d (hclk %0.0f ns)", j, 2 << j, ph));
+        end
+        // DIVSEL written while FAST is set: hclk stays refclk, DIVACT follows DIVSEL
+        apb_wr(12'h004, (1 << 10) | (2 << 8), err);
+        repeat (40) @(posedge refclk);
+        wait (!div_busy);
+        apb_wr(12'h004, (1 << 10) | (3 << 8), err);
+        repeat (40) @(posedge refclk);
+        wait (!div_busy);
+        measure(ph, pp);
+        apb_rd(12'h008, rd, err);
+        check(ph == TREF && rd[3] && rd[1:0] == 2'd3, "t_fast: DIVSEL change under FAST keeps hclk = refclk");
+        check(min_phase >= TREF / 2.0,
+              $sformatf("t_fast_glitch: shortest hclk phase %0.2f ns >= 1 ns", min_phase));
+        apb_wr(12'h004, 0, err);
+        repeat (40) @(posedge refclk);
+        wait (!div_busy);
+
         // leave the chip at DIV4 to prove DIVSEL survives SWRST ([N-6.5])
         apb_wr(12'h004, 1 << 8, err);
         wait (!div_busy);
@@ -184,6 +223,16 @@ module tb_crg;
         apb_rd(12'h004, rd, err);
         check(rd[9:8] == 2'b01, "DIVSEL survives SWRST");
         check(!ilock, "ILOCK cleared by SWRST");
+        // R1: FAST has the reset of DIVSEL (the pin only)
+        fork apb_wr(12'h004, (1 << 10) | (1 << 8) | 1, err); reset_width(w); join
+        @(posedge preset_n);
+        apb_rd(12'h004, rd, err);
+        check(rd[10:8] == 3'b101, "FAST and DIVSEL survive SWRST");
+        apb_rd(12'h008, rd, err);
+        check(rd[3], "FASTACT after SWRST with FAST set");
+        apb_wr(12'h004, 1 << 8, err);
+        repeat (40) @(posedge refclk);
+        wait (!div_busy);
 
         // ---- watchdog: one-hclk pulse -> full-length reset ------------------------
         @(posedge hclk); #0.1 wdt_req = 1;
