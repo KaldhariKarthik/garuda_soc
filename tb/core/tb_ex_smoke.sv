@@ -18,6 +18,7 @@ module tb_ex_smoke;
     reg         reg_write, mem_read, mem_write;
     reg         alu_src, pc_op_a;
     reg  [3:0]  alu_op;
+    reg         mul_ld_op = 1'b0, mul_ld_pp = 1'b0;   // hclk500 R4: mul_pipe sequencing
     reg         branch, jal, jalr, predicted_taken, mul_en, dsu_en;
     reg         csr_en, csr_imm;
     reg  [1:0]  csr_op;
@@ -59,6 +60,8 @@ module tb_ex_smoke;
         .jalr(jalr),
         .predicted_taken(predicted_taken),
         .mul_en(mul_en),
+        .mul_ld_op(mul_ld_op),
+        .mul_ld_pp(mul_ld_pp),
         .dsu_en(dsu_en),
         .csr_en(csr_en),
         .csr_imm(csr_imm),
@@ -108,6 +111,17 @@ module tb_ex_smoke;
         end
     endtask
 
+    // hclk500 R4: the multiplier takes three cycles (mul_pipe): operands, then
+    // partial products, then the result. Steps it through the first two.
+    task mul_steps;
+        begin
+            @(negedge clk) mul_ld_op = 1'b1;
+            @(negedge clk) begin mul_ld_op = 1'b0; mul_ld_pp = 1'b1; end
+            @(negedge clk) mul_ld_pp = 1'b0;
+            #1;
+        end
+    endtask
+
     task check32(input [127:0] name, input [31:0] got, input [31:0] exp);
         if (got !== exp) begin
             $display("FAIL %0s: got %08h exp %08h", name, got, exp);
@@ -141,14 +155,14 @@ module tb_ex_smoke;
         mul_en = 1; funct3 = MUL_MULH;
         rs1_data = 32'hFFFF_FFFF;  // -1
         rs2_data = 32'hFFFF_FFFF;  // -1  -> product = 1 -> high = 0
-        #1; check32("mulh_ss", ex_result, 32'd0);
+        mul_steps; check32("mulh_ss", ex_result, 32'd0);
 
         // --- MULHSU: -1 (s) x 0xFFFFFFFF (u) = -(2^32-1) ------------------
-        funct3 = MUL_MULHSU; #1;
+        funct3 = MUL_MULHSU; mul_steps;
         check32("mulhsu", ex_result, 32'hFFFF_FFFF);
 
         // --- MULHU: max u x max u -----------------------------------------
-        funct3 = MUL_MULHU; #1;
+        funct3 = MUL_MULHU; mul_steps;
         check32("mulhu", ex_result, 32'hFFFF_FFFE);
 
         // --- Result-mux priority: csr_rdata beats mul ---------------------

@@ -15,6 +15,7 @@ rtl/core/id_stage.sv
 rtl/core/id_ex.sv
 rtl/core/alu_unit.sv
 rtl/core/mul32.sv
+rtl/core/mul_pipe.sv
 rtl/core/branch_unit.sv
 rtl/core/csr_rw.sv
 rtl/core/ex_stage.sv

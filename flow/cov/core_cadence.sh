@@ -170,6 +170,7 @@ cat > $D/tb_top_tb_core_filelist_mul32_f.f <<'EOF'
 +incdir+rtl/common
 +incdir+rtl/core
 rtl/core/mul32.sv
+rtl/core/mul_pipe.sv
 tb/core/garuda_tb_pkg.sv
 tb/core/tb_mul32.sv
 EOF
@@ -292,6 +293,7 @@ cat > $D/tb_ex_smoke_tb_core_filelist_ex_smoke_f.f <<'EOF'
 +incdir+rtl/core
 rtl/core/alu_unit.sv
 rtl/core/mul32.sv
+rtl/core/mul_pipe.sv
 rtl/core/branch_unit.sv
 rtl/core/csr_rw.sv
 rtl/core/ex_stage.sv
@@ -310,6 +312,7 @@ cat > $D/tb_ex_smoke_tb_core_filelist_ex_smoke_dsu_f.f <<'EOF'
 +incdir+rtl/dsu
 rtl/core/alu_unit.sv
 rtl/core/mul32.sv
+rtl/core/mul_pipe.sv
 rtl/core/branch_unit.sv
 rtl/core/csr_rw.sv
 rtl/core/ex_stage.sv
@@ -417,6 +420,7 @@ rtl/core/id_stage.sv
 rtl/core/id_ex.sv
 rtl/core/alu_unit.sv
 rtl/core/mul32.sv
+rtl/core/mul_pipe.sv
 rtl/core/branch_unit.sv
 rtl/core/csr_rw.sv
 rtl/core/ex_stage.sv
@@ -552,6 +556,7 @@ rtl/core/id_stage.sv
 rtl/core/id_ex.sv
 rtl/core/alu_unit.sv
 rtl/core/mul32.sv
+rtl/core/mul_pipe.sv
 rtl/core/branch_unit.sv
 rtl/core/csr_rw.sv
 rtl/core/ex_stage.sv
@@ -687,6 +692,7 @@ rtl/core/id_stage.sv
 rtl/core/id_ex.sv
 rtl/core/alu_unit.sv
 rtl/core/mul32.sv
+rtl/core/mul_pipe.sv
 rtl/core/branch_unit.sv
 rtl/core/csr_rw.sv
 rtl/core/ex_stage.sv
@@ -771,6 +777,7 @@ rtl/core/id_stage.sv
 rtl/core/id_ex.sv
 rtl/core/alu_unit.sv
 rtl/core/mul32.sv
+rtl/core/mul_pipe.sv
 rtl/core/branch_unit.sv
 rtl/core/csr_rw.sv
 rtl/core/ex_stage.sv
@@ -844,6 +851,7 @@ rtl/core/id_stage.sv
 rtl/core/id_ex.sv
 rtl/core/alu_unit.sv
 rtl/core/mul32.sv
+rtl/core/mul_pipe.sv
 rtl/core/branch_unit.sv
 rtl/core/csr_rw.sv
 rtl/core/ex_stage.sv
@@ -938,6 +946,7 @@ rtl/core/id_stage.sv
 rtl/core/id_ex.sv
 rtl/core/alu_unit.sv
 rtl/core/mul32.sv
+rtl/core/mul_pipe.sv
 rtl/core/branch_unit.sv
 rtl/core/csr_rw.sv
 rtl/core/ex_stage.sv
@@ -1013,6 +1022,7 @@ rtl/core/id_stage.sv
 rtl/core/id_ex.sv
 rtl/core/alu_unit.sv
 rtl/core/mul32.sv
+rtl/core/mul_pipe.sv
 rtl/core/branch_unit.sv
 rtl/core/csr_rw.sv
 rtl/core/ex_stage.sv
@@ -1084,6 +1094,7 @@ rtl/core/id_stage.sv
 rtl/core/id_ex.sv
 rtl/core/alu_unit.sv
 rtl/core/mul32.sv
+rtl/core/mul_pipe.sv
 rtl/core/branch_unit.sv
 rtl/core/csr_rw.sv
 rtl/core/ex_stage.sv
