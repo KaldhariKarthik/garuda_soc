@@ -139,6 +139,7 @@ module tb_core_halt;
     // ---- the scenario ---------------------------------------------------------------
     int unsigned nhalt = 60, seed = 1, min_store_halts = 1, expect_forced = 0;
     int unsigned store_halts = 0, halts_done = 0, errors = 0;
+    int unsigned max_polls = 0;   // TB-A24: the most dmstatus polls one halt needed
     string hex;
     logic [31:0] r;
 
@@ -162,11 +163,16 @@ module tb_core_halt;
             if (store_waiting) store_halts++;
             dmi(2'd2, 7'h10, 32'h8000_0001, r);                  // haltreq
             begin : wait_halted
-                int unsigned n = 0;
+                // TB-A24: a declaration's initialiser in a static block runs once, at time 0,
+                // so `int unsigned n = 0;` here counted the polls of ALL halts together and a
+                // late halt gave up after one poll. The counter is now cleared on every halt.
+                int unsigned n;
+                n = 0;
                 do begin
                     dmi(2'd1, 7'h11, 32'd0, r);                   // dmstatus
                     n++;
                 end while (!r[9] && n < 400);                     // allhalted
+                if (n > max_polls) max_polls = n;
                 if (!r[9]) begin
                     errors++;
                     $display("[FAIL] halt %0d: dmstatus.allhalted not set after %0d polls", h, n);
@@ -181,12 +187,13 @@ module tb_core_halt;
 
         // after the last resume the program must still run to completion
         begin : finish
-            int unsigned n = 0;
+            int unsigned n;
+            n = 0;
             while (tohost == 32'd0 && n < 200000) begin @(negedge clk); n++; end
         end
         dmi(2'd1, 7'h70, 32'd0, r);                              // haltinfo
-        $display("tb_core_halt: halts %0d, halts landing on a waited store %0d, AHB violations i=%0d d=%0d, TOHOST=%08h, haltforced=%0d",
-                 halts_done, store_halts, i_viol, d_viol, tohost, r[0]);
+        $display("tb_core_halt: halts %0d, halts landing on a waited store %0d, AHB violations i=%0d d=%0d, TOHOST=%08h, haltforced=%0d, max polls per halt %0d",
+                 halts_done, store_halts, i_viol, d_viol, tohost, r[0], max_polls);
         if (expect_forced) begin
             // the timeout variant: the forced grant must have happened and been
             // flagged; violations are then the documented price, so not judged
