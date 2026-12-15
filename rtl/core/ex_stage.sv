@@ -94,6 +94,8 @@ module ex_stage
     input wire jalr,
     input wire predicted_taken,  // rides in ctrl (INFERENCE, branch_unit.v)
     input wire mul_en,
+    input wire mul_ld_op,  // hclk500 R4: mul_pipe cycle 0 (garuda_core_top p_mul_cnt)
+    input wire mul_ld_pp,  // hclk500 R4: mul_pipe cycle 1
     input wire dsu_en,  // (opcode == 7'b0001011) in EX
     input wire csr_en,
     input wire csr_imm,
@@ -209,15 +211,21 @@ module ex_stage
     );
 
     //==================================================================
-    // Multiplier (Section 8.2)
+    // Multiplier (Section 8.2; hclk500 R4: three cycles, mul_pipe.sv).
+    // The core holds the MUL in EX until mul_result is valid; until then
+    // the EX/MEM capture is a bubble (the DSU hold path).
     //==================================================================
     wire [WORD_W-1:0] mul_result;
 
-    mul32 u_mul32 (
+    mul_pipe u_mul (
+        .gclk       (gclk),
+        .core_rst_n (core_rst_n),
+        .ld_op_i    (mul_ld_op),
+        .ld_pp_i    (mul_ld_pp),
         .rs1_val    (rs1_fwd),
         .rs2_val    (rs2_fwd),
         .funct3_fld (funct3_fld),
-        .result (mul_result)
+        .result     (mul_result)
     );
 
     //==================================================================
