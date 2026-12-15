@@ -446,12 +446,71 @@ module garuda_core_top
     // =========================================================================
     // EX stage (DSU internal) + forwarding
     // =========================================================================
+    // R3 (hclk500, 2026-12-15): forwarding selects one cycle early.
+    // The compare of the EX operands' register numbers with EX/MEM.rd and MEM/WB.rd
+    // was on the critical path (EX/MEM.rd -> compare -> operand mux -> ALU adder).
+    // It is now made in ID, against the two producers the instruction will see in EX:
+    // the instruction now in EX (its EX/MEM inputs ex_rd_out/ex_reg_write_out) and
+    // the instruction now in EX/MEM (mem_stage passes rd/reg_write to MEM/WB
+    // unchanged). The selects are registered with ID/EX.
+    //   Exact when ID/EX loads: ID/EX loads only when mem_stall, dsu_busy and
+    //   wfi_hold are low and ID/EX is not flushed. Then EX/MEM and MEM/WB load too:
+    //   their flushes are (trap_squash_ex_mem | dsu_busy | wfi_hold) & ~mem_stall
+    //   and mem_stall | trap_squash_mem_wb; a trap squash comes with trap_now or an
+    //   MRET redirect (both flush ID/EX), except under mem_stall (trap_ctrl h2).
+    //   While ID/EX holds, the selects are FWD_NONE: on the first held cycle ID/EX
+    //   re-latched the forwarded operands (ERRATUM F-1), so its own values are the
+    //   forwarded ones. On a flush they are FWD_NONE (a bubble).
+    // a_fwd_equiv (below, simulation) checks that the operands equal those of the
+    // former in-EX compare in every cycle with a valid instruction in EX.
+    wire [FWD_SEL_W-1:0] fwd_a_pre;
+    wire [FWD_SEL_W-1:0] fwd_b_pre;
     forward_unit u_fwd (
+        .id_ex_rs1_idx_i(id_rs1_idx), .id_ex_rs2_idx_i(id_rs2_idx),
+        .exmem_rd_i(ex_rd_out), .exmem_reg_write_i(ex_reg_write_out),
+        .memwb_rd_i(em_rd), .memwb_reg_write_i(em_reg_write),
+        .fwd_a_sel_o(fwd_a_pre), .fwd_b_sel_o(fwd_b_pre)
+    );
+    reg [FWD_SEL_W-1:0] fwd_a_q;
+    reg [FWD_SEL_W-1:0] fwd_b_q;
+    always_ff @(posedge gclk or negedge core_rst_n) begin : p_fwd_sel
+        if (!core_rst_n) begin
+            fwd_a_q <= core_ex_pkg::FWD_NONE;
+            fwd_b_q <= core_ex_pkg::FWD_NONE;
+        end else if (pc_idex_f || pc_idex_s) begin
+            fwd_a_q <= core_ex_pkg::FWD_NONE;
+            fwd_b_q <= core_ex_pkg::FWD_NONE;
+        end else begin
+            fwd_a_q <= fwd_a_pre;
+            fwd_b_q <= fwd_b_pre;
+        end
+    end
+    assign fwd_a_sel = fwd_a_q;
+    assign fwd_b_sel = fwd_b_q;
+
+`ifndef SYNTHESIS
+    // Reference: the former in-EX compare, simulation only.
+    wire [FWD_SEL_W-1:0] fwd_a_ref;
+    wire [FWD_SEL_W-1:0] fwd_b_ref;
+    forward_unit u_fwd_ref (
         .id_ex_rs1_idx_i(xe_rs1i), .id_ex_rs2_idx_i(xe_rs2i),
         .exmem_rd_i(em_rd), .exmem_reg_write_i(em_reg_write),
         .memwb_rd_i(mw_rd), .memwb_reg_write_i(mw_reg_write),
-        .fwd_a_sel_o(fwd_a_sel), .fwd_b_sel_o(fwd_b_sel)
+        .fwd_a_sel_o(fwd_a_ref), .fwd_b_sel_o(fwd_b_ref)
     );
+    function automatic [WORD_W-1:0] fwd_ref_val(input [FWD_SEL_W-1:0] sel,
+            input [WORD_W-1:0] reg_v, input [WORD_W-1:0] em_v, input [WORD_W-1:0] mw_v);
+        fwd_ref_val = (sel == core_ex_pkg::FWD_EXMEM) ? em_v : (sel == core_ex_pkg::FWD_MEMWB) ? mw_v : reg_v;
+    endfunction
+    wire [WORD_W-1:0] rs1_ref = fwd_ref_val(fwd_a_ref, xe_rs1_val, em_result, mw_data);
+    wire [WORD_W-1:0] rs2_ref = fwd_ref_val(fwd_b_ref, xe_rs2_val, em_result, mw_data);
+`ifndef __ICARUS__
+    a_fwd_equiv: assert property (@(posedge gclk) disable iff (!core_rst_n)
+        xe_valid |-> (ex_rs1_fwd == rs1_ref && ex_rs2_fwd == rs2_ref))
+        else $error("[SVA-FAIL] a_fwd_equiv: rs1 %h/%h rs2 %h/%h (registered/reference) sel %0d,%0d ref %0d,%0d",
+                    ex_rs1_fwd, rs1_ref, ex_rs2_fwd, rs2_ref, fwd_a_sel, fwd_b_sel, fwd_a_ref, fwd_b_ref);
+`endif
+`endif
     // the DSU is enabled for the instruction in EX unless it is parked
     wire ex_dsu_go = xe_dsu_en & ~ex_parked;
 
