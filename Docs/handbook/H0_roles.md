@@ -48,6 +48,12 @@ check** at every gate. Checks that need 4-state behaviour (X-propagation, reset-
 passed from a Verilator run.
 
 ## Commits
+> **Branch notice (2026-12-15).** Active work is on branch `hclk500` (hclk 500 MHz).
+> `main` is the 250 MHz baseline (tag `baseline-250mhz`) and takes fixes only.
+> Branch new work from `hclk500`. It merges into `main` when it closes timing and passes
+> regression; if it does not, `main` stays as it is. Plan and status: `Docs/logs/hclk500/HCLK500_LOG_2026-12-15.md`
+> on `hclk500`.
+
 Track A: Claude edits in `~/garuda_track_a` on a branch per item (`a/<id>-<slug>`);
 Sreyesh reviews, commits and pushes. Commit messages carry no tool attribution lines.
 Nothing is backdated. No PDK, library or licence file is committed.

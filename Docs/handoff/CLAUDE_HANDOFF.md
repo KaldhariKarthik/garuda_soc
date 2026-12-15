@@ -1,5 +1,11 @@
 # GARUDA — WSL / Claude Code environment handoff
 
+> **Branch notice (2026-12-15).** Active work is on branch `hclk500` (hclk 500 MHz).
+> `main` is the 250 MHz baseline (tag `baseline-250mhz`) and takes fixes only.
+> Branch new work from `hclk500`. It merges into `main` when it closes timing and passes
+> regression; if it does not, `main` stays as it is. Plan and status: `Docs/logs/hclk500/HCLK500_LOG_2026-12-15.md`
+> on `hclk500`.
+
 **Status at 2026-10-14.** `main` at `b8b0f5a` plus the documentation sync of 2026-10-14.
 
 This file records the state of the Linux (WSL 2) environment and of the Claude Code work on it.
