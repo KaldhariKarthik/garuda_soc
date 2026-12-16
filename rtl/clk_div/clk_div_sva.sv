@@ -88,8 +88,16 @@ module clk_div_sva (
         else if (hclk_seen != 2'd2)  hclk_seen <= hclk_seen + 2'd1;
 
     // ---- F10: pclk toggles on every hclk rising edge ----------------------------
+    // Same-edge form (V1, hclk500, 2026-12-16): from the third hclk edge after the pin
+    // reset, pclk differs from its value at the edge before. The former next-edge form
+    // ((hclk_seen != 0) |=> pclk != $past(pclk)) started an attempt on the last edge
+    // before a pin reset and finished it on the first edge after: Verilator samples
+    // disable iff on clock edges only, and hclk does not run during that reset, so
+    // $past compared a value from before the reset with one after (t_chip_cov, FAST
+    // build). The same edge pairs are checked; none can span a reset, because
+    // hclk_seen is cleared by the pin and reads 2 only from the third edge after it.
     a_pclk_ratio: assert property (@(posedge hclk) disable iff (!ext_rst_n)
-        (ext_rst_n && hclk_seen != 2'd0) |=> (pclk != $past(pclk)))
+        (hclk_seen == 2'd2) |-> (pclk != $past(pclk)))
         else $error("[SVA-FAIL] a_pclk_ratio");
     // ---- F12: pclk_phase is 1 exactly in the hclk cycle that ends with a pclk rise --
     // Checked at the hclk FALLING edge (track A, 2026-10-15, for track B's OK): since SIM-1
