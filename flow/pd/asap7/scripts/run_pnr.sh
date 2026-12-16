@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
 # =============================================================================
 # run_pnr.sh <variant> [--from <variant>] [--cores N] [--fallback-cores M]
-#            [--no-mmhold] [--dry-run]
+#            [--no-mmhold] [--no-macro-skew] [--to-cts] [--dry-run]
 #
 # One GARUDA ASAP7 run, synthesis to GDS, in the order the B3 runs settled on:
 #
 #   1. ORFS synth .. cts               (or copy them from --from <variant>)
+#   1b. run_macro_skew.sh              per-macro clock balancing (hclk500; --no-macro-skew skips)
 #   2. run_mm_hold.sh                  multi-mode hold repair (PD-9)
+#      --to-cts stops after step 2 and its STA: no route.
 #   3. ORFS finish                     global route, detailed route, fill, GDS
 #      under a memory guard: if available memory falls below GUARD_AVAIL_MIB
 #      while swap use is above GUARD_SWAP_MIB, the route is stopped and
@@ -32,13 +34,15 @@
 set -uo pipefail
 usage() { sed -n '3,4p' "$0" | sed 's/^# //'; exit 2; }
 
-V=""; FROM=""; CORES=8; FALLBACK=6; MMHOLD=1; DRY=0
+V=""; FROM=""; CORES=8; FALLBACK=6; MMHOLD=1; MSKEW=1; TOCTS=0; DRY=0
 while [ $# -gt 0 ]; do
     case $1 in
         --from)            FROM=${2:?}; shift 2 ;;
         --cores)           CORES=${2:?}; shift 2 ;;
         --fallback-cores)  FALLBACK=${2:?}; shift 2 ;;
         --no-mmhold)       MMHOLD=0; shift ;;
+        --no-macro-skew)   MSKEW=0; shift ;;
+        --to-cts)          TOCTS=1; shift ;;
         --dry-run)         DRY=1; shift ;;
         -h|--help)         usage ;;
         -*)                echo "run_pnr: unknown option $1"; usage ;;
@@ -99,6 +103,10 @@ if [ -n "$FROM" ]; then
     if [ $DRY -eq 0 ] && [ -s "$PD_RESULTS/4_cts_div2only.odb" ]; then
         mv -f "$PD_RESULTS/4_cts_div2only.odb" "$PD_RESULTS/4_cts.odb"
     fi
+    # likewise before the macro clock balancing
+    if [ $DRY -eq 0 ] && [ -s "$PD_RESULTS/4_cts_noskew.odb" ]; then
+        mv -f "$PD_RESULTS/4_cts_noskew.odb" "$PD_RESULTS/4_cts.odb"
+    fi
 else
     # the hardened memory blocks first (BLOCKS), then the core up to CTS
     to_cts() { orfs_make NUM_CORES="$CORES" build_macros > "$PD_LOGS/run_pnr_cts.log" 2>&1 \
@@ -116,6 +124,10 @@ if [ -n "$PD_CORNERS" ]; then
     step "memory block models per corner ($PD_CORNERS)" "$here/run_block_libs.sh" "$V" "$PD_CORNERS" \
         || { say "run_block_libs failed"; exit 1; }
 fi
+# ---- 1b. per-macro clock balancing (hclk500) -------------------------------------
+if [ $MSKEW -eq 1 ]; then
+    step "per-macro clock balancing" "$here/run_macro_skew.sh" "$V" || { say "macro_skew failed"; exit 1; }
+fi
 if [ $MMHOLD -eq 1 ]; then
     if [ -n "$PD_CORNERS" ]; then
         mmc=$(echo $PD_MM_SCENES | tr ' ' '\n' | sed 's/.*_//' | sort -u | tr '\n' ' ')
@@ -127,6 +139,11 @@ if [ $MMHOLD -eq 1 ]; then
     else
         step "multi-mode hold repair" "$here/run_mm_hold.sh" "$V" || { say "mm_hold failed"; exit 1; }
     fi
+fi
+
+if [ $TOCTS -eq 1 ]; then
+    say "--to-cts: stopping before route"
+    exit 0
 fi
 
 # ---- 3. route .. GDS under the memory guard --------------------------------
