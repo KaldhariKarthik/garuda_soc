@@ -1,0 +1,76 @@
+# V1 (hclk500, 2026-12-16): the 13 chip programs of the chip suite, built with -DCHIP_FAST
+# (sw/Makefile chip_fast, sw/build/fast/): crt0_chip.S sets RSTCTL.FAST and waits for
+# CLKSTAT.FASTACT before main, so each program runs at hclk = refclk = 500 MHz and
+# pclk = 250 MHz. The Boot ROM still runs at the reset ratio (DIV2) before it.
+# Build: make -C sw chip_fast
+# Run:   python3 tools/run/garuda_run.py suite tb/soc/run/chip_fast.toml --jobs 1
+[suite]
+block = "hclk500"
+name  = "chip_fast"
+kind  = "prog"
+xfail = "tb/debug/run/xfail.tsv"
+
+[bench]
+flist = "tb/soc/filelist_chip.f"
+top   = "tb_chip"
+# Declared exclusion (TOOL-21): Verilator 5.052 cannot elaborate pwm_sva.sv
+# ($past of an unpacked-array element inside a generate loop, line 44). The PWM
+# properties are not the subject here; they run in Karthik's uvm_pwm (Xcelium).
+exclude = ["rtl/pwm/pwm_sva.sv"]
+
+[defaults]
+marker  = '^RESULT: PASSED'
+timeout = 1800
+cwd     = "root"
+# known lines (each exactly once per run, see tools/run/garuda_run.py `known`)
+known = []
+
+# Declared Verilator-only deviation (audit shim): Verilator 5.052 rejects
+# strength-qualified pullup/pulldown; the default pull strength is equivalent
+# here (every opposing driver is strong or open-drain strong-0).
+[[shim]]
+id = "SHIM-PULL"
+glob = "tb/soc/tb_chip.sv"
+match = '^(\s*)(pullup|pulldown) +\((weak|pull|strong)[01]\) +([^;]*;)(.*)$'
+replace = '\1\2 \4\5  // shim:SHIM-PULL strength dropped (Verilator 5.052)'
+lines = 4
+
+[[test]]
+name = "t_chip_basic"
+plusargs = ["+MODE=basic", "+TEST=sw/build/fast/t_chip_basic.hex"]
+[[test]]
+name = "t_chip_irq"
+plusargs = ["+MODE=irq", "+TEST=sw/build/fast/t_chip_irq.hex"]
+[[test]]
+name = "t_chip_wdt"
+plusargs = ["+MODE=watchdog", "+TEST=sw/build/fast/t_chip_wdt.hex"]
+[[test]]
+name = "t_chip_flash"
+plusargs = ["+MODE=flash", "+TEST=sw/build/fast/flash.hex", "+MAXUS=3000"]
+[[test]]
+name = "t_chip_uart"
+plusargs = ["+MODE=basic", "+TEST=sw/build/fast/t_chip_uart.hex"]
+[[test]]
+name = "t_chip_periph"
+plusargs = ["+MODE=basic", "+TEST=sw/build/fast/t_chip_periph.hex", "+MAXUS=1200"]
+[[test]]
+name = "t_chip_integ"
+plusargs = ["+MODE=basic", "+TEST=sw/build/fast/t_chip_integ.hex", "+MAXUS=4000"]
+[[test]]
+name = "t_chip_jtag"
+plusargs = ["+MODE=jtag", "+TEST=sw/build/fast/t_chip_jtag.hex", "+MAXUS=60000"]
+[[test]]
+name = "t_chip_swirq"
+plusargs = ["+MODE=basic", "+TEST=sw/build/fast/t_chip_swirq.hex"]
+[[test]]
+name = "t_chip_cov"
+plusargs = ["+MODE=cov", "+TEST=sw/build/fast/t_chip_cov.hex", "+MAXUS=6000"]
+[[test]]
+name = "t_chip_irqprio"
+plusargs = ["+MODE=basic", "+TEST=sw/build/fast/t_chip_irqprio.hex", "+MAXUS=3000"]
+[[test]]
+name = "t_chip_regs"
+plusargs = ["+MODE=basic", "+TEST=sw/build/fast/t_chip_regs.hex", "+MAXUS=3000"]
+[[test]]
+name = "t_chip_mem"
+plusargs = ["+MODE=basic", "+TEST=sw/build/fast/t_chip_mem.hex", "+MAXUS=20000"]
