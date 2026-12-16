@@ -66,6 +66,10 @@ export VERILOG_DEFINES = $(shell cd $(GARUDA_ROOT) && python3 scripts/expand_fil
 # runs on the routed database (flow/constraints/asap7/garuda_div{4,8,16}.sdc).
 # PD_SDC_DIR (pd_env.sh) selects another constraint set, e.g. hclk500/ for experiments
 # hclk500 (2026-12-16): the flow optimises the FAST mode (DIV1, hclk 500 MHz); main optimises DIV2.
+# hclk500 (2026-12-16): RVT primary plus LVT, which synthesis and the resizer may use
+# (cts_lvt16/17: SS at FAST -486 to -133 ps; leakage 2.1 to 2.4 times, under 0.3 % of the total at
+# TT; HCLK500 log 5.12). main stays RVT only.
+export ASAP7_USE_VT ?= RVT LVT
 export SDC_FILE = $(or $(PD_SDC_DIR),$(GARUDA_ROOT)/flow/constraints/asap7)/garuda_div1.sdc
 
 # Floorplan (EXPLORATORY; approved 2026-10-13: 320 x 300 um start, up to
