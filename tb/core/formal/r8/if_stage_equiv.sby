@@ -1,0 +1,25 @@
+# hclk500 R8: if_stage_top before and after the occupancy-projection change, every output equal
+# for 15 cycles from reset (proven for steps 0 to 14 on 2026-12-16 in 20 min; deeper steps grow too slow). Run from the repository root: sby -f tb/core/formal/r8/if_stage_equiv.sby
+[options]
+mode bmc
+depth 15
+multiclock off
+
+[engines]
+smtbmc yices
+
+[script]
+plugin -i slang
+read_slang garuda_pkg.sv core_ex_pkg.sv garuda_pc_gen.sv iport_master.sv prefetch_buf.sv if_stage_top.sv if_stage_top_ref.sv if_stage_equiv.sv --top if_stage_equiv -DSYNTHESIS
+prep -top if_stage_equiv
+async2sync
+
+[files]
+rtl/common/garuda_pkg.sv
+rtl/core/core_ex_pkg.sv
+rtl/core/garuda_pc_gen.sv
+rtl/core/iport_master.sv
+rtl/core/prefetch_buf.sv
+rtl/core/if_stage_top.sv
+tb/core/formal/r8/if_stage_top_ref.sv
+tb/core/formal/r8/if_stage_equiv.sv
