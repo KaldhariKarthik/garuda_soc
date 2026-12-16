@@ -373,6 +373,22 @@ module garuda_soc_top
     assign irq_src[23]    = 1'b0;  // ID 23: CLICSWI inside the CLIC ([N-6.9])
     assign irq_src[31:24] = 8'd0;
 
+    // IRQ-IN (hclk500, 2026-12-16): the sources are registered on hclk before
+    // the CLIC. Most of them are launched on pclk (peripheral IRQSTAT & IRQEN),
+    // and pclk is made by a flop on hclk, so its clock tree arrives about 580 ps
+    // after hclk's. With the CLIC selection in the same hclk cycle this was the
+    // worst SS path at FAST (-486 ps, cts_r16). Every source is a level held by
+    // a status flop until software clears it (peripheral IRQSTAT, DMA
+    // comp_q/err_q, watchdog warn compare), so one register cannot lose an
+    // interrupt. Cost: one more hclk cycle from a source to the core, and the
+    // CLIC sees a software clear one cycle later. Reset value 0: no source is
+    // pending out of reset.
+    reg [WORD_W-1:0] irq_src_q;
+    always_ff @(posedge hclk or negedge hreset_n) begin : p_irq_src_q
+        if (!hreset_n) irq_src_q <= '0;
+        else           irq_src_q <= irq_src;
+    end
+
     // The enable mask comes from the map. The block's own default still
     // excluded IDs 13 and 14 from when the SPI slave had been removed, so the
     // SPI slave's interrupt could be wired, pending, and impossible to enable
@@ -384,7 +400,7 @@ module garuda_soc_top
         .paddr_i(paddr), .pwdata_i(pwdata), .prdata_o(prd_clic),
             .pready_o(rdy_clic),
         .pslverr_o(err_clic),
-        .irq_src_i(irq_src),
+        .irq_src_i(irq_src_q),  // IRQ-IN: registered on hclk
         .clic_irq_valid_o(clic_valid), .clic_irq_id_o(clic_id),
             .clic_irq_level_o(clic_level));
 
