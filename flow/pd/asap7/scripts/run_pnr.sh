@@ -17,7 +17,7 @@
 #
 # Corners (PD-13, the pnr_r8 flow; on when PD_CORNERS is set, e.g. "WC TC BC"):
 #   - before step 2, run_block_libs.sh writes each memory block's model per corner;
-#   - step 2 repairs hold over PD_MM_SCENES (default: div2_WC div16_WC and the four
+#   - step 2 repairs hold over PD_MM_SCENES (default: div1_WC div2_WC div16_WC and the five
 #     FF scenes), to MMHOLD_MARGIN ps of positive slack (default 10);
 #   - step 4 runs STA of every mode at every corner, after CTS and after route,
 #     then run_validate.sh; with PD_SAIF=<activity.saif>, run_power.sh at TT.
@@ -109,7 +109,7 @@ fi
 
 # ---- 2. multi-mode (and multi-corner) hold repair ------------------------------
 PD_CORNERS=${PD_CORNERS:-}
-PD_MM_SCENES=${PD_MM_SCENES:-"div2_WC div16_WC div2_BC div4_BC div8_BC div16_BC"}
+PD_MM_SCENES=${PD_MM_SCENES:-"div1_WC div2_WC div16_WC div1_BC div2_BC div4_BC div8_BC div16_BC"}   # div1 = FAST (hclk500)
 MMHOLD_MARGIN=${MMHOLD_MARGIN:-10}
 export MMHOLD_MARGIN
 if [ -n "$PD_CORNERS" ]; then
