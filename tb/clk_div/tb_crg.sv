@@ -271,6 +271,25 @@ module tb_crg;
         repeat (4) @(posedge hclk);
         check(core_rst_n, "hartreset release is immediate (not stretched)");
 
+        // ---- V1 (hclk500): the reset pin while FAST is active ---------------------------
+        // t_chip_cov's FAST build fired a_pclk_ratio just after an ext_rst_n pulse taken with
+        // FAST on. FAST has the reset of the pin only, so the pin is the one reset that moves
+        // the clock from refclk back to the slow leg, and DIVSEL back to /2 at the same time.
+        // Each DIVSEL under FAST (t_chip_cov run 3 had /16), at eight phases of refclk.
+        for (int k = 0; k < 32; k++) begin
+            apb_wr(12'h004, (1 << 10) | ((k / 8) << 8), err);
+            wait (fast_act);
+            repeat (10) @(posedge refclk);
+            #((k % 8) * TREF / 8.0) ext_rst_n = 1'b0;
+            #200 ext_rst_n = 1'b1;
+            @(posedge preset_n);
+            measure(ph, pp);
+            apb_rd(12'h004, rd, err);
+            check(!fast_act && rd[10] == 1'b0 && ph == 2 * TREF,
+                  $sformatf("t_fast_extrst: pin at refclk phase %0d/8 under FAST, DIVSEL %0d -> DIV2 (hclk %0.0f ns, FASTACT %0d)",
+                            k % 8, k / 8, ph, fast_act));
+        end
+
         // ---- unmapped offset ------------------------------------------------------------
         apb_rd(12'h00C, rd, err);
         check(err, "PSLVERR on unmapped offset 0x00C");
