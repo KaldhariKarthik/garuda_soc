@@ -217,7 +217,7 @@ int main(void)
     MARK(46);
     clic_only(GARUDA_CLIC_ID_SPI_MASTER);
     before = total_hits();
-    PREG(SPIM, 0x004u) = 3u;                        /* CLKDIV */
+    PREG(SPIM, 0x004u) = SPIM_CLKDIV_VAL;           /* CLKDIV (chip.h) */
     PREG(SPIM, 0x014u) = 0u;                        /* SPIDUM */
     PREG(SPIM, 0x008u) = 0x03u << 24;               /* SPICMD: read */
     PREG(SPIM, 0x00Cu) = 0u;                        /* SPIADR */

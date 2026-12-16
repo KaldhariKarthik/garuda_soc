@@ -15,6 +15,14 @@
 #define RSTREASON     REG(GARUDA_APB_BASE_RESET_CTRL + 0x00)
 #define RSTCTL        REG(GARUDA_APB_BASE_RESET_CTRL + 0x04)
 #define CLKSTAT       REG(GARUDA_APB_BASE_RESET_CTRL + 0x08)
+/* SPIM CLKDIV for this build's pclk: SCLK = pclk / (2 * (CLKDIV + 1)). 3 gives 15.6 MHz at
+ * pclk 125 MHz (DIV2); the FAST build (V1, pclk 250 MHz) needs 7 for the same 15.6 MHz. Code
+ * that switches to FAST must raise CLKDIV first, or the flash runs at 31 MHz (20 MHz part). */
+#ifdef CHIP_FAST
+#define SPIM_CLKDIV_VAL 7u
+#else
+#define SPIM_CLKDIV_VAL 3u
+#endif
 #define MEMCTL        REG(GARUDA_APB_BASE_RESET_CTRL + 0x20)
 /* CLIC (window 10) */
 #define CLICIE        REG(GARUDA_APB_BASE_CLIC_CFG + 0x004)
