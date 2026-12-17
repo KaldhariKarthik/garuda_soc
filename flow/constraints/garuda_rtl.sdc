@@ -57,10 +57,12 @@ set_case_analysis [expr {($SEL >> 1) & 1}] [get_pins -of_objects [get_cells u_co
 
 # hclk is the chosen one of the four, so it needs no clock of its own: at DIV2 the
 # flops of the hclk domain are clocked by aon_clk, at DIV4 by clk_t2, and so on.
-# pclk is hclk divided by two in one flop.
+# pclk is every second hclk pulse through the clock gate u_pclk_gate (hclk500 A,
+# 2026-12-17; was a divide-by-two flop): rises with hclk, high for one hclk high
+# phase, period 2 x hclk.
 set HSRC [lindex [list $T1 $T2 $T3 $T4] $SEL]
-create_generated_clock -name pclk -source $HSRC -divide_by 2 \
-    [get_pins -of_objects [get_cells u_core/u_clk_div/pclk_q_reg] -filter {direction == out}]
+create_generated_clock -name pclk -source $HSRC -edges {1 2 5} \
+    [get_pins u_core/u_clk_div/u_pclk_gate/gclk_o]
 
 # The pins that have no clock in common with the chip are timed against a clock of
 # their own, io_async, which exists only in this file (exception E3).

@@ -34,7 +34,7 @@ set T3   u_clk_div/t3_q_reg
 set T4   u_clk_div/t4_q_reg
 set SEL0 u_clk_div/sel_act_q_reg[0]
 set SEL1 u_clk_div/sel_act_q_reg[1]
-set PCLK u_clk_div/pclk_q_reg
+set PCLK [get_pins -of_objects [get_nets pclk] -filter "direction == output"]
 set HMUX [get_pins -of_objects [get_nets u_clk_div/hclk_mux] -filter "direction == output"]
 
 # 1. reference: reaches only t1_q (R-10; fanout 1 checked on the ASAP7 netlist)
@@ -63,9 +63,11 @@ set D $GARUDA_DIV
 create_generated_clock -name hclk -source [get_ports refclk] \
     -edges [list 1 [expr {1 + $D}] [expr {1 + 2*$D}]] $HMUX
 
-# 4. pclk = hclk / 2 (pclk_q resets to 1, so Q falls on the first hclk rise)
+# 4. pclk = every second hclk pulse through the clock gate u_clk_div/u_pclk_gate
+#    (hclk500 A, 2026-12-17; was the toggle flop pclk_q): rises with hclk, high
+#    for one hclk high phase, period 2 x hclk. Defined on the gate output (net pclk).
 create_generated_clock -name pclk -source [get_ports refclk] \
-    -edges [list [expr {1 + 2*$D}] [expr {1 + 4*$D}] [expr {1 + 6*$D}]] [get_pins $PCLK/Q]
+    -edges [list 1 [expr {1 + $D}] [expr {1 + 4*$D}]] $PCLK
 # 4b. derived-clock setup uncertainty: ASSUMPTION (provisional). No document
 #     gives one; reuses refclk's PHYS 5.2 value at the user's direction
 #     (2026-10-13). Setup only; no hold uncertainty is set.
