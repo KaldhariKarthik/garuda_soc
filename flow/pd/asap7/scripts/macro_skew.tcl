@@ -66,13 +66,39 @@ foreach i $macros {
     puts [format "%-50s %9.1f %9.1f %9.1f %8.1f" $m $in $out $a0 $d]
     lappend plan [list $i $m $a0 $d]
 }
+# Macros that differ only in a bank index (g_bank[0..3] of the DSRAM) share their
+# address, write-data and byte-enable nets, so they get one clock arrival: the
+# latest any of them needs. pnr_r13c gave them 656/662/706/563 ps; the bus then had
+# to meet hold at the latest bank and setup at the earliest, and the hold repair
+# put BUFx2 cells on 110-160 um of bus wire (div1_WC setup -18 -> -154 ps).
+set grp_t [dict create]
+foreach p $plan {
+    lassign $p i m a0 d
+    regsub -all {\[[0-9]+\]} $m {[*]} g
+    set t [expr {$a0 + $d}]
+    if {![dict exists $grp_t $g] || $t > [dict get $grp_t $g]} { dict set grp_t $g $t }
+}
+set plan2 {}
+foreach p $plan {
+    lassign $p i m a0 d
+    regsub -all {\[[0-9]+\]} $m {[*]} g
+    set d2 [expr {min([dict get $grp_t $g] - $a0, $max_ps)}]
+    if {abs($d2 - $d) > 0.5} { puts [format "macro_skew: %s shares a bus: %.1f -> %.1f ps (target %.1f)" $m $d $d2 [dict get $grp_t $g]] }
+    lappend plan2 [list $i $m $a0 $d2]
+}
+set plan $plan2
 foreach p $plan {
     lassign $p i m a0 d
     set n 0
     # one buffer is about 30 to 60 ps at SS: stop within 15 ps of the target
     while {$d > 15 && [ms_arr $m/clk] < $a0 + $d - 15 && $n < 20} {
         set net [get_nets -of_objects [get_pins $m/clk]]
-        set xy [[$i findITerm clk] getAvgXY]
+        # at the net's driver (the clock leaf, outside the macro), not at the clk pin:
+        # a buffer at the pin is inside the macro's blockage and the legaliser moved
+        # it up to 80 um away (pnr_r13d: bank 2 aimed at 675 ps, got 739 ps)
+        set drv [[sta::sta_to_db_net $net] getFirstOutput]
+        if {$drv eq "NULL"} { set drv [$i findITerm clk] }
+        set xy [$drv getAvgXY]
         set x [ord::dbu_to_microns [lindex $xy 1]]; set y [ord::dbu_to_microns [lindex $xy 2]]
         insert_buffer -buffer_cell $buf -net $net -load_pins [get_pins $m/clk] \
             -location [list $x $y] -buffer_name macro_skew_$k
