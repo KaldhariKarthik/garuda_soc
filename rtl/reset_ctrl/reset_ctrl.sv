@@ -38,20 +38,31 @@
 // releases through its own 2-flop synchroniser. preset_n's synchroniser shifts
 // in hreset_n rather than 1, so pclk can never leave reset before hclk.
 //
-// All request inputs come from hclk/pclk logic. All clocks come from refclk,
-// so sampling them on aon_clk is a synchronous path.
+// -----------------------------------------------------------------------------
+// CDC (hclk500 B, 2026-12-17)
+// -----------------------------------------------------------------------------
+// aon_clk and hclk/pclk all come from refclk, but they reach their flops through
+// very different trees (aon_clk: one toggle; hclk: the glitch-free mux at every
+// DIVSEL; pclk: the clock gate after it). In ASAP7 the hclk/pclk sinks were up to
+// ~1 ns after the aon_clk sinks, and every aon <-> hclk/pclk path needed hold
+// buffers per DIVSEL mode. Until 2026-12-17 those paths were timed as
+// synchronous. They are now ASYNCHRONOUS crossings, each through a synchroniser:
 //
-// R2 (hclk500, 2026-12-15): with RSTCTL.FAST, hclk is refclk and runs at twice
-// aon_clk, so a one-hclk-cycle pulse can fall between two aon_clk edges. No
-// request input is such a pulse:
-//   swrst_stb, reason_w1c, bootfail_set: one pclk cycle; pclk >= 2 refclk
-//     periods at every ratio, so one aon_clk rising edge is always inside it
-//     (at ratio 1 it can be one refclk period after the pclk edge: a 2 ns path)
-//   wdt_rst_req_i: a level, held until hreset_n falls (timers_sva
-//     a_wdt_req_cleared_only_by_ctrl)
-//   ndm_rst_req_i: a level from the Debug Module
-// reset_ctrl_sva a_swrst_taken checks that a software reset strobe starts a
-// reset at every ratio.
+//   into aon_clk (2-flop synchronisers here):
+//     wdt_rst_req_i  hclk level, held until hreset_n falls       -> wdt_s
+//     ndm_rst_req_i  hclk level (dmcontrol.ndmreset)             -> ndm_s
+//     swrst          pclk level from reset_ctrl_apb, cleared by   -> swr_s
+//                    preset_n, i.e. by the reset it requests
+//   out of aon_clk:
+//     sys_req_q, dm_req_q, core_clr  -> the release synchronisers (asynchronous
+//                    assertion, two flops on the destination clock for release)
+//     sys_req_q + cause_q (held for the event) -> reset_ctrl_apb (2-flop flag,
+//                    qualifier-gated load of the cause)
+//   pclk -> aon_clk and aon_clk -> pclk for DIVSEL / FAST / DIVACT: clk_div and
+//     reset_ctrl_apb (2-flop synchroniser plus a stability stage each way).
+// The only paths left between the domains are into the first flop of one of these
+// synchronisers (or an asynchronous clear). A request is seen two or three
+// aon_clk cycles later than before; the stretch is unchanged.
 // =============================================================================
 
 module reset_ctrl
@@ -83,7 +94,6 @@ module reset_ctrl
     input wire [DIV_SEL_W-1:0] div_act_i,
     output wire fast_o,
     input wire fast_act_i,
-    input wire div_busy_i,
     // ---- MEMCTL ------------------------------------------------------------
     output wire ilock_o,  // to isram (hclk-domain consumer)
     // ---- distributed resets ------------------------------------------------
@@ -97,6 +107,7 @@ module reset_ctrl
     timeunit 1ns;
     timeprecision 1ps;
     localparam int unsigned EXT_SYNC_W = 32'd2;
+    localparam int unsigned REQ_SYNC_W = 32'd2;
     localparam int unsigned REASON_W = 32'd4;
     localparam int unsigned HRST_W = 32'd2;
     localparam int unsigned DM_W = 32'd2;
@@ -107,11 +118,9 @@ module reset_ctrl
     localparam int unsigned CNT_W = $clog2(STRETCH + 1);
 
     // =========================================================================
-    // Strobes from the APB register block (pclk domain, one pclk cycle long)
+    // Software reset request from the APB register block (pclk level)
     // =========================================================================
-    wire       swrst_stb;
-    wire [RST_CAUSE_W-1:0] reason_w1c;
-    wire       bootfail_set;
+    wire       swrst_req;
 
     // =========================================================================
     // aon domain: ext synchroniser, stretch counter, request flops
@@ -126,8 +135,27 @@ module reset_ctrl
     end
     wire ext_held = ~ext_sync_q[1];
 
-    wire req_dm_scope = wdt_rst_req_i | swrst_stb;  // resets the DM too
-    wire req_any      = ext_held | req_dm_scope | ndm_rst_req_i;
+    // ---- request synchronisers (hclk / pclk levels -> aon_clk) --------------
+    reg [REQ_SYNC_W-1:0] wdt_s;
+    reg [REQ_SYNC_W-1:0] ndm_s;
+    reg [REQ_SYNC_W-1:0] swr_s;
+    always_ff @(posedge aon_clk or negedge ext_rst_n) begin : p_req_sync
+        if (!ext_rst_n) begin
+            wdt_s <= 2'b00;
+            ndm_s <= 2'b00;
+            swr_s <= 2'b00;
+        end else begin
+            wdt_s <= {wdt_s[0], wdt_rst_req_i};
+            ndm_s <= {ndm_s[0], ndm_rst_req_i};
+            swr_s <= {swr_s[0], swrst_req};
+        end
+    end
+    wire wdt_req = wdt_s[1];
+    wire ndm_req = ndm_s[1];
+    wire swr_req = swr_s[1];
+
+    wire req_dm_scope = wdt_req | swr_req;  // resets the DM too
+    wire req_any      = ext_held | req_dm_scope | ndm_req;
 
     reg [CNT_W-1:0] cnt_q;
     reg          dm_scope_q;
@@ -157,8 +185,9 @@ module reset_ctrl
     end
 
     // =========================================================================
-    // RSTREASON (aon domain, cleared only by the pin - D-8, [N-6.1])
-    // Exactly one of [3:0] per reset event ([N-6.2]); BOOTFAIL is orthogonal.
+    // Cause of the reset event (aon domain). RSTREASON itself, its W1C and
+    // BOOTFAIL are in reset_ctrl_apb (pclk), which loads cause_q while the event
+    // lasts (hclk500 B). Exactly one of [3:0] per event ([N-6.2]).
     //
     // ERRATUM CRG-3 (2026-10-14). A reset event lasts from its first request
     // until the stretch counter has run out: that is sys_req_q. The cause is
@@ -172,25 +201,13 @@ module reset_ctrl
     // reset ([N-7.8]); it no longer changes the cause. Two requests in the
     // event's first cycle: watchdog, then software, then debugger.
     // =========================================================================
-    reg [REASON_W-1:0] reason_q;  // {SW, NDM, WDT, EXT}
-    reg       bootfail_q;
-    wire      cause_req = wdt_rst_req_i | swrst_stb | ndm_rst_req_i;
-    always_ff @(posedge aon_clk or negedge ext_rst_n) begin : p_reason
+    reg [REASON_W-1:0] cause_q;  // {SW, NDM, WDT, EXT}
+    wire      cause_req = wdt_req | swr_req | ndm_req;
+    always_ff @(posedge aon_clk or negedge ext_rst_n) begin : p_cause
         if (!ext_rst_n) begin
-            reason_q <= 4'b0001;
-            bootfail_q <= 1'b0;
-        end else begin
-            if (cause_req && !sys_req_q) begin
-                reason_q <= wdt_rst_req_i ? 4'b0010 : swrst_stb ? 4'b1000
-                    : 4'b0100;
-            end else begin
-                reason_q <= reason_q & ~reason_w1c[3:0];
-            end
-            if (bootfail_set) begin
-                bootfail_q <= 1'b1;
-            end else if (reason_w1c[4]) begin
-                bootfail_q <= 1'b0;
-            end
+            cause_q <= 4'b0001;
+        end else if (cause_req && !sys_req_q) begin
+            cause_q <= wdt_req ? 4'b0010 : swr_req ? 4'b1000 : 4'b0100;
         end
     end
 
@@ -255,8 +272,6 @@ module reset_ctrl
     // =========================================================================
     // APB registers (pclk)
     // =========================================================================
-    // RSTREASON as the register holds it: {BOOTFAIL, SW, NDM, WDT, EXT}
-    wire [RST_CAUSE_W-1:0] reason_all = {bootfail_q, reason_q};
 
     reset_ctrl_apb u_apb (
         .pclk        (pclk),
@@ -270,15 +285,13 @@ module reset_ctrl
         .prdata_o      (prdata_o),
         .pready_o      (pready_o),
         .pslverr_o     (pslverr_o),
-        .reason_i      (reason_all),
-        .reason_w1c_o  (reason_w1c),
-        .bootfail_set_o(bootfail_set),
-        .swrst_o       (swrst_stb),
+        .cause_i       (cause_q),
+        .sys_req_i     (sys_req_q),
+        .swrst_o       (swrst_req),
         .div_sel_o     (div_sel_o),
         .div_act_i     (div_act_i),
         .fast_o        (fast_o),
         .fast_act_i    (fast_act_i),
-        .div_busy_i    (div_busy_i),
         .boot_sel_i    (boot_sel_i),
         .ilock_o       (ilock_o)
     );

@@ -50,14 +50,14 @@
 // both low and both about to rise together. The first pulse at the new ratio
 // is a full high phase of the new ratio; no pulse is shorter than half the
 // faster ratio's period. `div_busy_o` is high while the request differs from
-// the active ratio.
+// the active ratio or still in the synchroniser.
 //
 // -----------------------------------------------------------------------------
 // DIV1: FAST (R1, hclk500 track, 2026-12-15)
 // -----------------------------------------------------------------------------
 // fast_i (RSTCTL.FAST) selects hclk = refclk (500 MHz), pclk = 250 MHz. DIVSEL
-// keeps its value and applies again when FAST is cleared. fast_i is registered
-// on the t1 rising edge like div_sel_i. The active FAST select moves on the
+// keeps its value and applies again when FAST is cleared. fast_i is synchronised
+// to the t1 rising edge like div_sel_i. The active FAST select moves on the
 // refclk FALLING edge in the middle of the all-low interval above: refclk, t1
 // and the selected slow ratio are then all low, and all rise on the next
 // refclk edge. The switch is glitch-free in both directions, and the first
@@ -141,15 +141,31 @@ module clk_div
     end
 
     // ---- ratio select -------------------------------------------------------
-    // div_sel_i comes from a pclk-domain register. It is first registered on
-    // the t1 rising edge (a synchronous path: pclk edges are t1 edges), then
-    // moved into the active select on the t1 falling edge at the all-low point.
+    // div_sel_i comes from a pclk-domain register (RSTCTL.DIVSEL). hclk500 B
+    // (2026-12-17): pclk is treated as asynchronous to aon_clk (reset_ctrl.sv,
+    // CDC), so div_sel_i goes through a 2-flop synchroniser (sel_s1, sel_s2) and
+    // a stability stage: sel_req_q takes a value only when two successive
+    // synchronised samples agree. The two bits of a DIVSEL write can resolve one
+    // aon_clk cycle apart; a mixed value then lasts one sample and is never
+    // taken. (Until B: one flop, timed as a synchronous path.) The request then
+    // moves into the active select on the t1 falling edge at the all-low point.
+    reg [SEL_REQ_W-1:0] sel_s1;
+    reg [SEL_REQ_W-1:0] sel_s2;
+    reg [SEL_REQ_W-1:0] sel_s3;
     reg [SEL_REQ_W-1:0] sel_req_q;
     always_ff @(posedge aon_clk or negedge ext_rst_n) begin : p_sel_req
         if (!ext_rst_n) begin
+            sel_s1 <= 2'b00;
+            sel_s2 <= 2'b00;
+            sel_s3 <= 2'b00;
             sel_req_q <= 2'b00;
         end else begin
-            sel_req_q <= div_sel_i;
+            sel_s1 <= div_sel_i;
+            sel_s2 <= sel_s1;
+            sel_s3 <= sel_s2;
+            if (sel_s2 == sel_s3) begin
+                sel_req_q <= sel_s3;
+            end
         end
     end
 
@@ -172,12 +188,19 @@ module clk_div
                      (sel_act_q == 2'b10) ? t3_q    : t4_q;
 
     // ---- FAST select (R1) ---------------------------------------------------
+    // fast_i (pclk): 2-flop synchroniser, then fast_req_q (hclk500 B).
+    reg fast_s1;
+    reg fast_s2;
     reg fast_req_q;
     always_ff @(posedge aon_clk or negedge ext_rst_n) begin : p_fast_req
         if (!ext_rst_n) begin
+            fast_s1 <= 1'b0;
+            fast_s2 <= 1'b0;
             fast_req_q <= 1'b0;
         end else begin
-            fast_req_q <= fast_i;
+            fast_s1 <= fast_i;
+            fast_s2 <= fast_s1;
+            fast_req_q <= fast_s2;
         end
     end
 
@@ -233,7 +256,12 @@ module clk_div
     assign pclk_phase_o = phase_q;
     assign div_act_o    = sel_act_q;
     assign fast_act_o   = fast_act_q;
-    assign div_busy_o   = (sel_act_q != sel_req_q) || (sel_req_q != div_sel_i) ||
-                          (fast_act_q != fast_req_q) || (fast_req_q != fast_i);
+    // div_busy_o: a change is anywhere between the request register and the
+    // active select. For benches and assertions; it mixes pclk and aon signals,
+    // so the chip does not use it (CLKSTAT.DIVBUSY is made in reset_ctrl_apb).
+    assign div_busy_o   = (sel_act_q != sel_req_q) || (sel_req_q != sel_s3) ||
+                          (sel_s3 != sel_s2) || (sel_s2 != sel_s1) || (sel_s1 != div_sel_i) ||
+                          (fast_act_q != fast_req_q) || (fast_req_q != fast_s2) ||
+                          (fast_s2 != fast_s1) || (fast_s1 != fast_i);
 
 endmodule
