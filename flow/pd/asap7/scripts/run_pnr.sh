@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 # =============================================================================
 # run_pnr.sh <variant> [--from <variant>] [--cores N] [--fallback-cores M]
-#            [--no-mmhold] [--no-macro-skew] [--no-aon-hold] [--to-cts] [--dry-run]
+#            [--no-mmhold] [--no-macro-skew] [--aon-hold] [--to-cts] [--dry-run]
 #
 # One GARUDA ASAP7 run, synthesis to GDS, in the order the B3 runs settled on:
 #
 #   1. ORFS synth .. cts               (or copy them from --from <variant>)
 #   1b. run_macro_skew.sh              per-macro clock balancing (hclk500; --no-macro-skew skips)
-#   1c. run_aon_hold.sh                aon_clk -> hclk/pclk hold on the aon branch (hclk500; --no-aon-hold skips)
+#   1c. run_aon_hold.sh                aon_clk -> hclk/pclk hold on the aon branch (--aon-hold; only for RTL
+#                                      before hclk500 B: since B those crossings are synchronisers, no hold check)
 #   2. run_mm_hold.sh                  multi-mode hold repair (PD-9)
 #      --to-cts stops after step 2 and its STA: no route.
 #   3. ORFS finish                     global route, detailed route, fill, GDS
@@ -36,7 +37,7 @@
 set -uo pipefail
 usage() { sed -n '3,4p' "$0" | sed 's/^# //'; exit 2; }
 
-V=""; FROM=""; CORES=8; FALLBACK=6; MMHOLD=1; MSKEW=1; AONH=1; TOCTS=0; DRY=0
+V=""; FROM=""; CORES=8; FALLBACK=6; MMHOLD=1; MSKEW=1; AONH=0; TOCTS=0; DRY=0
 while [ $# -gt 0 ]; do
     case $1 in
         --from)            FROM=${2:?}; shift 2 ;;
@@ -44,6 +45,7 @@ while [ $# -gt 0 ]; do
         --fallback-cores)  FALLBACK=${2:?}; shift 2 ;;
         --no-mmhold)       MMHOLD=0; shift ;;
         --no-macro-skew)   MSKEW=0; shift ;;
+        --aon-hold)        AONH=1; shift ;;
         --no-aon-hold)     AONH=0; shift ;;
         --to-cts)          TOCTS=1; shift ;;
         --dry-run)         DRY=1; shift ;;
