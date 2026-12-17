@@ -69,7 +69,10 @@ create_generated_clock -name pclk -source $HSRC -edges {1 2 5} \
 create_clock -name io_async -period $T_PCLK
 
 # Every clock made from refclk is synchronous to the others. tck is not (exception
-# E2), and neither is io_async (exception E3).
+# E2), and neither is io_async (exception E3). hclk500 B (2026-12-17): the chip
+# SDCs (garuda.sdc, asap7/garuda_div*.sdc) take aon_clk <-> hclk/pclk as
+# synchroniser crossings (no hold, bounded setup). Here hclk has no clock object
+# of its own, so those paths stay timed as synchronous: pessimistic, not wrong.
 set_clock_groups -asynchronous -name unrelated_clocks \
     -group [get_clocks {refclk aon_clk clk_t2 clk_t3 clk_t4 pclk}] \
     -group [get_clocks tck] \

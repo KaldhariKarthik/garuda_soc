@@ -72,8 +72,17 @@ create_generated_clock -name pclk -source [get_ports refclk] \
 #     gives one; reuses refclk's PHYS 5.2 value at the user's direction
 #     (2026-10-13). Setup only; no hold uncertainty is set.
 set_clock_uncertainty -setup 0.15 [get_clocks {aon_clk clk_t2 clk_t3 clk_t4 hclk pclk}]
-# One synchronous family (aon_clk, clk_t2..t4, hclk, pclk, the core's gated
-# clock): NO clock groups, NO false paths among them (PHYS [N-5.7]).
+# One synchronous family (hclk, pclk, the core's gated clock): NO clock groups,
+# NO false paths among them (PHYS [N-5.7]).
+# 4c. aon_clk <-> hclk/pclk (hclk500 B, 2026-12-17): every crossing between
+#     refclk/aon_clk and hclk/pclk ends in a synchroniser, a qualifier-gated load
+#     or the asynchronous clear of a release synchroniser (proven on the netlist:
+#     flow/2_static/cdc/aon_cdc_check.sh). No hold check across; setup BOUNDED at
+#     one refclk period on the data path, as for tck below.
+set_false_path -hold -from [get_clocks {refclk aon_clk}] -to [get_clocks {hclk pclk}]
+set_false_path -hold -from [get_clocks {hclk pclk}] -to [get_clocks {refclk aon_clk}]
+set_max_delay $REFCLK_NS -ignore_clock_latency -from [get_clocks {refclk aon_clk}] -to [get_clocks {hclk pclk}]
+set_max_delay $REFCLK_NS -ignore_clock_latency -from [get_clocks {hclk pclk}] -to [get_clocks {refclk aon_clk}]
 
 # 5. JTAG: asynchronous to the family, but NOT grouped away. The only crossing
 #    is dmi_cdc.v (toggle handshake plus held payload). Hold between unrelated
