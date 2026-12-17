@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 # =============================================================================
 # run_pnr.sh <variant> [--from <variant>] [--cores N] [--fallback-cores M]
-#            [--no-mmhold] [--no-macro-skew] [--to-cts] [--dry-run]
+#            [--no-mmhold] [--no-macro-skew] [--no-aon-hold] [--to-cts] [--dry-run]
 #
 # One GARUDA ASAP7 run, synthesis to GDS, in the order the B3 runs settled on:
 #
 #   1. ORFS synth .. cts               (or copy them from --from <variant>)
 #   1b. run_macro_skew.sh              per-macro clock balancing (hclk500; --no-macro-skew skips)
+#   1c. run_aon_hold.sh                aon_clk -> hclk/pclk hold on the aon branch (hclk500; --no-aon-hold skips)
 #   2. run_mm_hold.sh                  multi-mode hold repair (PD-9)
 #      --to-cts stops after step 2 and its STA: no route.
 #   3. ORFS finish                     global route, detailed route, fill, GDS
@@ -19,8 +20,9 @@
 #
 # Corners (PD-13, the pnr_r8 flow; on when PD_CORNERS is set, e.g. "WC TC BC"):
 #   - before step 2, run_block_libs.sh writes each memory block's model per corner;
-#   - step 2 repairs hold over PD_MM_SCENES (default: div1_WC div2_WC div16_WC and the five
-#     FF scenes), to MMHOLD_MARGIN ps of positive slack (default 10);
+#   - step 2 repairs hold over PD_MM_SCENES (default: div1_WC div16_WC div1_BC div2_BC
+#     div16_BC), to MMHOLD_MARGIN ps of positive slack (default 10), for at most
+#     MMHOLD_MAX_ITER iterations (default 1500); the STA after it checks all 15 scenes;
 #   - step 4 runs STA of every mode at every corner, after CTS and after route,
 #     then run_validate.sh; with PD_SAIF=<activity.saif>, run_power.sh at TT.
 #
@@ -34,7 +36,7 @@
 set -uo pipefail
 usage() { sed -n '3,4p' "$0" | sed 's/^# //'; exit 2; }
 
-V=""; FROM=""; CORES=8; FALLBACK=6; MMHOLD=1; MSKEW=1; TOCTS=0; DRY=0
+V=""; FROM=""; CORES=8; FALLBACK=6; MMHOLD=1; MSKEW=1; AONH=1; TOCTS=0; DRY=0
 while [ $# -gt 0 ]; do
     case $1 in
         --from)            FROM=${2:?}; shift 2 ;;
@@ -42,6 +44,7 @@ while [ $# -gt 0 ]; do
         --fallback-cores)  FALLBACK=${2:?}; shift 2 ;;
         --no-mmhold)       MMHOLD=0; shift ;;
         --no-macro-skew)   MSKEW=0; shift ;;
+        --no-aon-hold)     AONH=0; shift ;;
         --to-cts)          TOCTS=1; shift ;;
         --dry-run)         DRY=1; shift ;;
         -h|--help)         usage ;;
@@ -104,6 +107,9 @@ if [ -n "$FROM" ]; then
         mv -f "$PD_RESULTS/4_cts_div2only.odb" "$PD_RESULTS/4_cts.odb"
     fi
     # likewise before the macro clock balancing
+    if [ $DRY -eq 0 ] && [ -s "$PD_RESULTS/4_cts_noaon.odb" ]; then
+        mv -f "$PD_RESULTS/4_cts_noaon.odb" "$PD_RESULTS/4_cts.odb"
+    fi
     if [ $DRY -eq 0 ] && [ -s "$PD_RESULTS/4_cts_noskew.odb" ]; then
         mv -f "$PD_RESULTS/4_cts_noskew.odb" "$PD_RESULTS/4_cts.odb"
     fi
@@ -117,7 +123,9 @@ fi
 
 # ---- 2. multi-mode (and multi-corner) hold repair ------------------------------
 PD_CORNERS=${PD_CORNERS:-}
-PD_MM_SCENES=${PD_MM_SCENES:-"div1_WC div2_WC div16_WC div1_BC div2_BC div4_BC div8_BC div16_BC"}   # div1 = FAST (hclk500)
+PD_MM_SCENES=${PD_MM_SCENES:-"div1_WC div16_WC div1_BC div2_BC div16_BC"}   # div1 = FAST (hclk500); 5 scenes fit in 12 GB
+MMHOLD_MAX_ITER=${MMHOLD_MAX_ITER:-1500}
+export MMHOLD_MAX_ITER
 MMHOLD_MARGIN=${MMHOLD_MARGIN:-10}
 export MMHOLD_MARGIN
 if [ -n "$PD_CORNERS" ]; then
@@ -127,6 +135,10 @@ fi
 # ---- 1b. per-macro clock balancing (hclk500) -------------------------------------
 if [ $MSKEW -eq 1 ]; then
     step "per-macro clock balancing" "$here/run_macro_skew.sh" "$V" || { say "macro_skew failed"; exit 1; }
+fi
+# ---- 1c. aon_clk -> hclk/pclk hold, on the aon branch only (hclk500) ------------
+if [ $AONH -eq 1 ] && [ -n "$PD_CORNERS" ]; then
+    step "aon_clk crossing hold" "$here/run_aon_hold.sh" "$V" || { say "aon_hold failed"; exit 1; }
 fi
 if [ $MMHOLD -eq 1 ]; then
     if [ -n "$PD_CORNERS" ]; then

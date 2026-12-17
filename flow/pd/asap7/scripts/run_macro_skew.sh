@@ -21,7 +21,7 @@ if [ ! -s "$orig" ]; then
     mv "$cts" "$orig"
     echo "run_macro_skew: kept ORFS's CTS database as $(basename "$orig")"
 fi
-rm -f "$PD_RESULTS/4_cts_div2only.odb"
+rm -f "$PD_RESULTS/4_cts_div2only.odb" "$PD_RESULTS/4_cts_noaon.odb"
 sdc=$(orfs_make print-SDC_FILE 2> /dev/null | tail -1 | sed 's/^SDC_FILE *[:=]* *//')
 [ -s "$sdc" ] || { echo "run_macro_skew: no SDC_FILE ($sdc)"; exit 1; }
 if [ -n "${PD_LIBS_WC:-}" ]; then libs=$PD_LIBS_WC; else libs="$LIB_FILES $ADDITIONAL_LIBS"; fi
