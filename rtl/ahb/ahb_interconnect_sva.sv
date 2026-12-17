@@ -56,7 +56,7 @@ module ahb_interconnect_sva (
     // these properties fired on every ERROR it met.
     `define AHB_ASSUME_MASTER(P, T, A, W, S, RDY, RESP) \
     assume_``P``_holds: assume property (@(posedge hclk) disable iff (!hreset_n) \
-        (T[1] && !RDY) |=> (($past(RESP) && T == 2'b00) || $stable({T, A, W, S})) );
+        (T[1] && !RDY) |-> ##1 (($past(RESP) && T == 2'b00) || $stable({T, A, W, S})) );
     `AHB_ASSUME_MASTER(i, i_htrans_i, i_haddr_i, i_hwrite_i, i_hsize_i, i_hready_o, i_hresp_o)
     `AHB_ASSUME_MASTER(d, d_htrans_i, d_haddr_i, d_hwrite_i, d_hsize_i, d_hready_o, d_hresp_o)
     `AHB_ASSUME_MASTER(s, s_htrans_i, s_haddr_i, s_hwrite_i, s_hsize_i, s_hready_o, s_hresp_o)
@@ -88,8 +88,9 @@ module ahb_interconnect_sva (
         !hready_o |=> grant == $past(grant) )
         else $error("[SVA-FAIL] a_grant_held: the grant moved while HREADY was low");
     // AHB: the address phase on the shared layer is stable until accepted
+    // (|-> ##1, not |=>: Verilator 5.053 never fails |=> (A || B), TOOL-A38; also assume_*_holds)
     a_addr_phase_stable: assert property (@(posedge hclk) disable iff (!hreset_n)
-        (htrans_o[1] && !hready_o) |=> (($past(hresp_shared) && htrans_o == 2'b00)
+        (htrans_o[1] && !hready_o) |-> ##1 (($past(hresp_shared) && htrans_o == 2'b00)
                                         || $stable({haddr_o, htrans_o, hwrite_o, hsize_o})) )
         else $error("[SVA-FAIL] a_addr_phase_stable: the address phase changed before it was accepted");
     // [N-7.6] AHB-3: a SEQ beat is never presented to a slave whose master did not own the previous beat

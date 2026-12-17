@@ -67,8 +67,9 @@ module ahb2apb_bridge_sva #(
         else $error("[SVA-FAIL] a_err_two_cycles: ERROR response is not a two-cycle response");
     // ... and it ends there, unless the access accepted in that last cycle is itself bad
     // (two bad accesses back to back give two ERROR responses in a row)
+    // (|-> ##1, not |=>: Verilator 5.053 never fails |=> (A || B), TOOL-A38)
     a_err_ends: assert property (@(posedge hclk) disable iff (!hreset_n)
-        (hresp_o && hreadyout_o) |=> (!hresp_o || $past(xfer && (!win_ok || !word_ok))) )
+        (hresp_o && hreadyout_o) |-> ##1 (!hresp_o || $past(xfer && (!win_ok || !word_ok))) )
         else $error("[SVA-FAIL] a_err_ends: ERROR lasts more than two cycles");
     // [N-9.2], [N-9.3] no ready while the APB side is still in reset
     a_no_ready_in_reset: assert property (@(posedge hclk) disable iff (!hreset_n)
