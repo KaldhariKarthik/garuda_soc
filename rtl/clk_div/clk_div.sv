@@ -11,7 +11,7 @@
 //
 //   hclk_o = one of t1/t2/t3/t4 (DIV 2/4/8/16), switched glitch-free,
 //            or refclk itself when FAST is set (DIV1, hclk500 track, R1)
-//   pclk_o = hclk / 2 toggle flop, 50% duty (blocking assignment: SIM-1, below)
+//   pclk_o = hclk through a clock gate, every second pulse (hclk500 A, below)
 // pclk_phase_o = 1 on the hclk cycle whose closing edge raises pclk (own flop)
 //
 // -----------------------------------------------------------------------------
@@ -65,7 +65,7 @@
 // `ph_q`, a data copy of t1 (a refclk-to-refclk half-cycle path), so no clock
 // net is used as data.
 //
-// SIMULATION: aon_clk is a BLOCKING toggle, for the reason of SIM-1 (below).
+// SIMULATION: aon_clk is a BLOCKING toggle, for the reason of erratum SIM-1 (2026-10-14: a clock made by a non-blocking flop reaches the simulator after the data it should capture).
 // At DIV1 hclk is refclk itself, and aon_clk flops capture from hclk flops on
 // every other edge. With a non-blocking toggle aon_clk would rise one step
 // after the hclk flops took their new values, and an aon_clk flop would see
@@ -78,7 +78,7 @@
 // The divider flops use raw_rst_n_i (ext_rst_n straight from the pad): the
 // divider must run during reset, because the reset stretch counter and the
 // release synchronisers are clocked from it. The select resets to DIV2.
-// pclk resets high so pclk_phase_o resets low (Sec.5.1 reset value).
+// pclk_phase_o resets low (Sec.5.1 reset value); pclk has no pulse in reset.
 // =============================================================================
 
 module clk_div
@@ -195,33 +195,27 @@ module clk_div
     // Output clock mux.
     wire hclk_mux = fast_act_q ? refclk : hclk_slow;
 
-    // ---- pclk = hclk / 2 toggle ([N-7.3]) -----------------------------------
-    // ERRATUM SIM-1 (2026-10-14). pclk is a CLOCK made by a flop on hclk.
-    // Written with a non-blocking assignment, the pclk edge reached the
-    // simulator one step AFTER every hclk flop had taken its new value, so a
-    // pclk flop that captures from an hclk flop saw the value launched on that
-    // same edge. On silicon the two clock trees are balanced and it sees the
-    // value from before the edge. RTL simulation and the chip disagreed by one
-    // hclk cycle on every such capture: a WDTVAL read returned one count less
-    // than the chip will. The assignment below is BLOCKING for that reason and
-    // no other: the pclk edge is then in the same simulation step as the hclk
-    // edge, before any non-blocking update, as two balanced clocks are.
-    // Synthesis builds the same toggle flop. (HAL reports the blocking
-    // assignment in a clocked block; it is waived in
-    // flow/2_static/hal_exceptions.tsv (CLOCK_GEN) with this reason.)
-    reg pclk_q;
-    always_ff @(posedge hclk_mux or negedge ext_rst_n) begin : p_pclk
-        if (!ext_rst_n) begin
-            pclk_q = 1'b1;
-        end else begin
-            pclk_q = ~pclk_q;
-        end
-    end
-
-    // pclk_phase is DATA in the hclk domain: 1 in the hclk cycle whose closing
-    // edge raises pclk. It has a flop of its own, non-blocking like every other
-    // hclk flop, so that hclk logic sampling it has no race against the
-    // blocking toggle above; it is ~pclk_q at every instant between edges.
+    // ---- pclk = hclk with every other pulse ([N-7.3]) -------------------------
+    // hclk500 A (2026-12-17). pclk was a toggle flop on hclk (50 % duty), made
+    // with a BLOCKING assignment for erratum SIM-1 (the flop's output reached the
+    // simulator one step after the hclk flops' non-blocking updates). As a clock
+    // made by a flop, pclk also started its own tree after that flop: in ASAP7
+    // (pnr_r13c) pclk sinks were ~440 ps after hclk sinks and ~950 ps after
+    // aon_clk sinks, which put the CLIC enable -> clic_id_q path at +5 ps at
+    // 500 MHz SS and gave the hclk -> pclk hold repair hundreds of endpoints.
+    //
+    // Now pclk is hclk through a latch-based clock gate (pclk_gate), enabled by
+    // phase_q. The gate passes the hclk pulse whose rising edge is the old pclk
+    // rising edge, so pclk rises on the same hclk edges as before (every second
+    // one, the first on the second hclk rise after reset); it is high for one
+    // hclk high phase (25 % duty). pclk is a branch of the hclk tree, and in
+    // simulation its edge is in the same step as the hclk edge, before any
+    // non-blocking update, so SIM-1 no longer applies. No logic uses the pclk
+    // falling edge.
+    //
+    // phase_q is DATA in the hclk domain: 1 in the hclk cycle whose closing edge
+    // raises pclk. Reset 0: no pclk pulse while ext_rst_n is low (hclk is then
+    // held low as well).
     reg phase_q;
     always_ff @(posedge hclk_mux or negedge ext_rst_n) begin : p_phase
         if (!ext_rst_n) begin
@@ -231,8 +225,11 @@ module clk_div
         end
     end
 
+    wire pclk_g;
+    pclk_gate u_pclk_gate (.hclk(hclk_mux), .en_i(phase_q), .gclk_o(pclk_g));
+
     assign hclk       = hclk_mux;
-    assign pclk       = pclk_q;
+    assign pclk       = pclk_g;
     assign pclk_phase_o = phase_q;
     assign div_act_o    = sel_act_q;
     assign fast_act_o   = fast_act_q;

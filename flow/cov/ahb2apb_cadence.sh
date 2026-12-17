@@ -17,6 +17,7 @@ PASSED=()
 # ---- bench tb_ahb2apb  (tb/ahb2apb/filelist_ahb2apb.f, 1 tests)
 cat > $D/tb_ahb2apb_tb_ahb2apb_filelist_ahb2apb_f.f <<'EOF'
 rtl/clk_div/clk_div.sv
+rtl/clk_div/pclk_gate.sv
 rtl/clk_div/clk_div_sva.sv
 rtl/ahb2apb/ahb2apb_fabric.sv
 rtl/ahb2apb/ahb2apb_apb_fsm.sv
@@ -35,6 +36,7 @@ fi
 # ---- bench tb_apb_probe  (tb/ahb2apb/filelist_apb_probe.f, 2 tests)
 cat > $D/tb_apb_probe_tb_ahb2apb_filelist_apb_probe_f.f <<'EOF'
 rtl/clk_div/clk_div.sv
+rtl/clk_div/pclk_gate.sv
 rtl/clk_div/clk_div_sva.sv
 rtl/ahb2apb/ahb2apb_fabric.sv
 rtl/ahb2apb/ahb2apb_apb_fsm.sv
@@ -52,6 +54,7 @@ fi
 # ---- bench tb_apb_env  (tb/ahb2apb/env/filelist_apb_env.f, 20 tests)
 cat > $D/tb_apb_env_tb_ahb2apb_env_filelist_apb_env_f.f <<'EOF'
 rtl/clk_div/clk_div.sv
+rtl/clk_div/pclk_gate.sv
 rtl/clk_div/clk_div_sva.sv
 rtl/ahb2apb/ahb2apb_fabric.sv
 rtl/ahb2apb/ahb2apb_apb_fsm.sv
