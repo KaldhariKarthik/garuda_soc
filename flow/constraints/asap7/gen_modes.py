@@ -27,7 +27,7 @@ OCV_EARLY, OCV_LATE = 0.95, 1.05   # ASSUMPTION (PD-12): flat on-chip-variation 
 # DIVSEL (= sel_act_q) -> hclk source leg; t1 = refclk/2, t2 = /4, t3 = /8, t4 = /16
 # Flop names are those of ORFS's slang front end (SYNTH_HDL_FRONTEND = slang, needed since the RTL
 # moved to SystemVerilog packages, 2026-11-16): a flop that drives an output port takes the port's
-# name, so t1_q is u_clk_div.aon_clk, sel_act_q is div_act_o and pclk_q is pclk (2026-11-21).
+# name, so t1_q is u_clk_div.aon_clk and sel_act_q is div_act_o (2026-11-21).
 # DIV1 (hclk500, 2026-12-16): RSTCTL.FAST, hclk = refclk through the FAST mux in clk_div (R1). Its
 # DIVSEL is held at 00; the slow leg is then not the hclk source, which case analysis on the FAST
 # select flop (QN = ~fast_act_o) fixes. In the DIVSEL modes that flop is left as a timed signal:
@@ -91,10 +91,12 @@ set_case_analysis {qn1} [get_pins {{u_clk_div.div_act_o?1?$_DFFE_NN0P_/QN}}]
 {fast_case}create_generated_clock -name hclk -source [get_ports refclk] -edges {{{h_edges}}} \
     [get_pins -of_objects [get_nets hclk] -filter "direction == output"]
 
-# ---- 4. pclk = hclk / 2: toggle u_clk_div.pclk_q on each hclk rise (resets to 1,
-#      so Q falls on the first hclk rise). Defined on QN, which rises on that edge.
+# ---- 4. pclk = every second hclk pulse, through the clock gate u_clk_div.u_pclk_gate
+#      (hclk500 A, 2026-12-17; was a toggle flop). Same rising edges and period as
+#      the toggle: rise on refclk edge 1, period 2 x hclk; high for one hclk high
+#      phase. Defined on the driver of net pclk (the gate's output), as hclk is.
 create_generated_clock -name pclk -source [get_ports refclk] -edges {{{p_edges}}} \
-    [get_pins {{u_clk_div.pclk$_DFF_PN1_/QN}}]
+    [get_pins -of_objects [get_nets pclk] -filter "direction == output"]
 
 # ---- 4b. derived-clock uncertainty: ASSUMPTION, provisional. No project
 #      document gives one; the only stated value is refclk's 0.15 ns setup
@@ -219,7 +221,7 @@ def main():
             hclk_ps=hclk_ps, io_pct=IO_PCT, unc=DERIVED_UNC_PS,
             hunc=HOLD_UNC_PS, ocv_early=OCV_EARLY, ocv_late=OCV_LATE,
             h_edges=f"1 {1 + div} {1 + 2 * div}",
-            p_edges=f"1 {1 + 2 * div} {1 + 4 * div}",
+            p_edges=f"1 {1 + div} {1 + 4 * div}",
             tck_io=int(TCK_PS * IO_PCT), pclk_io=int(pclk_ps * IO_PCT))
         (out / f"garuda_div{div}.sdc").write_text(text)
         print(f"garuda_div{div}.sdc: hclk {hclk_ps} ps, pclk {pclk_ps} ps")

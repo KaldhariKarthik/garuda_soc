@@ -48,10 +48,12 @@ set_case_analysis 0 [get_pins {u_clk_div.div_act_o?1?$_DFFE_NN0P_/QN}]
 create_generated_clock -name hclk -source [get_ports refclk] -edges {1 9 17} \
     [get_pins -of_objects [get_nets hclk] -filter "direction == output"]
 
-# ---- 4. pclk = hclk / 2: toggle u_clk_div.pclk_q on each hclk rise (resets to 1,
-#      so Q falls on the first hclk rise). Defined on QN, which rises on that edge.
-create_generated_clock -name pclk -source [get_ports refclk] -edges {1 17 33} \
-    [get_pins {u_clk_div.pclk$_DFF_PN1_/QN}]
+# ---- 4. pclk = every second hclk pulse, through the clock gate u_clk_div.u_pclk_gate
+#      (hclk500 A, 2026-12-17; was a toggle flop). Same rising edges and period as
+#      the toggle: rise on refclk edge 1, period 2 x hclk; high for one hclk high
+#      phase. Defined on the driver of net pclk (the gate's output), as hclk is.
+create_generated_clock -name pclk -source [get_ports refclk] -edges {1 9 33} \
+    [get_pins -of_objects [get_nets pclk] -filter "direction == output"]
 
 # ---- 4b. derived-clock uncertainty: ASSUMPTION, provisional. No project
 #      document gives one; the only stated value is refclk's 0.15 ns setup
