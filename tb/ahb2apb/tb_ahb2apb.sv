@@ -158,7 +158,7 @@ module tb_ahb2apb;
         hreset_n = 1;
         repeat (6) @(posedge hclk);
         check(!hreadyout, "[N-9.2] hreadyout low while preset_n still asserted");
-        @(posedge pclk); preset_n = 1;
+        @(posedge pclk); preset_n <= 1;  // non-blocking, as the reset_ctrl flop that makes it (hclk500 A: pclk now rises in the hclk step)
         repeat (4) @(posedge hclk);
         check(hreadyout, "[N-9.3] hreadyout released after both resets");
 

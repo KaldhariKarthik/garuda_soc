@@ -115,6 +115,14 @@ module tb_crg;
         @(posedge pclk); a = $realtime; @(posedge pclk); b = $realtime; pp = b - a;
     endtask
 
+    // hclk500 A: pclk is whole hclk pulses; pw = pclk high time, hw = hclk high time
+    task automatic measure_pulse(output realtime pw, output realtime hw);
+        realtime a;
+        @(posedge pclk); a = $realtime; @(negedge pclk); pw = $realtime - a;
+        @(posedge hclk); a = $realtime; @(negedge hclk); hw = $realtime - a;
+    endtask
+    realtime pw, hw;
+
     // wait for a reset to assert then measure how long hreset_n stays low
     task automatic reset_width(output realtime w);
         realtime a;
@@ -142,6 +150,8 @@ module tb_crg;
         measure(ph, pp);
         check(ph == 2*TREF, "t_clk_div2: hclk = refclk/2 (4 ns)");
         check(pp == 4*TREF, "t_pclk_div2: pclk = hclk/2 (8 ns)");
+        measure_pulse(pw, hw);
+        check(pw == hw && pw == TREF, $sformatf("t_pclk_pulse: DIV2 pclk high %0.1f ns = hclk high %0.1f ns", pw, hw));
 
         apb_rd(12'h000, rd, err);
         check(rd == 32'h1 && !err, "t_rst_reason: EXT after power-on");
@@ -161,6 +171,9 @@ module tb_crg;
             check(ph == (2.0*TREF)*(1 << j) && pp == 2*ph,
                   $sformatf("t_div_sel: %0d -> %0d gives DIV%0d (hclk %0.0f ns, pclk %0.0f ns)",
                             i, j, 2 << j, ph, pp));
+            measure_pulse(pw, hw);
+            check(pw == hw && pw == TREF * (1 << j),
+                  $sformatf("t_pclk_pulse: DIV%0d pclk high %0.1f ns = hclk high %0.1f ns", 2 << j, pw, hw));
         end
         check(min_phase >= TREF, $sformatf("t_div_switch_glitch: shortest hclk phase %0.1f ns >= 2 ns", min_phase));
         apb_rd(12'h008, rd, err);
@@ -180,6 +193,9 @@ module tb_crg;
             check(ph == TREF && pp == 2*TREF && rd[3] && !rd[2] && rd[1:0] == j,
                   $sformatf("t_fast: DIV%0d -> FAST gives hclk %0.0f ns, pclk %0.0f ns, FASTACT %0d",
                             2 << j, ph, pp, rd[3]));
+            measure_pulse(pw, hw);
+            check(pw == hw && pw == TREF / 2.0,
+                  $sformatf("t_pclk_pulse: FAST pclk high %0.2f ns = hclk high %0.2f ns", pw, hw));
             apb_wr(12'h004, j << 8, err);
             repeat (40) @(posedge refclk);
             wait (!div_busy);
