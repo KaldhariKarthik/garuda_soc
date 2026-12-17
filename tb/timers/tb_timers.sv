@@ -59,7 +59,7 @@ module tb_timers;
         .hartreset_req_i(hart_req), .boot_sel_i(1'b0),
         .psel_i(sel[0]), .penable_i(penable), .pwrite_i(pwrite), .paddr_i(paddr),
         .pwdata_i(pwdata), .prdata_o(prd_r), .pready_o(rdy_r), .pslverr_o(err_r),
-        .div_sel_o(div_sel), .div_act_i(div_act), .div_busy_i(div_busy), .fast_o(fast), .fast_act_i(fast_act), .ilock_o(ilock),
+        .div_sel_o(div_sel), .div_act_i(div_act), .fast_o(fast), .fast_act_i(fast_act), .ilock_o(ilock),
         .hreset_n(hreset_n), .preset_n(preset_n), .core_rst_n(core_rst_n),
         .dm_rst_n(dm_rst_n), .ext_hrst_n(ext_hrst_n));
 
