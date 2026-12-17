@@ -10,7 +10,12 @@ interface crg_if (
 );
     // driven by a test
     logic        refclk_en = 1'b1;    // 0 stops the reference clock (power-on with no clock yet)
-    logic        ext_rst_n = 1'b0;    // the pin: asynchronous
+    // the pin: asynchronous. It starts high and falls at 0.5 ns, so the asynchronous resets
+    // see a falling edge (TB-46, as tb_crg): with "= 1'b0" there was no edge under Verilator,
+    // no asynchronous clear ran, and the always-on flops, whose clock is held low in reset,
+    // kept their 0 start value (RSTREASON read 0 after power-on; hclk500 B, 2026-12-18)
+    logic        ext_rst_n = 1'b1;
+    initial #0.5 ext_rst_n = 1'b0;
     logic        wdt_req = 1'b0, ndm_req = 1'b0, hart_req = 1'b0;   // hclk domain
     logic        boot_sel = 1'b0;     // a pin
     // out of the block
@@ -20,11 +25,12 @@ interface crg_if (
     logic [31:0] prdata;
     logic        pready, pslverr;
     logic [3:0]  phase;               // the divider's count, for coverage only
+    logic        swrst_lvl;           // hclk500 B: the SWRST request level into the aon synchroniser
 
     // the cause register lives on the always-on clock: one sample per edge of it
     clocking acb @(posedge aon);
         default input #0.1;
-        input ext_rst_n, wdt_req, ndm_req, hart_req, boot_sel, psel, penable, pwrite, paddr, pwdata,
+        input ext_rst_n, wdt_req, ndm_req, hart_req, boot_sel, psel, penable, pwrite, paddr, pwdata, swrst_lvl,
               prdata, pready, pslverr, div_busy, div_act, div_sel, hreset_n, preset_n, core_rst_n, dm_rst_n, ilock, phase;
     endclocking
 endinterface

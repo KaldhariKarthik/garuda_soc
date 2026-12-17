@@ -34,7 +34,7 @@ module tb_crg_uvm;
         .ndm_rst_req_i(cif.ndm_req), .hartreset_req_i(cif.hart_req), .boot_sel_i(cif.boot_sel),
         .psel_i(apb.psel), .penable_i(apb.penable), .pwrite_i(apb.pwrite), .paddr_i(apb.paddr),
         .pwdata_i(apb.pwdata), .prdata_o(apb.prdata), .pready_o(apb.pready), .pslverr_o(apb.pslverr),
-        .div_sel_o(div_sel), .div_act_i(div_act), .div_busy_i(div_busy), .fast_o(fast), .fast_act_i(fast_act),
+        .div_sel_o(div_sel), .div_act_i(div_act), .fast_o(fast), .fast_act_i(fast_act),
         .ilock_o(ilock),
         .hreset_n(hreset_n), .preset_n(preset_n), .core_rst_n(core_rst_n),
         .dm_rst_n(dm_rst_n), .ext_hrst_n(ext_hrst_n));
@@ -45,6 +45,7 @@ module tb_crg_uvm;
     assign cif.dm_rst_n = dm_rst_n; assign cif.ext_hrst_n = ext_hrst_n; assign cif.ilock = ilock;
     assign cif.prdata = apb.prdata; assign cif.pready = apb.pready; assign cif.pslverr = apb.pslverr;
     assign cif.phase = {u_clkdiv.t4_q, u_clkdiv.t3_q, u_clkdiv.t2_q, u_clkdiv.aon_clk};
+    assign cif.swrst_lvl = u_rst.swrst_req;   // hclk500 B: white-box, the pclk register's request level
 
     wire [31:0] apbviol;
     apb_checker u_apbchk (

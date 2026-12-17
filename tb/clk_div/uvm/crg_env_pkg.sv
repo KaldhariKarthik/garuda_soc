@@ -35,6 +35,7 @@ package crg_env_pkg;
         logic [31:0] prdata; logic pready, pslverr;
         bit div_busy; bit [1:0] div_act, div_sel;
         bit hreset_n, preset_n, core_rst_n, dm_rst_n, ilock; bit [3:0] phase;
+        bit swrst_lvl;
         `uvm_object_utils(crg_cycle_item)
         function new(string name = "crg_cycle_item"); super.new(name); endfunction
     endclass
@@ -62,7 +63,7 @@ package crg_env_pkg;
                     it.div_busy = vif.acb.div_busy; it.div_act = vif.acb.div_act; it.div_sel = vif.acb.div_sel;
                     it.hreset_n = (vif.acb.hreset_n === 1'b1); it.preset_n = (vif.acb.preset_n === 1'b1);
                     it.core_rst_n = (vif.acb.core_rst_n === 1'b1); it.dm_rst_n = (vif.acb.dm_rst_n === 1'b1);
-                    it.ilock = vif.acb.ilock; it.phase = vif.acb.phase;
+                    it.ilock = vif.acb.ilock; it.phase = vif.acb.phase; it.swrst_lvl = (vif.acb.swrst_lvl === 1'b1);
                     ap.write(it);
                 end
                 forever begin
@@ -90,6 +91,11 @@ package crg_env_pkg;
         bit          in_event;
         // what the last step saw, for coverage
         bit       ev_wdt, ev_sw, ev_ndm, ev_bf; bit [4:0] ev_w1c;
+        // hclk500 B (2026-12-17): the requests reach the stretch counter through 2-flop
+        // synchronisers on the always-on clock. Software's request is a pclk register (set
+        // by the RSTCTL write, cleared by preset_n), taken from the DUT as it.swrst_lvl:
+        // the register itself is checked by the directed tests and reset_ctrl_sva.
+        bit [1:0] wdt_d, ndm_d, sw_d;
 
         function new(string name = "crg_ref_model"); super.new(name); ext(); endfunction
 
@@ -97,6 +103,7 @@ package crg_env_pkg;
         function void ext();
             reason = 4'b0001; bootfail = 0; divsel = 0; ilock = 0;
             ext_sync = 2'b00; stretch = 1024; in_event = 1;
+            wdt_d = 2'b00; ndm_d = 2'b00; sw_d = 2'b00;
         endfunction
 
         function bit mapped(bit [11:0] a); return a inside {12'h000, 12'h004, 12'h008, 12'h020}; endfunction
@@ -105,7 +112,7 @@ package crg_env_pkg;
             case (a)
                 12'h000: return {27'd0, bootfail, reason};
                 12'h004: return {22'd0, divsel, 8'd0};                       // SWRST and bit 4 read 0
-                12'h008: return {23'd0, bsel, 5'd0, it.div_busy, it.div_act};
+                12'h008: return {23'd0, bsel, 8'd0};                         // [2:0] checked by the scoreboard
                 12'h020: return {31'd0, ilock};
                 default: return 32'd0;
             endcase
@@ -114,11 +121,12 @@ package crg_env_pkg;
         // one edge of the always-on clock, from the values sampled just before it
         function void step(crg_cycle_item it);
             bit wr = it.psel && it.penable && it.pwrite;
-            ev_sw  = wr && it.paddr == 12'h004 && it.pwdata[0];
+            // the synchronised requests as the counter sees them at this edge, then shift
+            ev_sw  = sw_d[1]; ev_wdt = wdt_d[1]; ev_ndm = ndm_d[1];
+            sw_d   = {sw_d[0], it.swrst_lvl}; wdt_d = {wdt_d[0], it.wdt_req}; ndm_d = {ndm_d[0], it.ndm_req};
             // How software sets BOOTFAIL is not in the specification: RSTCTL bit 4 (from the RTL)
             ev_bf  = wr && it.paddr == 12'h004 && it.pwdata[4];
             ev_w1c = (wr && it.paddr == 12'h000) ? it.pwdata[4:0] : 5'd0;
-            ev_wdt = it.wdt_req; ev_ndm = it.ndm_req;
             // The cause of a reset event is its first request, and replaces the old cause
             // (CLKRST [N-6.2], [N-6.2a], ruling of 2026-10-10 on CRG-3): a request that
             // arrives while an event is in progress extends the reset and leaves the cause.
@@ -213,6 +221,12 @@ package crg_env_pkg;
         crg_coverage   cov;
         int unsigned n_cyc, n_rd, n_acc, n_err, n_resets, n_hart;
         int unsigned bsel_stable; bit bsel_prev; bit [1:0] sel_prev, act_prev; bit cause_pending; bit hreset_prev;
+        // hclk500 B: CLKSTAT.DIVACT passes a 2-flop synchroniser and a stability stage on
+        // pclk, and DIVBUSY is made on pclk. A read is checked against the specification:
+        // DIVACT is a value the divider held in the last 160 always-on cycles (at DIV16 one pclk
+        // cycle is 16 of them, and the synchroniser round trip is up to 5 pclk cycles plus the read), and
+        // DIVBUSY = 0 means DIVACT is the ratio in RSTCTL and the divider runs at it.
+        bit [1:0] act_hist[$];
 
         function new(string name, uvm_component parent);
             super.new(name, parent);
@@ -236,6 +250,7 @@ package crg_env_pkg;
                 return;
             end
             n_cyc++;
+            act_hist.push_back(it.div_act); if (act_hist.size() > 160) void'(act_hist.pop_front());
             acc = it.psel && it.penable;
             bsel_stable = (it.boot_sel == bsel_prev) ? bsel_stable + 1 : 0; bsel_prev = it.boot_sel;
             // ---- the bus response, in every cycle of the access phase
@@ -248,6 +263,13 @@ package crg_env_pkg;
                     n_rd++;
                     exp  = model.rd(it.paddr, it, it.boot_sel);
                     mask = (it.paddr == 12'h008 && bsel_stable < 80) ? 32'hFFFF_FEFF : 32'hFFFF_FFFF;   // the pin passes two pclk flops
+                    if (it.paddr == 12'h008) begin
+                        mask = mask & ~32'h7;                                 // DIVBUSY, DIVACT: checked here
+                        if (!(it.prdata[1:0] inside {act_hist}))
+                            err("sb_clkstat", $sformatf("CLKSTAT.DIVACT %0d: the divider was not at that ratio in the last 160 cycles", it.prdata[1:0]));
+                        if (!it.prdata[2] && (it.prdata[1:0] != model.divsel || it.div_act != model.divsel))
+                            err("sb_clkstat", $sformatf("CLKSTAT.DIVBUSY 0 with DIVACT %0d, divider %0d, DIVSEL %0d", it.prdata[1:0], it.div_act, model.divsel));
+                    end
                     if ((it.prdata & mask) !== (exp & mask)) begin
                         id = (it.paddr == 12'h000) ? "sb_reason" : (it.paddr == 12'h008) ? "sb_clkstat" : "sb_reg";
                         err(id, $sformatf("read 0x%03h: DUT %08h, model %08h", it.paddr, it.prdata, exp));
@@ -296,7 +318,9 @@ package crg_env_pkg;
             endcase
             cov.cg_rst_apb.sample(kind, it.write);
             // a write that completed: DIVSEL is every completed write to RSTCTL; the lock is set by a 1
-            if (it.write && it.addr == 12'h004) model.divsel = it.wdata[9:8];
+            // hclk500 B: a write that sets SWRST leaves DIVSEL (CRG-3 (2), a rule since B; before B
+            // such a write did not complete because the reset reached the bridge first)
+            if (it.write && it.addr == 12'h004 && !it.wdata[0]) model.divsel = it.wdata[9:8];
             if (it.write && it.addr == 12'h020 && it.wdata[0]) model.ilock = 1'b1;
         endfunction
 

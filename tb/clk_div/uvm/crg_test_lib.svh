@@ -61,15 +61,17 @@ class crg_base_test extends uvm_test;
     task hart_level(int unsigned n);
         @(posedge vif.hclk); vif.hart_req <= 1'b1; hclks(n); vif.hart_req <= 1'b0;
     endtask
-    // a software reset with the watchdog and/or the debugger request arriving in the very
-    // always-on cycle in which the write is seen
+    // a software reset with the watchdog and/or the debugger request arriving at the
+    // always-on synchronisers on the same edge as software's. hclk500 B: software's request
+    // is a pclk register set by the write; the hclk requests rise with it and are held until
+    // the reset starts, as the watchdog's request flop and dmcontrol.ndmreset hold theirs.
     task sw_with(bit watchdog, bit ndm);
         fork
             wr(12'h004, {22'd0, vif.div_sel, 8'd1});
             begin
-                @(posedge vif.penable);
+                @(posedge vif.swrst_lvl);
                 vif.wdt_req = watchdog; vif.ndm_req = ndm;
-                @(posedge vif.aon);                          // seen together on this one edge, like the strobe
+                wait (vif.hreset_n === 1'b0);
                 vif.wdt_req = 1'b0; vif.ndm_req = 1'b0;
             end
         join
@@ -80,9 +82,14 @@ class crg_base_test extends uvm_test;
         wr(12'h004, {22'd0, v, 8'd0});
         if (wait_done) begin
             int unsigned n = 0;
+            bit [31:0] st;
             while ((vif.div_act != v || vif.div_busy) && n < 200) begin @(posedge vif.refclk); n++; end
             if (n >= 200) `uvm_error("TEST", $sformatf("ratio %0d did not take effect", v))
-            repeat (2) @(posedge vif.pclk);
+            // hclk500 B: and as firmware sees it, CLKSTAT.DIVBUSY (made on pclk, it stays 1
+            // for the synchroniser round trip)
+            n = 0;
+            do begin rd(12'h008, st); n++; end while (st[2] && n < 100);
+            if (st[2]) `uvm_error("TEST", $sformatf("CLKSTAT.DIVBUSY still 1 after ratio %0d took effect", v))
         end
     endtask
 
@@ -264,7 +271,7 @@ class crg_directed_test extends crg_base_test;
         // a clear in the cycle a new cause arrives: the cause wins
         fork
             wr(12'h000, 32'h1F);
-            begin @(posedge vif.penable); vif.wdt_req = 1'b1; @(posedge vif.aon); vif.wdt_req = 1'b0; end
+            begin @(posedge vif.penable); vif.wdt_req = 1'b1; wait (vif.hreset_n === 1'b0); vif.wdt_req = 1'b0; end   // held until the reset (hclk500 B)
         join
         wait_reset();
         expect_rd(12'h000, 32'h2, "a cause arriving with a clear is recorded");
