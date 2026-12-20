@@ -34,7 +34,7 @@ set T3   u_clk_div/t3_q_reg
 set T4   u_clk_div/t4_q_reg
 set SEL0 u_clk_div/sel_act_q_reg[0]
 set SEL1 u_clk_div/sel_act_q_reg[1]
-set PCLK [get_pins -of_objects [get_nets pclk] -filter "direction == output"]
+set PCLK [get_pins u_clk_div/u_pclk_gate/gclk_o]   ;# the gate output (not net pclk: synthesis renames it, PD-19)
 set HMUX [get_pins -of_objects [get_nets u_clk_div/hclk_mux] -filter "direction == output"]
 
 # 1. reference: reaches only t1_q (R-10; fanout 1 checked on the ASAP7 netlist)
@@ -65,7 +65,7 @@ create_generated_clock -name hclk -source [get_ports refclk] \
 
 # 4. pclk = every second hclk pulse through the clock gate u_clk_div/u_pclk_gate
 #    (hclk500 A, 2026-12-17; was the toggle flop pclk_q): rises with hclk, high
-#    for one hclk high phase, period 2 x hclk. Defined on the gate output (net pclk).
+#    for one hclk high phase, period 2 x hclk. Defined on the gate output.
 create_generated_clock -name pclk -source [get_ports refclk] \
     -edges [list 1 [expr {1 + $D}] [expr {1 + 4*$D}]] $PCLK
 # 4b. derived-clock setup uncertainty: ASSUMPTION (provisional). No document

@@ -94,9 +94,11 @@ set_case_analysis {qn1} [get_pins {{u_clk_div.div_act_o?1?$_DFFE_NN0P_/QN}}]
 # ---- 4. pclk = every second hclk pulse, through the clock gate u_clk_div.u_pclk_gate
 #      (hclk500 A, 2026-12-17; was a toggle flop). Same rising edges and period as
 #      the toggle: rise on refclk edge 1, period 2 x hclk; high for one hclk high
-#      phase. Defined on the driver of net pclk (the gate's output), as hclk is.
+#      phase. Defined on the ICG's output pin: after synthesis the gate's output net
+#      takes the name of one of its loads (g_spis.u_spis.pclk in cts_lvt18), so
+#      "get_nets pclk" found nothing (2026-12-20); the instance keeps its name.
 create_generated_clock -name pclk -source [get_ports refclk] -edges {{{p_edges}}} \
-    [get_pins -of_objects [get_nets pclk] -filter "direction == output"]
+    [get_pins {{u_clk_div.u_pclk_gate.u_icg.latch/GCLK}}]
 
 # ---- 4b. derived-clock uncertainty: ASSUMPTION, provisional. No project
 #      document gives one; the only stated value is refclk's 0.15 ns setup
