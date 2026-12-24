@@ -1,2 +1,2 @@
 TRIAL_SYNTH dont_use on 477 typical cells
-TRIAL_SYNTH cells=39854 flops=7925 latches=1 area_um2=90451.7 nand2_um2=0.798 kGE=113.3
+TRIAL_SYNTH cells=40742 flops=8012 latches=1 area_um2=92020.3 nand2_um2=0.798 kGE=115.3

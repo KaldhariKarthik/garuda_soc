@@ -2,7 +2,10 @@ top: ahb2apb_bridge
 children: ahb2apb_apb_fsm ahb2apb_fabric
 script: flow/formal/ahb2apb/bridge_fpv.tcl
 proved: 42/42
-tool: JasperGold Apps 2022.09p002, 2026-11-21
+tool: JasperGold Apps 2022.09p002, 2026-12-24
+
+Rerun 2026-12-24 on the tree of d9d3f4b plus that day's edits: both configurations below again 42/42, with the same covers
+(chip 39/42, /8 41/42) and the same unreachable ones.
 
 Rerun 2026-11-21 on c688056 (TOOL-A34). JasperGold Apps 2022.09p002, script flow/formal/ahb2apb/bridge_fpv.tcl
 with flow/formal/ahb2apb/bridge_env_jg.sv: the assumptions FB-1..FB-3 of the SymbiYosys suite

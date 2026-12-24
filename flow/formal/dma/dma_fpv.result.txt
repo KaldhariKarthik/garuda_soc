@@ -2,7 +2,10 @@ top: dma_top
 children: dma_apb_slave dma_arbiter dma_chan dma_engine
 script: flow/formal/dma/dma_fpv.tcl
 proved: 485/485
-tool: JasperGold Apps 2022.09p002, 2026-11-21
+tool: JasperGold Apps 2022.09p002, 2026-12-24
+
+Rerun 2026-12-24 on the tree of d9d3f4b plus that day's edits: the same result, 485/485 assertions proven, 0 cex, 428/434 covers covered,
+the same 6 unreachable. The property list at the end is this run's.
 
 Rerun 2026-11-21 on c688056 (TOOL-A34: the script had not run since the port renames; clock and
 reset names fixed, nothing else). JasperGold Apps 2022.09p002, script flow/formal/dma/dma_fpv.tcl.

@@ -28,6 +28,12 @@ assume -name assume_apb_starts {@(posedge pclk) disable iff (!preset_n) ($rose(p
 #   SPIM-5  no STATUS write at all while a transfer is in flight (assume_fw_no_status_write_in_flight, in the sva)
 assume -name assume_fw_cs_unused {@(posedge pclk) disable iff (!preset_n) (psel_i && pwrite_i && paddr_i == 12'h000) |-> pwdata_i[11:10] == 2'b00}
 assume -name assume_fw_cs_stable {@(posedge pclk) disable iff (!preset_n) (psel_i && pwrite_i && paddr_i == 12'h000 && !u_spi.spi_ctrl_status[0]) |-> pwdata_i[11:8] == u_spi.spi_csreg[3:0]}
+# SPIM-2: the vendored state MODE has no exit, and no transition enters it (no state_next = MODE in
+# spim_ctrl.sv). Proven unreachable from reset here; the covers show the encoding is the one meant
+# (enum IDLE=0, CMD=1, ADDR=2, MODE=3, DUMMY=4): ADDR and DUMMY are reached, MODE never.
+assert -name a_spim2_mode_unreachable {@(posedge pclk) disable iff (!preset_n) u_spi.u_spictrl.state != 5'd3}
+cover  -name c_spim2_addr_reached     {@(posedge pclk) disable iff (!preset_n) u_spi.u_spictrl.state == 5'd2}
+cover  -name c_spim2_dummy_reached    {@(posedge pclk) disable iff (!preset_n) u_spi.u_spictrl.state == 5'd4}
 prove -all -time_limit 900s
 report -summary
 source flow/formal/common.tcl

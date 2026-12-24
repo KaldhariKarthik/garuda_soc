@@ -2,9 +2,9 @@ top: clic_top
 children: clic_apb clic_select
 script: flow/formal/block_fpv.tcl (flow/formal/run_blocks.sh clic)
 proved: 79/79
-tool: JasperGold Apps 2022.09p002, 2026-11-20
+tool: JasperGold Apps 2022.09p002, 2026-12-24
 
 clocks: pclk              resets: preset_n 
 covers: 85, not covered: 2
-  cover unreachable: clic_top.u_clic_sva.c_reset_state.a_reset_disabled:precondition1
+  cover unreachable: clic_top.u_clic_sva.a_reset_disabled:precondition1
   cover unreachable: clic_top.u_clic_sva.c_reset

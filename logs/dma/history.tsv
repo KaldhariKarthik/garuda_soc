@@ -2205,3 +2205,23 @@ date	sha	rtl_dirty	suite	test	seed	verdict	class	detail
 2026-11-23T02:37:18+05:30	389421dd8747	False	env.cov	env_held_err	1	PASS	OK	
 2026-11-23T02:37:31+05:30	389421dd8747	False	regs.cov	tb_dma_regs	1	PASS	OK	
 2026-11-23T02:37:31+05:30	389421dd8747	False	regs.cov	negctl_size_reset	1	FAIL	XFAIL:PLANTED	pass marker missing; 6 [FAIL] line(s) | first: [FAIL] [F01] [F11] reset: ch0 CR = 00000000 (want 00000040) (t=42000)
+2026-12-24T08:52:06+05:30	d9d3f4bedbfd	True	fv_dma_cov	cov_prove	-	PROVEN	OK	[4 asserts, 306 covers in model] (not in SBY, JasperGold only: dma_sva.sv) 
+2026-12-24T08:52:06+05:30	d9d3f4bedbfd	True	fv_dma_cov	cov_reach	-	COVERED	OK	[0 asserts, 3 covers in model] (not in SBY, JasperGold only: dma_sva.sv) 
+2026-12-24T08:52:06+05:30	d9d3f4bedbfd	True	fv_dma_cov	mut_cov_prio_inv	-	FAIL	XFAIL:PLANTED	[1 asserts, 306 covers in model] (not in SBY, JasperGold only: dma_sva.sv) props: u_dma_cov_sva.a_cov_arb_c5_alone
+2026-12-24T08:58:17+05:30	d9d3f4bedbfd	True	fv_dma_arb	arb_prove	-	PROVEN	OK	[10 asserts, 3 covers in model] 
+2026-12-24T08:58:17+05:30	d9d3f4bedbfd	True	fv_dma_arb	arb_cover	-	COVERED	OK	[10 asserts, 3 covers in model] 
+2026-12-24T08:58:17+05:30	d9d3f4bedbfd	True	fv_dma_arb	arb_mut_tie_high	-	FAIL	XFAIL:PLANTED	[10 asserts, 3 covers in model] props: u_equal.a_grant, u_pairs.a_grant
+2026-12-24T08:58:17+05:30	d9d3f4bedbfd	True	fv_dma_arb	arb_mut_tie_high_shipped	-	BOUNDED(2)	OK	[2 asserts, 3 covers in model] 
+2026-12-24T08:58:29+05:30	d9d3f4bedbfd	True	fv_dma_2clk	pclk_prove	-	PROVEN	OK	[10 asserts, 303 covers in model] (not in SBY, JasperGold only: dma_sva.sv) 
+2026-12-24T08:58:29+05:30	d9d3f4bedbfd	True	fv_dma_2clk	pclk_cover	-	COVERED	OK	[387 asserts, 3 covers in model] (not in SBY, JasperGold only: dma_sva.sv) 
+2026-12-24T09:12:34+05:30	d9d3f4bedbfd	True	fv_dma	dma_cover	-	COVERED	OK	[381 asserts, 300 covers in model] (not in SBY, JasperGold only: dma_sva.sv) 
+2026-12-24T09:12:34+05:30	d9d3f4bedbfd	True	fv_dma	dma_bmc	-	BOUNDED(32)	OK	[381 asserts, 303 covers in model] (not in SBY, JasperGold only: dma_sva.sv) 
+2026-12-24T09:12:34+05:30	d9d3f4bedbfd	True	fv_dma	dma_prove	-	PROVEN	OK	[369 asserts, 303 covers in model] (not in SBY, JasperGold only: dma_sva.sv) 
+2026-12-24T09:12:34+05:30	d9d3f4bedbfd	True	fv_dma	mut_eng1	-	FAIL	XFAIL:PLANTED	[1 asserts, 303 covers in model] (not in SBY, JasperGold only: dma_sva.sv) props: u_dma_props_a.a_no_grant_while_reporting
+2026-12-24T09:12:34+05:30	d9d3f4bedbfd	True	fv_dma	mut_d2	-	FAIL	XFAIL:PLANTED	[6 asserts, 303 covers in model] (not in SBY, JasperGold only: dma_sva.sv) props: u_dma_props_a.g_ch[5].a_hw_wins_en
+2026-12-24T09:12:34+05:30	d9d3f4bedbfd	True	fv_dma	mut_dma8	-	FAIL	XFAIL:PLANTED	[6 asserts, 303 covers in model] (not in SBY, JasperGold only: dma_sva.sv) props: u_dma_props_a.g_ch[0].a_failed_beat_keeps_request
+2026-12-24T09:12:34+05:30	d9d3f4bedbfd	True	fv_dma	mut_iclr_wins	-	FAIL	XFAIL:PLANTED	[6 asserts, 303 covers in model] (not in SBY, JasperGold only: dma_sva.sv) props: u_dma_props_a.g_ch[0].a_set_beats_clear_complete
+2026-12-24T09:12:34+05:30	d9d3f4bedbfd	True	fv_dma	mut_aud13	-	FAIL	XFAIL:PLANTED	[1 asserts, 303 covers in model] (not in SBY, JasperGold only: dma_sva.sv) props: u_dma_props_a.a_pslverr_rule
+2026-12-24T09:12:37+05:30	d9d3f4bedbfd	True	fv_dma_cov	cov_prove	-	PROVEN	OK	[4 asserts, 306 covers in model] (not in SBY, JasperGold only: dma_sva.sv) 
+2026-12-24T09:12:37+05:30	d9d3f4bedbfd	True	fv_dma_cov	cov_reach	-	COVERED	OK	[0 asserts, 3 covers in model] (not in SBY, JasperGold only: dma_sva.sv) 
+2026-12-24T09:12:37+05:30	d9d3f4bedbfd	True	fv_dma_cov	mut_cov_prio_inv	-	FAIL	XFAIL:PLANTED	[1 asserts, 306 covers in model] (not in SBY, JasperGold only: dma_sva.sv) props: u_dma_cov_sva.a_cov_arb_c5_alone

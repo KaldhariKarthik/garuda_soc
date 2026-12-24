@@ -1,8 +1,13 @@
 top: garuda_spim_top
 children: 
 script: flow/formal/spim/spim_fpv.tcl
-proved: 36/36
-tool: JasperGold Apps 2022.09p002, 2026-11-21
+proved: 37/37
+tool: JasperGold Apps 2022.09p002, 2026-12-24
+
+Rerun 2026-12-24 on the tree of d9d3f4b plus that day's edits. 37/37 assertions proven, 0 cex; 48/50 covers covered; the 2 unreachable are
+a_shim_reset:precondition1, a_dma_reset:precondition1. New: a_spim2_mode_unreachable (SPIM-2: the vendored
+controller never enters its MODE state), with c_spim2_addr_reached and c_spim2_dummy_reached to show the states
+on either side of it are. The property list below is this run's.
 
 Rerun 2026-11-21 on d18598c, after SPIM-6 (vendor patch 0001: spim_ctrl raises eot on a transfer with no data
 phase). Same script, same assumptions. Result: 36/36 assertions proven, 0 cex; 46/48 covers covered; the same
@@ -111,3 +116,6 @@ covered      cover   <embedded>::garuda_spim_top.u_spim_sva.c_imu_transfer
 covered      cover   <embedded>::garuda_spim_top.u_spim_sva.c_sclk_toggles
 covered      cover   <embedded>::garuda_spim_top.u_spim_sva.c_rx_full
 covered      cover   <embedded>::garuda_spim_top.u_spim_sva.c_dma_req
+proven       assert  <embedded>::a_spim2_mode_unreachable
+covered      cover   <embedded>::c_spim2_addr_reached
+covered      cover   <embedded>::c_spim2_dummy_reached

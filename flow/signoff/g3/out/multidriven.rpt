@@ -1,0 +1,28 @@
+
+ 	 Check Design Report (c)
+	 ------------------- 
+
+ Multidriven Port(s)/Pin(s)
+--------------------------
+
+No multidriven combinational pin in 'garuda_chip_top'
+
+The following sequential pin(s) in design 'garuda_chip_top' are multidriven
+pin:garuda_chip_top/u_core/u_i2c/u_sync/g_line[0].u_sync/meta_q_reg/d
+pin:garuda_chip_top/u_core/u_i2c/u_sync/g_line[1].u_sync/meta_q_reg/d
+pin:garuda_chip_top/u_core/u_gpio/u_sync/g_line[0].u_sync/meta_q_reg/d
+pin:garuda_chip_top/u_core/u_gpio/u_sync/g_line[1].u_sync/meta_q_reg/d
+Total number of sequential multidriven pin(s) in design 'garuda_chip_top' : 4
+
+The following hierarchical pin(s) in design 'garuda_chip_top' are multidriven
+hpin:garuda_chip_top/u_core/i2c_scl_i
+hpin:garuda_chip_top/u_core/i2c_sda_i
+hpin:garuda_chip_top/u_core/gpio_i[1]
+hpin:garuda_chip_top/u_core/gpio_i[0]
+Total number of hierarchical multidriven pin(s) in design 'garuda_chip_top' : 4
+
+No multidriven ports in 'garuda_chip_top'
+
+No multidriven unloaded nets in 'garuda_chip_top'
+
+  Done Checking the design.

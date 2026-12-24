@@ -1,0 +1,14 @@
+
+ 	 Check Design Report (c)
+	 ------------------- 
+
+ Unloaded Pin(s), Port(s)
+ -------------------------
+design 'garuda_chip_top' has the following unloaded sequential elements
+inst:garuda_chip_top/u_core/u_spim/u_spi/u_spictrl/spi_mode_reg[0]
+inst:garuda_chip_top/u_core/u_spim/u_spi/u_spictrl/spi_mode_reg[1]
+Total number of unloaded sequential elements in design 'garuda_chip_top' : 2
+
+No unloaded port in 'garuda_chip_top'
+
+  Done Checking the design.

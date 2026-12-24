@@ -2,7 +2,10 @@ top: garuda_uart_top
 children: 
 script: flow/formal/uart/uart_fpv.tcl
 proved: 40/40
-tool: JasperGold Apps 2022.09p002, 2026-11-21
+tool: JasperGold Apps 2022.09p002, 2026-12-24
+
+Rerun 2026-12-24 on the tree of d9d3f4b plus that day's edits: the same result, 40/40 assertions proven, 0 cex, 44/47 covers covered.
+The property list at the end is this run's.
 
 Rerun 2026-11-21 on c688056 (TOOL-A34: the script had not run since the port renames; clock and
 reset names fixed, nothing else). JasperGold Apps 2022.09p002, script flow/formal/uart/uart_fpv.tcl.
