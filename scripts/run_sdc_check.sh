@@ -26,11 +26,12 @@ rm -rf "$OUT"; mkdir -p "$OUT"
 SRCS=$(python3 scripts/expand_filelist.py "$FL")
 INCS=$(python3 scripts/expand_filelist.py "$FL" --incdirs | sed 's/-I//g')
 DEFS=$(python3 scripts/expand_filelist.py "$FL" --defines | sed 's/-D/-define /g')
+python3 tools/gen/gen_sram_macros_lib.py || exit 1   # sim/synth/garuda_sram_macros.lib
 cat > "$OUT/run.tcl" <<TCL
 set_db information_level 1
 set_db hdl_error_on_latch false
 set_db init_hdl_search_path {$INCS rtl/include}
-read_libs {$LIB flow/synth/garuda_sram_macros.lib}
+read_libs {$LIB sim/synth/garuda_sram_macros.lib}
 read_hdl -define SYNTHESIS -define GARUDA_SRAM_MACRO $DEFS -sv {$SRCS}
 elaborate garuda_chip_top
 set GARUDA_DIV $DIV

@@ -19,7 +19,8 @@ foreach i $incs { lappend inc_paths [string range $i 2 end] }
 set_db information_level 1
 set_db hdl_error_on_latch false
 set_db init_hdl_search_path $inc_paths
-read_libs [list $LIB $TBUF_LIB flow/synth/garuda_sram_macros.lib]  ;# the macros: pin directions only (PD-1)
+exec env -u LD_LIBRARY_PATH python3 tools/gen/gen_sram_macros_lib.py
+read_libs [list $LIB $TBUF_LIB sim/synth/garuda_sram_macros.lib]  ;# the macros: pin directions only (PD-1)
 foreach c [get_db lib_cells */typical/*] { set_db $c .dont_use true }
 puts "TRIAL_SYNTH dont_use on [llength [get_db lib_cells */typical/*]] typical cells"
 set_db [get_db lib_cells */typical/TBUFX3] .dont_use false
