@@ -1,0 +1,458 @@
+/* =============================================================================
+ * garuda_sram_macros.lib - pin-direction-only liberty for the named memory macros
+ * that rtl/mem/sram_wrapper.sv instantiates under GARUDA_SRAM_MACRO (PD-1, 2026-12-24).
+ *
+ * Written by hand for the GARUDA structural Genus runs (scripts/run_genus.sh,
+ * scripts/run_sdc_check.sh, flow/signoff/g1/trial_synth.tcl, flow/signoff/g3/
+ * floating_nets.tcl). It has no real timing, power or area. It tells Genus that the
+ * macros are hard sequential cells: which pins are inputs and outputs, and that clk
+ * clocks them (a setup and hold arc from every input to clk, a clk -> rdata arc).
+ * Every arc value is 0: they are placeholders that make the clock structure
+ * visible, not timing data, and no timing number from these runs means anything.
+ * Without the file, a macro that is never read is a black box of unknown pin
+ * directions, and its clk port counts as a second driver of hclk (1967 multidriven
+ * clock pins, 2026-12-24); without the arcs, check_timing_intent reports clk as a
+ * data pin driven by a clock (6 findings per mode, 2026-12-24).
+ * Ports must match sram_wrapper's macro branch and flow/pd/asap7/garuda_sram_stubs.v.
+ * The foundry memory compiler's liberty replaces this file. No PDK content.
+ * ============================================================================= */
+library (garuda_sram_macros) {
+  delay_model : table_lookup ;
+  time_unit : 1ns ;
+  voltage_unit : 1V ;
+  current_unit : 1uA ;
+  capacitive_load_unit(1, pf);
+  pulling_resistance_unit : 1kohm ;
+  leakage_power_unit : 1pW ;
+  nom_process : 1 ;
+  nom_temperature : 125 ;
+  nom_voltage : 1.62 ;
+  type (bus4) {
+    base_type : array ;
+    data_type : bit ;
+    bit_width : 4 ;
+    bit_from : 3 ;
+    bit_to : 0 ;
+    downto : true ;
+  }
+  type (bus10) {
+    base_type : array ;
+    data_type : bit ;
+    bit_width : 10 ;
+    bit_from : 9 ;
+    bit_to : 0 ;
+    downto : true ;
+  }
+  type (bus12) {
+    base_type : array ;
+    data_type : bit ;
+    bit_width : 12 ;
+    bit_from : 11 ;
+    bit_to : 0 ;
+    downto : true ;
+  }
+  type (bus14) {
+    base_type : array ;
+    data_type : bit ;
+    bit_width : 14 ;
+    bit_from : 13 ;
+    bit_to : 0 ;
+    downto : true ;
+  }
+  type (bus32) {
+    base_type : array ;
+    data_type : bit ;
+    bit_width : 32 ;
+    bit_from : 31 ;
+    bit_to : 0 ;
+    downto : true ;
+  }
+  cell (garuda_sram_16384x32) {
+    area : 0 ;
+    dont_touch : true ;
+    dont_use : true ;
+    is_macro_cell : true ;
+    pin (clk) {
+      direction : input ;
+      capacitance : 0.01 ;
+      clock : true ;
+    }
+    pin (ce) {
+      direction : input ;
+      capacitance : 0.01 ;
+      timing () {
+        timing_type : setup_rising ;
+        related_pin : "clk" ;
+        rise_constraint (scalar) {
+          values ("0.0") ;
+        }
+        fall_constraint (scalar) {
+          values ("0.0") ;
+        }
+      }
+      timing () {
+        timing_type : hold_rising ;
+        related_pin : "clk" ;
+        rise_constraint (scalar) {
+          values ("0.0") ;
+        }
+        fall_constraint (scalar) {
+          values ("0.0") ;
+        }
+      }
+    }
+    pin (we) {
+      direction : input ;
+      capacitance : 0.01 ;
+      timing () {
+        timing_type : setup_rising ;
+        related_pin : "clk" ;
+        rise_constraint (scalar) {
+          values ("0.0") ;
+        }
+        fall_constraint (scalar) {
+          values ("0.0") ;
+        }
+      }
+      timing () {
+        timing_type : hold_rising ;
+        related_pin : "clk" ;
+        rise_constraint (scalar) {
+          values ("0.0") ;
+        }
+        fall_constraint (scalar) {
+          values ("0.0") ;
+        }
+      }
+    }
+    bus (be) {
+      bus_type : bus4 ;
+      direction : input ;
+      capacitance : 0.01 ;
+      timing () {
+        timing_type : setup_rising ;
+        related_pin : "clk" ;
+        rise_constraint (scalar) {
+          values ("0.0") ;
+        }
+        fall_constraint (scalar) {
+          values ("0.0") ;
+        }
+      }
+      timing () {
+        timing_type : hold_rising ;
+        related_pin : "clk" ;
+        rise_constraint (scalar) {
+          values ("0.0") ;
+        }
+        fall_constraint (scalar) {
+          values ("0.0") ;
+        }
+      }
+    }
+    bus (addr) {
+      bus_type : bus14 ;
+      direction : input ;
+      capacitance : 0.01 ;
+      timing () {
+        timing_type : setup_rising ;
+        related_pin : "clk" ;
+        rise_constraint (scalar) {
+          values ("0.0") ;
+        }
+        fall_constraint (scalar) {
+          values ("0.0") ;
+        }
+      }
+      timing () {
+        timing_type : hold_rising ;
+        related_pin : "clk" ;
+        rise_constraint (scalar) {
+          values ("0.0") ;
+        }
+        fall_constraint (scalar) {
+          values ("0.0") ;
+        }
+      }
+    }
+    bus (wdata) {
+      bus_type : bus32 ;
+      direction : input ;
+      capacitance : 0.01 ;
+      timing () {
+        timing_type : setup_rising ;
+        related_pin : "clk" ;
+        rise_constraint (scalar) {
+          values ("0.0") ;
+        }
+        fall_constraint (scalar) {
+          values ("0.0") ;
+        }
+      }
+      timing () {
+        timing_type : hold_rising ;
+        related_pin : "clk" ;
+        rise_constraint (scalar) {
+          values ("0.0") ;
+        }
+        fall_constraint (scalar) {
+          values ("0.0") ;
+        }
+      }
+    }
+    bus (rdata) {
+      bus_type : bus32 ;
+      direction : output ;
+      timing () {
+        timing_type : rising_edge ;
+        related_pin : "clk" ;
+        cell_rise (scalar) {
+          values ("0.0") ;
+        }
+        cell_fall (scalar) {
+          values ("0.0") ;
+        }
+        rise_transition (scalar) {
+          values ("0.0") ;
+        }
+        fall_transition (scalar) {
+          values ("0.0") ;
+        }
+      }
+    }
+  }
+  cell (garuda_sram_4096x32) {
+    area : 0 ;
+    dont_touch : true ;
+    dont_use : true ;
+    is_macro_cell : true ;
+    pin (clk) {
+      direction : input ;
+      capacitance : 0.01 ;
+      clock : true ;
+    }
+    pin (ce) {
+      direction : input ;
+      capacitance : 0.01 ;
+      timing () {
+        timing_type : setup_rising ;
+        related_pin : "clk" ;
+        rise_constraint (scalar) {
+          values ("0.0") ;
+        }
+        fall_constraint (scalar) {
+          values ("0.0") ;
+        }
+      }
+      timing () {
+        timing_type : hold_rising ;
+        related_pin : "clk" ;
+        rise_constraint (scalar) {
+          values ("0.0") ;
+        }
+        fall_constraint (scalar) {
+          values ("0.0") ;
+        }
+      }
+    }
+    pin (we) {
+      direction : input ;
+      capacitance : 0.01 ;
+      timing () {
+        timing_type : setup_rising ;
+        related_pin : "clk" ;
+        rise_constraint (scalar) {
+          values ("0.0") ;
+        }
+        fall_constraint (scalar) {
+          values ("0.0") ;
+        }
+      }
+      timing () {
+        timing_type : hold_rising ;
+        related_pin : "clk" ;
+        rise_constraint (scalar) {
+          values ("0.0") ;
+        }
+        fall_constraint (scalar) {
+          values ("0.0") ;
+        }
+      }
+    }
+    bus (be) {
+      bus_type : bus4 ;
+      direction : input ;
+      capacitance : 0.01 ;
+      timing () {
+        timing_type : setup_rising ;
+        related_pin : "clk" ;
+        rise_constraint (scalar) {
+          values ("0.0") ;
+        }
+        fall_constraint (scalar) {
+          values ("0.0") ;
+        }
+      }
+      timing () {
+        timing_type : hold_rising ;
+        related_pin : "clk" ;
+        rise_constraint (scalar) {
+          values ("0.0") ;
+        }
+        fall_constraint (scalar) {
+          values ("0.0") ;
+        }
+      }
+    }
+    bus (addr) {
+      bus_type : bus12 ;
+      direction : input ;
+      capacitance : 0.01 ;
+      timing () {
+        timing_type : setup_rising ;
+        related_pin : "clk" ;
+        rise_constraint (scalar) {
+          values ("0.0") ;
+        }
+        fall_constraint (scalar) {
+          values ("0.0") ;
+        }
+      }
+      timing () {
+        timing_type : hold_rising ;
+        related_pin : "clk" ;
+        rise_constraint (scalar) {
+          values ("0.0") ;
+        }
+        fall_constraint (scalar) {
+          values ("0.0") ;
+        }
+      }
+    }
+    bus (wdata) {
+      bus_type : bus32 ;
+      direction : input ;
+      capacitance : 0.01 ;
+      timing () {
+        timing_type : setup_rising ;
+        related_pin : "clk" ;
+        rise_constraint (scalar) {
+          values ("0.0") ;
+        }
+        fall_constraint (scalar) {
+          values ("0.0") ;
+        }
+      }
+      timing () {
+        timing_type : hold_rising ;
+        related_pin : "clk" ;
+        rise_constraint (scalar) {
+          values ("0.0") ;
+        }
+        fall_constraint (scalar) {
+          values ("0.0") ;
+        }
+      }
+    }
+    bus (rdata) {
+      bus_type : bus32 ;
+      direction : output ;
+      timing () {
+        timing_type : rising_edge ;
+        related_pin : "clk" ;
+        cell_rise (scalar) {
+          values ("0.0") ;
+        }
+        cell_fall (scalar) {
+          values ("0.0") ;
+        }
+        rise_transition (scalar) {
+          values ("0.0") ;
+        }
+        fall_transition (scalar) {
+          values ("0.0") ;
+        }
+      }
+    }
+  }
+  cell (garuda_rom_1024x32) {
+    area : 0 ;
+    dont_touch : true ;
+    dont_use : true ;
+    is_macro_cell : true ;
+    pin (clk) {
+      direction : input ;
+      capacitance : 0.01 ;
+      clock : true ;
+    }
+    pin (ce) {
+      direction : input ;
+      capacitance : 0.01 ;
+      timing () {
+        timing_type : setup_rising ;
+        related_pin : "clk" ;
+        rise_constraint (scalar) {
+          values ("0.0") ;
+        }
+        fall_constraint (scalar) {
+          values ("0.0") ;
+        }
+      }
+      timing () {
+        timing_type : hold_rising ;
+        related_pin : "clk" ;
+        rise_constraint (scalar) {
+          values ("0.0") ;
+        }
+        fall_constraint (scalar) {
+          values ("0.0") ;
+        }
+      }
+    }
+    bus (addr) {
+      bus_type : bus10 ;
+      direction : input ;
+      capacitance : 0.01 ;
+      timing () {
+        timing_type : setup_rising ;
+        related_pin : "clk" ;
+        rise_constraint (scalar) {
+          values ("0.0") ;
+        }
+        fall_constraint (scalar) {
+          values ("0.0") ;
+        }
+      }
+      timing () {
+        timing_type : hold_rising ;
+        related_pin : "clk" ;
+        rise_constraint (scalar) {
+          values ("0.0") ;
+        }
+        fall_constraint (scalar) {
+          values ("0.0") ;
+        }
+      }
+    }
+    bus (rdata) {
+      bus_type : bus32 ;
+      direction : output ;
+      timing () {
+        timing_type : rising_edge ;
+        related_pin : "clk" ;
+        cell_rise (scalar) {
+          values ("0.0") ;
+        }
+        cell_fall (scalar) {
+          values ("0.0") ;
+        }
+        rise_transition (scalar) {
+          values ("0.0") ;
+        }
+        fall_transition (scalar) {
+          values ("0.0") ;
+        }
+      }
+    }
+  }
+}

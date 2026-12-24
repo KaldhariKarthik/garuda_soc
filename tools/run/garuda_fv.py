@@ -68,6 +68,10 @@ def make_sby(d, t, props):
     # extra SBY [options] lines from the design and the task, e.g. "multiclock on"
     # for a two-clock design (the DMA: pclk = hclk/2, tb/dma/formal/dma.toml)
     lines += list(d.get("options", [])) + list(t.get("options", []))
+    # yosys-slang predefines SYNTHESIS, so every main-tree property file (rtl/*/*_sva.sv, all
+    # wrapped in `ifndef SYNTHESIS) is left out of the model. That is kept: those files use SVA
+    # yosys-slang cannot read, and JasperGold is their prover (D-45). It is no longer silent:
+    # the manifest names them in [design] jg_only and every result line says so (TOOL-A38).
     lines += ["", "[engines]", t.get("engine", "smtbmc yices"), "", "[script]", "plugin -i slang",
               "read_slang -I . " + " ".join(f"-D{x}" for x in defs) + " "
               + " ".join(os.path.basename(f) for f in files) + f" --top {d['top']}"]
@@ -85,6 +89,19 @@ def model_props(work):
     t = open(il, errors="replace").read()
     return (len(re.findall(r'FLAVOR "assert"', t)) or len(re.findall(r"\$assert\b", t)),
             len(re.findall(r'FLAVOR "cover"', t)) or len(re.findall(r"\$cover\b", t)))
+
+
+PROP_FILE = re.compile(r"(_sva|_props_a|_fv_env)\.s?v$")
+
+
+def dropped_prop_files(work, files):
+    """Property files of the [files] list that put not one cell into the model (TOOL-A38)."""
+    il = os.path.join(work, "model", "design.il")
+    if not os.path.exists(il):
+        return []
+    t = open(il, errors="replace").read()
+    return [os.path.basename(f) for f in files
+            if PROP_FILE.search(f) and f'src "{os.path.basename(f)}:' not in t]
 
 
 def classify(mode, depth, work, rc, timed_out):
@@ -126,7 +143,7 @@ def run_task(ctx, d, t):
     os.makedirs(work_root)
     props = t.get("props", ctx["props"])
     try:
-        sby, _ = make_sby(d, t, props)
+        sby, files = make_sby(d, t, props)
     except (FileNotFoundError, RuntimeError) as e:
         return {"task": t["name"], "mode": t["mode"], "result": "ERROR", "detail": str(e),
                 "secs": 0, "log": "-"}
@@ -158,10 +175,18 @@ def run_task(ctx, d, t):
     n_as, n_cv = model_props(work)
     want = t.get("min_asserts", ctx["min_asserts"]) if t["mode"] != "cover" else t.get("min_covers", ctx["min_covers"])
     have = n_as if t["mode"] != "cover" else n_cv
-    if have is not None and have < want:
+    gone = set(dropped_prop_files(work, files)) if n_as is not None else set()
+    jg = {os.path.basename(f) for f in d.get("jg_only", [])}
+    if gone - jg:
+        # a property file read but not elaborated proves nothing and says nothing (TOOL-A38)
+        res, detail = "ERROR", f"property file(s) with no cell in the model, not in jg_only: {', '.join(sorted(gone - jg))}"
+    elif n_as is not None and jg - gone:
+        res, detail = "ERROR", f"jg_only file(s) that ARE in the model (stale declaration): {', '.join(sorted(jg - gone))}"
+    elif have is not None and have < want:
         # a run with the properties missing proves nothing (seen 2026-10-11)
         res, detail = "ERROR", f"model has {have} {'assert' if t['mode'] != 'cover' else 'cover'}(s), manifest wants >= {want}"
-    detail = (f"[{n_as} asserts, {n_cv} covers in model] " if n_as is not None else "") + detail
+    detail = (f"[{n_as} asserts, {n_cv} covers in model] " if n_as is not None else "") \
+        + (f"(not in SBY, JasperGold only: {', '.join(sorted(jg))}) " if jg and n_as is not None else "") + detail
     with open(log, "a") as f:
         f.write(f"\n# ---- footer ----\n# exit code : {rc}\n# seconds   : {secs}\n# result    : {res}  {detail}\n")
     return {"task": t["name"], "mode": t["mode"], "result": res, "detail": detail, "secs": secs,

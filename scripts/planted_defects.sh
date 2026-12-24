@@ -31,13 +31,12 @@ case $BLK in
 esac
 LIST=tb/$DIR/uvm/planted.txt
 [ -f "$LIST" ] || { echo "no $LIST"; exit 2; }
-# the same simulator and package list as the make flow (flow/mk/common.mk IRUN152, PKG_SRCS;
+# the same simulator and package list as the make flow (flow/mk/common.mk XRUN2209, PKG_SRCS;
 # TOOL-A26: without filelist_pkg.f the unchanged RTL failed to compile from a7c8db1 on, and the
 # run reported every defect as caught):
-# Xcelium's irun is a wrapper for xrun and refuses modules without a timescale
-IRUN=${IRUN152:-/home/install/INCISIVE152/tools/bin/irun}
-# irun 15.2 finds its own elaborator and simulator on PATH, so its directory goes first (as in run_uvm)
-export PATH=$(dirname "$IRUN"):$PATH
+# Xcelium 22.09 since 2026-12-24, as run_uvm: the C2S licence has no Incisive features, so
+# irun 15.2 cannot simulate (and the `irun` on the Xcelium PATH is xrun's wrapper, not 15.2)
+XRUN=${XRUN2209:-/home/install/XCELIUM2209/tools/bin/xrun}
 W=$ROOT/sim/planted/$BLK
 rm -rf "$W"; mkdir -p "$W"
 cp -r rtl tb "$W/"
@@ -45,11 +44,11 @@ cp -r rtl tb "$W/"
 # run_all <tag>: 0 if every test passes; prints the first failing test and check
 run_all() {
     local tag=$1 t seed first=""
-    ( cd "$W" && rm -rf INCA_libs cov_work
+    ( cd "$W" && rm -rf INCA_libs xcelium.d cov_work
       for t in reg directed random:1 random:2; do
           seed=${t#*:}; [ "$seed" = "$t" ] && seed=1; t=${t%%:*}
-          $IRUN -64bit -ncerror CUVDSI -uvm -uvmhome CDNS-1.2 -f rtl/common/filelist_pkg.f -f tb/$DIR/uvm/filelist_${BLK}_uvm.f -top $TOP +UVM_TESTNAME=${BLK}_${t}_test \
-              -svseed $seed -nclibdirname INCA_libs -l ${tag}_${t}_$seed.log > /dev/null 2>&1
+          $XRUN -64bit -xmerror CUVDSI -uvm -uvmhome CDNS-1.2 -f rtl/common/filelist_pkg.f -f tb/$DIR/uvm/filelist_${BLK}_uvm.f -top $TOP +UVM_TESTNAME=${BLK}_${t}_test \
+              -svseed $seed -xmlibdirname xcelium.d -l ${tag}_${t}_$seed.log > /dev/null 2>&1
           if ! grep -q 'RESULT: PASSED' ${tag}_${t}_$seed.log || grep -q 'SVA-FAIL' ${tag}_${t}_$seed.log \
              || [ "$(grep -E '\*[EF],' ${tag}_${t}_$seed.log | grep -vc IMPDLL)" != 0 ]; then
               first=$(grep -m1 -oE 'SVA-FAIL\] [a-z_0-9]+' ${tag}_${t}_$seed.log | sed 's/SVA-FAIL. /property /')

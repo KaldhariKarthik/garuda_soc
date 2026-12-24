@@ -3,8 +3,17 @@ DSU_Golden.py  --  reference ("golden") models for the GARUDA DSU.
 
 RTL source of truth: rtl/dsu  (dsu_top, dsu_decoder, mac_cluster, mac_unit,
 operand_router, saturation_unit, barrel_shifter, readback_mux, result_selector,
-overflow_flag, dsu_stall).  Where this file and the RTL disagree, the RTL wins
-and this file is the bug -- same rule the rest of the project runs on.
+overflow_flag, dsu_stall).
+
+WHO WINS A DISAGREEMENT (TB-45, 2026-12-24; this used to say "the RTL wins")
+  ArchDSU follows the SPECIFICATION (Design_Docs/GARUDA-DSU-SPEC-001.md, §6 and
+  the instruction table of §7). Where it and the RTL disagree, that is a finding
+  against the RTL or the spec, to be ruled; it is never settled by copying the
+  RTL into this file. Two such findings are open: DSU-19 (an overflowing
+  accumulate wraps here and in the RTL; the spec saturates, [N-6.7]) and DSU-20
+  (MACABS: here and in the RTL acc += |a|*|b|; the spec says acc = |acc|).
+  DSUModel follows the RTL's TIMING (pipeline, stall, flush), which the spec does
+  not fix cycle by cycle; its VALUES must agree with ArchDSU.
 
 THERE ARE TWO MODELS IN HERE, ON PURPOSE
 ========================================

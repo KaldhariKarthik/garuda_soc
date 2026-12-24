@@ -30,6 +30,7 @@ INCDIRS   = -i $(CURDIR)/rtl/common -i $(CURDIR)/rtl/core -i $(CURDIR)/rtl/dsu
 
 # irun 15.2: HAL, and every run whose coverage IMC 15.2 has to read.
 IRUN152 ?= /home/install/INCISIVE152/tools/bin/irun
+XRUN2209 ?= /home/install/XCELIUM2209/tools/bin/xrun
 GENUS   ?= /home/install/GENUS211/tools/bin/genus
 
 # RISC-V tools and the golden model
@@ -175,11 +176,13 @@ SEED0 ?= 0
 # UVM_TAG is added to the run directory. The gates set it, so that a gate run of a
 # few seeds does not replace the 20-seed coverage databases the chart is made from.
 UVM_TAG ?=
-UVM_IRUN = $(IRUN152) $(PKG_SRCS) -64bit -ncerror CUVDSI -uvm -uvmhome CDNS-1.2 -coverage all -covoverwrite
+# Xcelium 22.09 since 2026-12-24: the C2S licence has no Incisive features, so irun 15.2 cannot
+# simulate. The verdicts are the same; the coverage databases are 22.09 and need an IMC of that
+# release (not installed here), so the coverage chart waits for the lab.
+UVM_XRUN = $(XRUN2209) $(PKG_SRCS) -64bit -xmerror CUVDSI -uvm -uvmhome CDNS-1.2 -coverage all -covoverwrite
 define run_uvm
-	@export PATH=$(dir $(IRUN152)):$$PATH; \
-	 D=$(SIM_DIR)/uvm_$(1)$(UVM_TAG); mkdir -p $$D; rm -rf $$D/cov_work $$D/INCA_libs; fail=0; \
-	 C="$(UVM_IRUN) -covworkdir $$D/cov_work $(2) -nclibdirname $$D/INCA_libs"; \
+	@D=$(SIM_DIR)/uvm_$(1)$(UVM_TAG); mkdir -p $$D; rm -rf $$D/cov_work $$D/INCA_libs $$D/xcelium.d; fail=0; \
+	 C="$(UVM_XRUN) -covworkdir $$D/cov_work $(2) -xmlibdirname $$D/xcelium.d"; \
 	 run() { rm -f $$D/$$4.log; $$C $$1 +UVM_TESTNAME=$$2 -svseed $$3 -covtest $$4 -l $$D/$$4.log > /dev/null 2>&1; \
 	   if grep -q 'RESULT: PASSED' $$D/$$4.log && [ "$$(grep -E '\*[EF],' $$D/$$4.log | grep -vc IMPDLL)" = 0 ] && ! grep -qE 'SVA-FAIL|^\[FAIL\]' $$D/$$4.log; \
 	   then echo "uvm_$(1)  $$4 PASS"; else echo "uvm_$(1)  $$4 FAIL"; fail=1; fi; }; \

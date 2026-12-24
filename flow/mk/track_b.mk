@@ -101,14 +101,15 @@ docs:                                         ## regenerate the .docx exports (n
 #                 and on a stale row (D-40, 2026-11-20)
 #   static_cdc    HAL clock-domain check on debug_top, the one async boundary
 #   static_xprop  all nine chip programs with X-propagation (xrun -xprop F)
-# HAL is the Incisive 15.2 one: the Xcelium 22.09 HAL does not run here.
+# HAL is the Xcelium 22.09 one since 2026-12-24 (C2S licence; irun 15.2 has no licence there).
+# First run 2026-12-24: 4618 findings, 0 open, the same rule set and exception rows as under 15.2.
 # =============================================================================
 static: static_lint static_cdc static_xprop      ## lint + clock-domain check + X-propagation
 
 static_lint:                                     ## HAL, every rule, judged by hal_rules.tsv and hal_exceptions.tsv (D-40)
 	@mkdir -p $(SIM_DIR)/static
-	@$(IRUN152) -hal -64bit $(PKG_SRCS) -f rtl/soc/filelist_chip.f -top garuda_chip_top -define SYNTHESIS \
-	    -nclibdirname $(SIM_DIR)/static/INCA_libs -l $(SIM_DIR)/static/hal.log -f flow/2_static/hal_all.f > /dev/null 2>&1; \
+	@$(XRUN) -hal -64bit $(PKG_SRCS) -f rtl/soc/filelist_chip.f -top garuda_chip_top -define SYNTHESIS \
+	    -xmlibdirname $(SIM_DIR)/static/xcelium.d -l $(SIM_DIR)/static/hal.log -f flow/2_static/hal_all.f > /dev/null 2>&1; \
 	 rm -f hal.design_facts; \
 	 python3 tools/hal_zero.py $(SIM_DIR)/static/hal.log $(HAL_SCOPE)
 
@@ -127,18 +128,23 @@ static_lint_selfcheck:
 	 if [ $$? -ne 0 ] && grep -q "STALE exception" $(SIM_DIR)/hal_selfcheck.out; then echo "static_lint_selfcheck: ok, a stale exception fails the check"; \
 	 else echo "static_lint_selfcheck: WRONG, the check did not fail on a stale exception"; exit 1; fi
 
+# The only crossings HAL may report are into the DMI payload flops (rdata_o, and haltforced, which
+# the request payload feeds): held stable for the whole handshake, DEBUG [N-7.16], the same class
+# as the JasperGold CDC waiver CDC_PR_FOUT (flow/2_static/cdc/cdc_chip.tcl). Until 2026-12-24 the
+# gate was a ceiling, "at most 5", while HAL reports 4: any new crossing would have passed.
 static_cdc:
 	@mkdir -p $(SIM_DIR)/static_cdc_debug
-	@$(IRUN152) -hal -64bit $(PKG_SRCS) -f rtl/third_party/timescale.f rtl/debug/jtag_tap.sv rtl/debug/debug_dtm.sv \
+	@$(XRUN) -hal -64bit $(PKG_SRCS) -f rtl/third_party/timescale.f rtl/debug/jtag_tap.sv rtl/debug/debug_dtm.sv \
 	    rtl/debug/dmi_cdc.sv rtl/debug/sba_master.sv rtl/debug/debug_module.sv rtl/debug/debug_top.sv \
 	    -incdir rtl/include -top debug_top -define SYNTHESIS \
-	    -nclibdirname $(SIM_DIR)/static_cdc_debug/INCA_libs -l $(SIM_DIR)/static_cdc_debug/hal_cdc.log \
+	    -xmlibdirname $(SIM_DIR)/static_cdc_debug/xcelium.d -l $(SIM_DIR)/static_cdc_debug/hal_cdc.log \
 	    -halargs "-check CLOCKDOMAIN" > /dev/null 2>&1; \
 	 rm -f hal.design_facts; \
 	 c=$$(grep -cE '\*E,CLKDMN' $(SIM_DIR)/static_cdc_debug/hal_cdc.log); \
+	 o=$$(grep -E '\*E,CLKDMN' $(SIM_DIR)/static_cdc_debug/hal_cdc.log | grep -vcE "at flip-flop 'debug_top\.u_dm\.(rdata_o\[[0-9:]+\]|haltforced)'"); \
 	 y=$$(grep -cE 'INSYNC' $(SIM_DIR)/static_cdc_debug/hal_cdc.log); \
-	 echo "static_cdc    unsynchronised crossings=$$c (5 waived: the DMI payload)  synchronisers found=$$y"; \
-	 [ $$c -le 5 ]
+	 echo "static_cdc    unsynchronised crossings=$$c, of them outside the DMI payload=$$o  synchronisers found=$$y"; \
+	 [ $$c -gt 0 ] && [ $$o -eq 0 ]
 
 static_xprop: sw
 	@mkdir -p $(SIM_DIR)/xprop; fail=0; \
@@ -286,7 +292,9 @@ applicability:
 	@python3 tools/gen/applicability.py
 
 check_tree:
-	@python3 tools/check_tree.py && python3 tools/gen/applicability.py --check && python3 tools/formal_mutants.py && python3 tools/check_mutants.py && python3 tools/vendor_sync.py --check && python3 tools/cov/gen_top_exclusions.py --check && python3 tools/gen/gen_chip_regs.py --check
+	@python3 tools/check_tree.py && python3 tools/gen/applicability.py --check && python3 tools/formal_mutants.py && python3 tools/check_mutants.py && python3 tools/vendor_sync.py --check && python3 tools/cov/gen_top_exclusions.py --check && python3 tools/gen/gen_chip_regs.py --check && \
+	 for b in ahb ahb2apb core dma dsu; do python3.12 tools/cov/gen_imc_exclusions.py $$b --check > /dev/null || exit 1; done && \
+	 python3.12 tools/cov/gen_imc_exclusions.py core --type --check > /dev/null
 
 check_tree_selfcheck:
 	@f=flow/planted_for_check_tree.lib; echo "library (planted) { }" > $$f; git add -N $$f; \

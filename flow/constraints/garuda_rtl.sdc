@@ -40,15 +40,20 @@ set T_TCK   50.000                        ;# ns, 20 MHz: the upper limit of tck 
 create_clock -name refclk -period $T_REF [get_ports refclk]
 create_clock -name tck    -period $T_TCK [get_ports tck]
 
-# The ripple chain: each flop divides the output of the one before it by two.
-set T1 [get_pins -of_objects [get_cells u_core/u_clk_div/t1_q_reg] -filter {direction == out}]
+# The divider (PD-11, 2026-11-12): t1 is the refclk toggle, now the register aon_clk itself, and
+# t2, t3, t4 are a counter whose three flops are all clocked by t1 (no longer a ripple chain).
+# Every flop changes on a rising edge of t1, which is a rising edge of refclk, so each is refclk
+# divided by 2, 4, 8, 16 with every rising edge aligned (clk_div.sv header). Until 2026-12-24 this
+# block still described the ripple chain and named t1_q_reg, which no longer exists: 21 SDC
+# commands failed and every aon_clk flop was unclocked (AUD-4 check).
+set T1 [get_pins -of_objects [get_cells u_core/u_clk_div/aon_clk_reg] -filter {direction == out}]
 set T2 [get_pins -of_objects [get_cells u_core/u_clk_div/t2_q_reg] -filter {direction == out}]
 set T3 [get_pins -of_objects [get_cells u_core/u_clk_div/t3_q_reg] -filter {direction == out}]
 set T4 [get_pins -of_objects [get_cells u_core/u_clk_div/t4_q_reg] -filter {direction == out}]
-create_generated_clock -name aon_clk -source [get_ports refclk] -divide_by 2 $T1
-create_generated_clock -name clk_t2  -source $T1 -divide_by 2 $T2
-create_generated_clock -name clk_t3  -source $T2 -divide_by 2 $T3
-create_generated_clock -name clk_t4  -source $T3 -divide_by 2 $T4
+create_generated_clock -name aon_clk -source [get_ports refclk] -divide_by 2  $T1
+create_generated_clock -name clk_t2  -source [get_ports refclk] -divide_by 4  $T2
+create_generated_clock -name clk_t3  -source [get_ports refclk] -divide_by 8  $T3
+create_generated_clock -name clk_t4  -source [get_ports refclk] -divide_by 16 $T4
 
 # The mode: the active select of the hclk multiplexer (exception E1).
 set SEL [expr {$GARUDA_DIV == 2 ? 0 : $GARUDA_DIV == 4 ? 1 : $GARUDA_DIV == 8 ? 2 : 3}]

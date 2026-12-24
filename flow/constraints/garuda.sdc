@@ -28,7 +28,7 @@ set TCK_NS    50.000
 set IO_PCT    0.30          ;# PROVISIONAL I/O budget fraction (section 7)
 
 # ---- object names (TBD D7: confirm on the 28 nm netlist) --------------------
-set T1   u_clk_div/t1_q_reg
+set T1   u_clk_div/aon_clk_reg   ;# t1 is the register aon_clk itself (no t1_q since PD-11; fixed 2026-12-24)
 set T2   u_clk_div/t2_q_reg
 set T3   u_clk_div/t3_q_reg
 set T4   u_clk_div/t4_q_reg
@@ -37,15 +37,16 @@ set SEL1 u_clk_div/sel_act_q_reg[1]
 set PCLK u_clk_div/pclk_q_reg
 set HMUX [get_pins -of_objects [get_nets u_clk_div/hclk_mux] -filter "direction == output"]
 
-# 1. reference: reaches only t1_q (R-10; fanout 1 checked on the ASAP7 netlist)
+# 1. reference: reaches only t1 = aon_clk_reg (R-10; fanout 1 checked on the ASAP7 netlist)
 create_clock -name refclk -period $REFCLK_NS [get_ports refclk]
 set_input_transition 0.10 [get_ports refclk]
 set_clock_uncertainty -setup 0.15 [get_clocks refclk]
 
-# 2. ripple divider; aon_clk = t1 (D-14). Every derived clock is given its exact
+# 2. divider; aon_clk = t1 (D-14). Every derived clock is given its exact
 #    edges counted in refclk edges (edge 1 = refclk rise at 0): t1 toggles on
-#    each refclk rise, and t2..t4 toggle on the previous stage's rise, so every
-#    divider rise lands on a t1 rise. Validated on ASAP7 (gen_modes.py): a plain
+#    each refclk rise, and t2..t4 are a counter clocked by t1 (PD-11, 2026-11-12;
+#    it was a ripple chain) whose waveforms are the ripple chain's cycle for
+#    cycle, so every divider rise lands on a t1 rise and the edges are unchanged. Validated on ASAP7 (gen_modes.py): a plain
 #    -divide_by (and -invert) on inverted-output pins put aon_clk half a period
 #    out of phase with hclk, which made hold OPTIMISTIC by one refclk period.
 #    Q-pin edges below; if the 28 nm flops expose only QN, use gen_modes.py's QN

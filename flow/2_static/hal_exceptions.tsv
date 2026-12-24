@@ -24,18 +24,18 @@
 # class VENDOR_ASSIGN: vendored IP: a process assigns a default then overrides it, or another process reads a variable assigned with blocking assignments; the same in simulation and synthesis (local synthesis: no latch but the ICG); covered by the IP's block tests
 # class VENDOR_ONEBIT: vendored IP: bitwise ~ & | in a condition on 1-bit operands (resets, enables, single bits), identical to the logical operator; each line read
 # class VENDOR_CASE: vendored IP: a case without default in a clocked block (registers hold, no latch), full_case pragmas on cases that list every value the register can take or carry a default, and a redundant default; each read
-# class VENDOR_SPIM_MODE: vendored SPI master state MODE has no exit and is never entered in GARUDA's single-bit configuration (SPIM-2, dispositioned 2026-10-14)
+# class VENDOR_SPIM_MODE: vendored SPI master state MODE has no exit and is never entered in GARUDA's single-bit configuration (SPIM-2; never entered PROVEN in JasperGold 2026-12-24, a_spim2_mode_unreachable in flow/formal/spim/spim_fpv.tcl)
 # class VENDOR_PORT: vendored IP outputs the GARUDA configuration does not use (busy and ready flags of the UART's sub-blocks, the IP's own PREADY: the shim answers PREADY, the I2C byte controller's direct SCL output)
 # class VENDOR_NORESET: the OpenCores I2C bit controller's dout and dscl_oen: one-cycle delayed copies without reset that follow their source within one pclk (also in the CDC waivers)
 # class VENDOR_INDEX: vendored SPI FIFO indexed by pointers that wrap at BUFFER_DEPTH-1 (spi_master_fifo.sv:110-125), so the index never leaves the buffer; HAL cannot see the wrap
 # class VENDOR_ELSE: OpenCores I2C byte controller: an else after nested ifs binds to the inner if, which is the intended branch (ST_WRITE: cnt_done)
 # class SPEC_PORT: a port kept on the list by the spec's interface contract and read only by the bound properties (bridge pclk_phase_i, AHB2APB spec)
-IOPNTA	rtl/soc/garuda_chip_top.sv:73	i2c_scl	PAD_RING
-IOPNTA	rtl/soc/garuda_chip_top.sv:74	i2c_sda	PAD_RING
-IOPNTA	rtl/soc/garuda_chip_top.sv:85	gpio0	PAD_RING
-IOPNTA	rtl/soc/garuda_chip_top.sv:86	gpio1	PAD_RING
-SYNTXZ	rtl/soc/garuda_chip_top.sv:128	x	PAD_RING
+IOPNTA	rtl/soc/garuda_chip_top.sv:74	i2c_scl	PAD_RING
+IOPNTA	rtl/soc/garuda_chip_top.sv:75	i2c_sda	PAD_RING
+IOPNTA	rtl/soc/garuda_chip_top.sv:86	gpio0	PAD_RING
+IOPNTA	rtl/soc/garuda_chip_top.sv:87	gpio1	PAD_RING
 SYNTXZ	rtl/soc/garuda_chip_top.sv:129	x	PAD_RING
+SYNTXZ	rtl/soc/garuda_chip_top.sv:130	x	PAD_RING
 UNCONN	rtl/uart/garuda_uart_top.sv:200	PREADY	VENDOR_PORT
 UNCONN	rtl/uart/garuda_uart_top.sv:200	PSLVERR	VENDOR_PORT
 UNCONN	rtl/uart/garuda_uart_top.sv:200	event_o	VENDOR_PORT
@@ -283,7 +283,7 @@ USEPRT	rtl/dsu/dsu_decoder.sv:12	instr[18]	DECODE_FIELD
 USEPRT	rtl/dsu/dsu_decoder.sv:12	instr[19]	DECODE_FIELD
 SHFTOF	rtl/dsu/csa_3to2.sv:15	Shift overflow in module/design-unit u_c	DATAPATH
 USEPRT	rtl/core/trap_ctrl.sv:64	mtvec_i	DECODE_FIELD
-USEPRT	rtl/ahb/ahb_arbiter.sv:88	htrans_i	DECODE_FIELD
+USEPRT	rtl/ahb/ahb_arbiter.sv:94	htrans_i	DECODE_FIELD
 USEPRT	rtl/mem/ahb_mem_slave_if.sv:54	haddr_i	DECODE_FIELD
 USEPRT	rtl/mem/ahb_mem_slave_if.sv:55	htrans_i[0]	DECODE_FIELD
 CONSTC	rtl/mem/sram_wrapper.sv:88	Constant conditional expression encounte	MEMORY_ARRAY
@@ -315,23 +315,23 @@ MULBAS	rtl/third_party/pulp/apb_uart_sv/src/apb_uart.sv:42	apb_uart_sv	VENDOR_AS
 LATBAS	rtl/core/core_clk_gate.sv:32	In module/design-unit core_clk_gate, lat	ICG
 EDGMIX	rtl/debug/jtag_tap.sv:48	tck	JTAG_STD
 CNSTCN	rtl/mem/sram_wrapper.sv:88	Conditional expression is statically eva	MEMORY_ARRAY
-MULWIR	rtl/soc/garuda_chip_top.sv:73	garuda_chip_top	PAD_RING
 MULWIR	rtl/soc/garuda_chip_top.sv:74	garuda_chip_top	PAD_RING
-MULWIR	rtl/soc/garuda_chip_top.sv:85	garuda_chip_top	PAD_RING
+MULWIR	rtl/soc/garuda_chip_top.sv:75	garuda_chip_top	PAD_RING
 MULWIR	rtl/soc/garuda_chip_top.sv:86	garuda_chip_top	PAD_RING
+MULWIR	rtl/soc/garuda_chip_top.sv:87	garuda_chip_top	PAD_RING
 POOBID	rtl/third_party/pulp/axi_spi_master/src/spi_master_fifo.sv:134	garuda_chip_top.u_core.u_spim.u_spi.u_txfifo.buffer	VENDOR_INDEX
-TSBINF	rtl/soc/garuda_chip_top.sv:126	tdo	PAD_RING
-SLNOTP	rtl/soc/garuda_chip_top.sv:126	garuda_chip_top.tdo	PAD_RING
-TSBINF	rtl/soc/garuda_chip_top.sv:128	i2c_scl	PAD_RING
-SLNOTP	rtl/soc/garuda_chip_top.sv:128	garuda_chip_top.i2c_scl	PAD_RING
-TSBINF	rtl/soc/garuda_chip_top.sv:129	i2c_sda	PAD_RING
-SLNOTP	rtl/soc/garuda_chip_top.sv:129	garuda_chip_top.i2c_sda	PAD_RING
-TSBINF	rtl/soc/garuda_chip_top.sv:130	gpio0	PAD_RING
-SLNOTP	rtl/soc/garuda_chip_top.sv:130	garuda_chip_top.gpio0	PAD_RING
-TSBINF	rtl/soc/garuda_chip_top.sv:131	gpio1	PAD_RING
-SLNOTP	rtl/soc/garuda_chip_top.sv:131	garuda_chip_top.gpio1	PAD_RING
-TSBINF	rtl/soc/garuda_chip_top.sv:132	spis_miso	PAD_RING
-SLNOTP	rtl/soc/garuda_chip_top.sv:132	garuda_chip_top.spis_miso	PAD_RING
+TSBINF	rtl/soc/garuda_chip_top.sv:127	tdo	PAD_RING
+SLNOTP	rtl/soc/garuda_chip_top.sv:127	garuda_chip_top.tdo	PAD_RING
+TSBINF	rtl/soc/garuda_chip_top.sv:129	i2c_scl	PAD_RING
+SLNOTP	rtl/soc/garuda_chip_top.sv:129	garuda_chip_top.i2c_scl	PAD_RING
+TSBINF	rtl/soc/garuda_chip_top.sv:130	i2c_sda	PAD_RING
+SLNOTP	rtl/soc/garuda_chip_top.sv:130	garuda_chip_top.i2c_sda	PAD_RING
+TSBINF	rtl/soc/garuda_chip_top.sv:131	gpio0	PAD_RING
+SLNOTP	rtl/soc/garuda_chip_top.sv:131	garuda_chip_top.gpio0	PAD_RING
+TSBINF	rtl/soc/garuda_chip_top.sv:132	gpio1	PAD_RING
+SLNOTP	rtl/soc/garuda_chip_top.sv:132	garuda_chip_top.gpio1	PAD_RING
+TSBINF	rtl/soc/garuda_chip_top.sv:133	spis_miso	PAD_RING
+SLNOTP	rtl/soc/garuda_chip_top.sv:133	garuda_chip_top.spis_miso	PAD_RING
 MCKDMN	rtl/soc/garuda_chip_core.sv:101	u_clk_div	CLOCK_GEN
 MCKDMN	rtl/soc/garuda_chip_core.sv:128	u_reset_ctrl	CLOCK_GEN
 NEFLOP	rtl/clk_div/clk_div.sv:128	sel_act_q	CLOCK_GEN
@@ -431,7 +431,7 @@ FRSTDF	rtl/i2c/garuda_i2c_top.sv:170	garuda_chip_top.u_core.u_i2c.u_byte.i2c_rst
 RSTUCL	rtl/i2c/garuda_i2c_top.sv:170	garuda_chip_top.u_core.u_i2c.i2c_rst_q	SOFT_RESET
 FRSTDF	rtl/reset_ctrl/core_rst_sync.sv:33	garuda_chip_top.u_core.u_soc.u_core.core_rst_n	RESET_GEN
 FRSTDF	rtl/reset_ctrl/reset_ctrl.sv:208	garuda_chip_top.u_core.u_soc.u_debug.u_sba.dm_rst_n	RESET_GEN
-FRSTDF	rtl/reset_ctrl/reset_ctrl.sv:194	garuda_chip_top.u_core.u_soc.u_timers.u_wdt.hreset_n	RESET_GEN
+FRSTDF	rtl/reset_ctrl/reset_ctrl.sv:194	u_reset_ctrl.hrst_q[1]	RESET_GEN
 FRSTDF	rtl/reset_ctrl/reset_ctrl.sv:215	garuda_chip_top.u_core.u_soc.u_timers.u_wdt.ext_hrst_n	RESET_GEN
 CDFDAT	rtl/clk_div/clk_div.sv:128	refclk	CLOCK_GEN
 CDFDAT	rtl/clk_div/clk_div.sv:102	refclk	CLOCK_GEN

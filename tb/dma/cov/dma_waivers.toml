@@ -61,7 +61,7 @@ file     = "rtl/dma/dma_arbiter.sv"
 match    = "^line:36 .*=> 1$"
 category = "tool"
 reason   = "Verilator 5.052 never counts the '=> 1' rows of this condition (the if is inside a begin-end for body and its own body rewrites grant_valid_o and best). Both rows happen: line 29's branch and lines 30-32 are covered in every run, and the same arbiter without the begin-end counts them 62 and 96 times on all 64 eligible values."
-evidence = "TOOL-25 (Docs/bugs/flow.md); reproducer logs/flow/evidence/TOOL-25_exprcov/run.sh, output_2026-10-12.txt; branch coverage of rtl/dma/dma_arbiter.sv:29 100 %"
+evidence = "TOOL-A5 (Docs/bugs/track_a.md; working ID TOOL-25); reproducer logs/flow/evidence/TOOL-25_exprcov/run.sh, output_2026-10-12.txt; branch coverage of rtl/dma/dma_arbiter.sv:29 100 %"
 reviewer = "Karthik, 2026-11-24"
 
 # =============================================================================

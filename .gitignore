@@ -105,3 +105,11 @@ logs/*/summary/*.partial.txt
 vmanager.key
 *.vRefine
 simvision*.diag
+
+# Genus reports cited as signoff evidence (1-TOPS 1.15, 2.11, 3.16): *.rpt above hid them until 2026-12-24
+!flow/signoff/g1/out/*.rpt
+!flow/signoff/g3/out/*.rpt
+
+# tool droppings in the root
+*.history
+mdv.log*

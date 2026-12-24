@@ -784,8 +784,12 @@ package dma_env_pkg;
                 bit ok = 0;
                 string seen = "";
                 // a channel whose SAR the DMA refuses errors with no bus transfer:
-                // the model learns when from the first status that shows it
-                if (k == 4 && it.rdata[18] && !model.c[n].err && dma_ref_model::active(model.c[n]) &&
+                // the model learns when from the first status that shows it: ERROR set
+                // and the channel no longer active. TB-A26 (2026-12-24): this asked for
+                // ERROR to rise (!model.c[n].err), so a channel re-armed onto a refused
+                // address with ERROR still set from its last transfer (no ICLR between)
+                // was never seen to stop; Xcelium seed 20 of dma_random_test did that
+                if (k == 4 && it.rdata[18] && !it.rdata[16] && dma_ref_model::active(model.c[n]) &&
                     refused_at(model.c[n].sar, model.c[n].dar, model.c[n].size) != 0 &&
                     it.rdata[21:19] == 3'(refused_at(model.c[n].sar, model.c[n].dar, model.c[n].size))) begin
                     n_beat_err++;
@@ -794,7 +798,7 @@ package dma_env_pkg;
                 end
                 if (k == 6)
                     for (int m = 0; m < NCH; m++)
-                        if (it.rdata[16 + m] && !model.c[m].err && dma_ref_model::active(model.c[m]) &&
+                        if (it.rdata[16 + m] && !it.rdata[m] && dma_ref_model::active(model.c[m]) &&   // TB-A26
                             refused_at(model.c[m].sar, model.c[m].dar, model.c[m].size) != 0) begin
                             n_beat_err++;
                             model.beat_error(m, refused_at(model.c[m].sar, model.c[m].dar, model.c[m].size), tc);
