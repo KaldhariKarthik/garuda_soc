@@ -127,18 +127,27 @@ No previous revision stated a fixed-point format. That had two consequences:
 
 ## 5 Interfaces
 
+The ports of `rtl/dsu/dsu_top.sv`, as connected in `rtl/core/ex_stage.sv` (`u_dsu`). *Corrected to
+the RTL 2026-12-24 (AUD-9): until then this table named ports in the `_i`/`_o` style that the RTL
+never had (`hclk_i`, `dsu_valid_i`, `dsu_result_o`, a 3-bit `dsu_ovf_o`, one `dsu_acc_o`).*
+
 | Port | Dir | Width | Domain | Reset | Description |
 |---|---|---|---|---|---|
-| `hclk_i` | in | 1 | hclk (gated) | — | Gated with the core (`GARUDA-CORE-SPEC-001` §7.7) and additionally by `dsu_idle`. |
-| `core_rst_n_i` | in | 1 | hclk | — | |
-| `instr_i` | in | 32 | hclk | — | Raw instruction word from EX. |
-| `rs1_i`, `rs2_i` | in | 32 | hclk | — | Register operands. |
-| `dsu_valid_i` | in | 1 | hclk | — | A Custom-0 instruction is in EX. |
-| `dsu_result_o` | out | 32 | hclk | 0 | To the EX writeback multiplexer. |
-| `dsu_busy_o` | out | 1 | hclk | 0 | To `pipe_ctrl` as hold source `H4`. |
-| `dsu_illegal_o` | out | 1 | hclk | 0 | Illegal Custom-0 encoding → illegal-instruction exception. |
-| `dsu_acc_o` | out | 48×3 | hclk | 0 | Live taps to Debug. |
-| `dsu_ovf_o` | out | 3 | hclk | 0 | Sticky overflow taps. |
+| `gclk` | in | 1 | hclk (gated) | — | The core's gated clock, output of its root clock gate (`GARUDA-CORE-SPEC-001` [N-7.28]); the DSU has no gate of its own ([N-7.20]). |
+| `core_rst_n` | in | 1 | hclk | — | Core reset, active low. |
+| `flush` | in | 1 | hclk | — | EX squash: the instruction in EX is discarded and writes no accumulator. |
+| `dsu_en` | in | 1 | hclk | — | A Custom-0 instruction (opcode `0001011`) is in EX. |
+| `instr` | in | 32 | hclk | — | Raw instruction word from EX. |
+| `rs1_val`, `rs2_val` | in | 32 | hclk | — | Register operands, after forwarding. |
+| `csr_clear_overflow` | in | 1 | hclk | — | One-cycle pulse on a write of the `dsu_ovf` CSR: clears the sticky overflow flag. |
+| `dsu_busy` | out | 1 | hclk | 0 | To `pipe_ctrl` as hold source `H4`. |
+| `dsu_rd_data` | out | 32 | hclk | 0 | Result for the EX writeback multiplexer. |
+| `dsu_rd_valid` | out | 1 | hclk | 0 | The instruction writes `rd`: selects `dsu_rd_data` and `dsu_rd_addr` in EX. |
+| `dsu_rd_addr` | out | 5 | hclk | 0 | Destination register of that write. |
+| `dsu_overflow` | out | 1 | hclk | 0 | The sticky overflow flag, read through the `dsu_ovf` CSR. |
+| `ovf_pending` | out | 1 | hclk | 0 | An accumulate folds this cycle, so `dsu_overflow` may still change (DSU-14): a `dsu_ovf` CSR access waits. |
+| `illegal_instr` | out | 1 | hclk | 0 | Illegal Custom-0 encoding → illegal-instruction exception. |
+| `dbg_acc_fx`, `dbg_acc_fy`, `dbg_acc_mag` | out | 48 each | hclk | 0 | Live taps of the three accumulators, to Debug. |
 
 **[N-5.1]** The DSU is in the core's EX timing cone, in parallel with the 33×33 multiplier.
 Both contribute to the 250 MHz question (`GARUDA-CORE-SPEC-001` §7.9).
@@ -158,7 +167,7 @@ testbench all follow it. It did not exist before Rev 3.0.
 | Product | Q2.30 | 32 | 2 | 30 | [−2.0, +2.0) |
 | Accumulator | Q18.30 | 48 | 18 | 30 | [−131072, +131072) |
 
-**[N-6.2]** Operand extraction: `MAC` uses the low 16 bits of `rs1_i` and `rs2_i`,
+**[N-6.2]** Operand extraction: `MAC` uses the low 16 bits of `rs1_val` and `rs2_val`,
 interpreted as signed Q1.15. The upper 16 bits are ignored, not checked. Firmware packs two
 Q1.15 values per 32-bit word where useful.
 
@@ -263,14 +272,14 @@ computation. Raising the exception makes it a precise fault with `mtval` = the i
 same accumulator in the next cycle — `MACREAD_LO` immediately after `MAC`, for instance —
 would read the stale value.
 
-**[N-7.7]** `dsu_interlock` detects this and asserts `dsu_busy_o`, which `pipe_ctrl` treats as
+**[N-7.7]** `dsu_interlock` detects this and asserts `dsu_busy`, which `pipe_ctrl` treats as
 hold source `H4` (`GARUDA-CORE-SPEC-001` §7.6). One cycle of stall.
 
 **[N-7.8]** The interlock is **per accumulator**. A `MAC` on ACC_FX followed by a
 `MACREAD_LO` on ACC_FY does not stall. This is what makes three accumulators worth having:
 firmware interleaves work on different accumulators and the interlock never fires.
 
-**[N-7.9]** `dsu_busy_o` is an ordinary hold source, not a special case in the pipeline
+**[N-7.9]** `dsu_busy` is an ordinary hold source, not a special case in the pipeline
 control logic. The flush-beats-hold rule of [N-7.21] in the core spec applies to it exactly as
 to load-use: a branch or trap concurrent with `dsu_busy` discards the DSU operation in EX.
 That matters because the accumulator must not be updated by an instruction the flush killed.
@@ -410,7 +419,7 @@ ovf[2]    ───────────────────────�
 
 **[N-9.1]** One clock domain, `hclk`, gated as in §7.7. No CDC.
 
-**[N-9.2]** `core_rst_n_i` clears all three accumulators and all three overflow flags.
+**[N-9.2]** `core_rst_n` clears all three accumulators and all three overflow flags.
 
 **[N-9.3]** Power: three 16×16 multipliers and three 48-bit adders are a meaningful share of
 the core's dynamic power when active, and they are active for a few hundred cycles per
@@ -426,71 +435,71 @@ Existing assertions retained. New and changed for Rev 3.0:
 ```systemverilog
 // --- product/accumulator alignment: accumulate is a plain add, no shift (N-6.3)
 a_no_realign: assert property (
-  @(posedge hclk_i) disable iff (!core_rst_n_i)
+  @(posedge gclk) disable iff (!core_rst_n)
   (mac_en[n] && !ovf_n) |=> (acc[n] == $past(acc[n]) + $past(product_sext)));
 
 // --- saturation, not wrap (N-6.8)
 a_saturate_pos: assert property (
-  @(posedge hclk_i) disable iff (!core_rst_n_i)
+  @(posedge gclk) disable iff (!core_rst_n)
   (mac_en[n] && sum49[48:47] == 2'b01) |=> (acc[n] == 48'h7FFF_FFFF_FFFF));
 a_saturate_neg: assert property (
-  @(posedge hclk_i) disable iff (!core_rst_n_i)
+  @(posedge gclk) disable iff (!core_rst_n)
   (mac_en[n] && sum49[48:47] == 2'b10) |=> (acc[n] == 48'h8000_0000_0000));
 a_never_wraps: assert property (
-  @(posedge hclk_i) disable iff (!core_rst_n_i)
+  @(posedge gclk) disable iff (!core_rst_n)
   (acc[n][47] != $past(acc[n][47])) |-> !$past(sign_change_legal));
 
 // --- overflow is sticky and set-beats-clear (N-6.9)
 a_ovf_sticky: assert property (
-  @(posedge hclk_i) disable iff (!core_rst_n_i) $fell(ovf[n]) |-> $past(ovf_clear_explicit));
+  @(posedge gclk) disable iff (!core_rst_n) $fell(ovf[n]) |-> $past(ovf_clear_explicit));
 a_ovf_set_beats_clear: assert property (
-  @(posedge hclk_i) disable iff (!core_rst_n_i)
+  @(posedge gclk) disable iff (!core_rst_n)
   (ovf_set[n] && macclear[n]) |=> ovf[n]);
 
 // --- overflow detection uses the full 49-bit intermediate (OPEN-9)
 a_ovf_from_49: assert property (
-  @(posedge hclk_i) disable iff (!core_rst_n_i)
+  @(posedge gclk) disable iff (!core_rst_n)
   ovf_set[n] == (sum49[48] ^ sum49[47]));
 
 // --- acc_sel = 11 is always illegal (R-7, N-7.4)
 a_accsel3_illegal: assert property (
-  @(posedge hclk_i) disable iff (!core_rst_n_i)
-  (dsu_valid_i && instr_acc_sel == 2'b11) |-> dsu_illegal_o);
+  @(posedge gclk) disable iff (!core_rst_n)
+  (dsu_en && instr_acc_sel == 2'b11) |-> illegal_instr);
 a_accsel3_no_effect: assert property (
-  @(posedge hclk_i) disable iff (!core_rst_n_i)
-  (dsu_valid_i && instr_acc_sel == 2'b11) |=> $stable(acc[0]) && $stable(acc[1]) && $stable(acc[2]));
+  @(posedge gclk) disable iff (!core_rst_n)
+  (dsu_en && instr_acc_sel == 2'b11) |=> $stable(acc[0]) && $stable(acc[1]) && $stable(acc[2]));
 
 // --- interlock is per accumulator (N-7.8)
 a_interlock_per_acc: assert property (
-  @(posedge hclk_i) disable iff (!core_rst_n_i)
-  (mac_en[0] ##1 (dsu_valid_i && instr_acc_sel == 2'b01)) |-> !dsu_busy_o);
+  @(posedge gclk) disable iff (!core_rst_n)
+  (mac_en[0] ##1 (dsu_en && instr_acc_sel == 2'b01)) |-> !dsu_busy);
 a_interlock_fires: assert property (
-  @(posedge hclk_i) disable iff (!core_rst_n_i)
-  (mac_en[n] ##1 (dsu_read && instr_acc_sel == n)) |-> dsu_busy_o);
+  @(posedge gclk) disable iff (!core_rst_n)
+  (mac_en[n] ##1 (dsu_read && instr_acc_sel == n)) |-> dsu_busy);
 
 // --- a flushed DSU instruction must not accumulate (N-7.9)
 a_flush_no_accumulate: assert property (
-  @(posedge hclk_i) disable iff (!core_rst_n_i)
-  (dsu_valid_i && ex_flush) |=> $stable(acc[instr_acc_sel]));
+  @(posedge gclk) disable iff (!core_rst_n)
+  (dsu_en && ex_flush) |=> $stable(acc[instr_acc_sel]));
 
 // --- MACSAT clamps the accumulator to the int32 range (DSU-15, ruling D-32)
 a_macsat: assert property (
-  @(posedge hclk_i) disable iff (!core_rst_n_i)
+  @(posedge gclk) disable iff (!core_rst_n)
   macsat_en |=> (acc[instr_acc_sel] == int32_clamp($past(acc[instr_acc_sel]))));
 
 // --- taps are always live, never gated (R-6)
 a_taps_live: assert property (
-  @(posedge hclk_i) disable iff (!core_rst_n_i) dsu_acc_o == acc);
+  @(posedge gclk) disable iff (!core_rst_n) {dbg_acc_mag, dbg_acc_fy, dbg_acc_fx} == {acc[2], acc[1], acc[0]});
 
 // --- accumulators retain value while clock-gated (N-7.22)
 a_gate_retains: assert property (
-  @(posedge hclk_i) disable iff (!core_rst_n_i)
+  @(posedge gclk) disable iff (!core_rst_n)
   !dsu_clk_en |=> $stable(acc[0]) && $stable(acc[1]) && $stable(acc[2]));
 
 // --- single-cycle throughput except on interlock (N-7.1)
 a_single_cycle: assert property (
-  @(posedge hclk_i) disable iff (!core_rst_n_i)
-  (dsu_valid_i && !dsu_busy_o) |=> dsu_complete);
+  @(posedge gclk) disable iff (!core_rst_n)
+  (dsu_en && !dsu_busy) |=> dsu_complete);
 ```
 
 ---

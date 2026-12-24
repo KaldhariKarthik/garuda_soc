@@ -706,7 +706,7 @@ Start every replay with:
 | R1.1 | `vplanner -standalone &`, then File > Open `tb/clic/GARUDA_CLIC_vplan.csv` | every feature has a check method, an owner and coverage items |
 | R1.2 | `grep -n 0x305 Design_Docs/GARUDA-CORE-SPEC-001.md` | the spec: `mtvec` resets to `0x0000_0003` |
 | R1.3 | `grep -n MTVEC rtl/core/csr_file.sv` | the RTL: BASE resets to 0 and the read returns `{mtvec_r[31:2], 2'b11}`, so MODE reads 3: the two agree |
-| R1.4 | `grep TRIAL_SYNTH flow/signoff/g1/out/summary.txt` | `kGE=113.3`, `flops=7925`: the gate budget of PHYS [N-6.4] |
+| R1.4 | `grep TRIAL_SYNTH flow/signoff/g1/out/summary.txt` | `kGE=115.3`, `flops=8012`: the gate budget of PHYS [N-6.4] |
 
 ### G2 and G3, stages F3 and F4: integration and static checks
 

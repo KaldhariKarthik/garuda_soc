@@ -156,7 +156,7 @@ substantially idle, which is what shapes the power architecture and nothing else
 | 11 | `timers` | GARUDA-TIMERS-SPEC-001 | exists |
 | 12 | `debug` | GARUDA-DEBUG-SPEC-001 | exists |
 | 13 | `spi_master` | GARUDA-SPIM-SPEC-001 | exists — PULP apb_spi_master + rtl/spi_master wrapper |
-| 14 | `spi_slave` | GARUDA-SPIS-SPEC-001 | exists — in-house (D-25); window 0, CLIC 14, DMA CH4; pin bonding gated on OPEN-2 via WITH_SPI_SLAVE |
+| 14 | `spi_slave` | GARUDA-SPIS-SPEC-001 | exists — in-house (D-25); window 0, CLIC 14, DMA CH4; bonded, WITH_SPI_SLAVE = 1 (D-46) |
 | 15 | `i2c` | GARUDA-I2C-SPEC-001 | exists — OpenCores controllers + GARUDA register layer (D-25) |
 | 16 | `uart0` | GARUDA-UART-SPEC-001 | exists — PULP apb_uart_sv, patched (D-24) |
 | 17 | `uart1` | GARUDA-UART-SPEC-001 | exists |
@@ -266,7 +266,7 @@ contradicted each other on where LoRa lived, and both contradicted the DMA spec.
 | Reset sources | `ext_rst_n`, watchdog, `ndmreset`, software |
 | Reset stretch | 1024 `aon_clk` cycles = 2048 `refclk` cycles (≈4.1 µs), D-14 |
 
-### 3.9 Pins — 28-pin baseline
+### 3.9 Pins — 28-pin baseline (the chip as ruled has 30: + the SPI slave, D-46)
 
 | Function | Pins |
 |---|---|
@@ -293,7 +293,7 @@ into one place and agree with them. Each value was checked against the RTL
 
 | Window | Block | Source | IRQ (CLIC ID) | DMA ch | Pins |
 |---|---|---|---|---|---|
-| 0 `0x4000_0000` | 14 `spi_slave` | in-house (D-25) | 14 | 4 | 4: `spis_sclk`, `spis_mosi`, `spis_miso`, `spis_cs_n` (outside the 28-pin baseline, OPEN-2) |
+| 0 `0x4000_0000` | 14 `spi_slave` | in-house (D-25) | 14 | 4 | 4: `spis_sclk`, `spis_mosi`, `spis_miso`, `spis_cs_n` (bonded: 30 signal pins, D-46) |
 | 1 `0x4000_1000` | 13 `spi_master` | PULP `apb_spi_master` + GARUDA wrapper | 15 | 0 | 5: `spim_sclk`, `spim_mosi`, `spim_miso`, `spim_cs_flash_n`, `spim_cs_imu_n` |
 | 2 `0x4000_2000` | 15 `i2c` | OpenCores bit/byte controllers + GARUDA register layer (D-25) | 16 | 1 | 2: `i2c_scl`, `i2c_sda` (open drain) |
 | 3 `0x4000_3000` | 16 `uart0` | PULP `apb_uart_sv`, patch 0001 (D-24) | 17 | 2 | 2: `uart0_rx`, `uart0_tx` |
@@ -310,8 +310,8 @@ into one place and agree with them. Each value was checked against the RTL
 5 baseline pins are not behind an APB window: `refclk` (block 21 `clk_div`) and the JTAG
 four `tck`, `tms`, `tdi`, `tdo` (block 12 `debug`). That makes 26 allocated, as in §3.9.
 `ext_rst_n` also feeds `clk_div`'s raw reset. The `spi_slave` pins exist on
-`garuda_chip_top` when `WITH_SPI_SLAVE = 1` but are not yet in the pad budget. Bonding them
-is OPEN-2.
+`garuda_chip_top` when `WITH_SPI_SLAVE = 1` and are bonded: the chip has 30 signal pins
+(D-46, 2026-12-24; OPEN-2's supply-pad count is the PD mentor's check, PHYS [N-2.5]).
 
 ---
 
@@ -551,7 +551,7 @@ bounded, and the highest remaining probability of a silicon bug in the chip.
 | L-3 | No ECC or parity | An SRAM soft error is undetected | 132 KiB, short-duration research vehicle; boot CRC covers the realistic case |
 | L-4 | No hardware divider | Division costs 150–250 cycles | A few thousand cycles of 250,000, against area and a new stall condition |
 | L-5 | DSU cannot hold EKF covariance | Covariance propagation and Kalman gain are RV32IM firmware | Q1.15 dynamic range. Stated in DSU §7.5 rather than claimed away |
-| L-6 | No ESP-NOW mesh in the 28-pin build | No mesh link | Pin budget; §3.2 of PHYS restores it if supply pads are outside the 40 |
+| L-6 | No ESP-NOW mesh in the 28-pin build | No mesh link | Not in the chip as ruled: the SPI slave is bonded, 30 signal pins (D-46); applies only to a `WITH_SPI_SLAVE = 0` build |
 | L-7 | Watchdog runs during debug halt | A long debug session resets the chip | A watchdog that stops for one reason will be stopped for another. Use `boot_sel` = 1 |
 | L-8 | 250 MHz closure not asserted | May need DIV=4 | Fallback documented in advance, so a miss is a parameter change |
 | L-9 | No redundancy | Single point of failure throughout | Research vehicle, not certified flight hardware |
@@ -566,7 +566,7 @@ project:
 
 | ID | Item | Closed as | Recoverable? |
 |---|---|---|---|
-| OPEN-2 | Are the 40 pads inclusive of supply pads? | Assume yes. 28-signal-pin baseline, additively expandable to 36. | **No** — the pad ring is physical. Closed pessimistically for that reason. |
+| OPEN-2 | Are the 40 pads inclusive of supply pads? | Assume yes. 28-signal-pin baseline, additively expandable to 36. **Ruled D-46 (2026-12-24): 30 signal pins, the SPI slave bonded**; if supply pads are inside the 40, 10 remain for supply (PHYS [N-2.5], PD mentor's pad-frame check). | **No** — the pad ring is physical. |
 
 The other nine are closed in `GARUDA-ADR-001` "Open items — all closed." Two remain as tasks
 rather than decisions: diagnose the `t_clic` timeout (OPEN-8), and confirm `u_csa2`'s width in

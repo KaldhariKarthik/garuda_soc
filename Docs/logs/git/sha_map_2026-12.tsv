@@ -1,0 +1,445 @@
+old	new	subject
+2bde2c6ba1c65992a31953b0b696e2c15d36fdb9	dfe82c4e52d6b85c0abd8f7c8602249a6d1c6862	Merge origin/main (Aneesh's ASAP7 PD-17, PD-18, pnr_r11/r12, sweeps) into main
+342da8bfdbd86fbd462650122203bee6b42b7a2c	730e66188d1b8689a4847c756696e99bebe35316	PD log 2026-12-03: pnr_r12 limit behind the interrupt paths
+46a2290310e50353555c729fcb728d36bae122df	1586bb3a482e22029d201b40647198511497c772	path_families: PF_EXCLUDE drops paths from given cells, PF_TAG names the output
+e4956416da0e2ffc98bb3ff240e9b998ebb0ff91	43c9a63c7120680a1b4406509aab444c262d7717	PD log 2026-12-03: pnr_r12 path families
+b78488884d14f809371e271c790c665e4fbc499b	c49ccbaea203048b4ce9e80c9f5af004d9c47af4	PD log 2026-12-03: pnr_r12 result (hclk 500 MHz does not close at SS/TT)
+cf8f3a51af6934423e8dbada1ee4c137ed8396d3	e21d79d5970e569416109bf6c3ca7dbce68f412d	PD log 2026-12-03: pnr_r12 (hclk 500 MHz experiment) started
+958f172d251c799fc7054a66bfdc00ce88f75d48	0773df2a4b8e6af9156a4b1eb2a57508875ab36d	config.mk: SDC_FILE follows PD_SDC_DIR
+39f95fd5e645e70dd7decd3be75063840a567c7b	9e70a4491f4456f6cd1ea2b2ee265301b767bfd9	pd_env.sh: PD_SDC_DIR can select another constraint set
+194543b260167d3713deb297f385828b025db343	1a3355fa779f6c05ccffa69662247d7ec3f858d7	hclk500/: experiment SDCs with a 1 GHz refclk (hclk 500 MHz at DIV2)
+34dfad3711ec01f59443075f8e684d3dde6113f8	29bd3c2fa5c82ae862ee091008e665484f241c8c	gen_modes.py: GEN_REFCLK_PS and GEN_OUTDIR for frequency experiments
+e8a9e6a926c68a15ceb4af2f9872b33f093ea895	8cbc3790cd19053773c8af7bd9c0b5d35d8ced25	pd.mk: make pd_path_families V=<run>
+2cb68bc16527ef11cded394d5a28dfc182662859	cf7842613d430d875c9084d257c633adc2699b0e	pd.mk: make pd_fmax_sweep V=<run>
+c5d8ad7e31b04443a40df0bae31e2d2d92094c73	ecb2ef7d5817032808fa13cd236445d9a759272e	PD log 2026-12-03: path families that limit hclk on pnr_r11b
+5e7fba4e70e07688cae029d9f0b17c581139a22c	93685940b384f535f53cb5b3f45c0bd412459e17	run_path_families.sh: path families per corner, families.csv summary
+c2461a5134c149cba1b08cdf2064c9319696e1ad	0152ff4defa0fbf586cb3684043e638653213ced	path_families.tcl: worst reg-to-reg paths grouped by source and destination block
+b4f0ef8b9bed34817b9c07c092d980577b4915a1	7da3ce1eab9b22f9fdc0d874c462f47dba69b03f	PD log 2026-12-03: maximum hclk per corner on pnr_r11b
+3ac13c57f663947948d1f19dd1e80a757135a839	6d57d35c624b386892b91c6c5e4a11ed14d1d824	run_fmax_sweep.sh: fmax sweep per corner, sweep.csv summary
+ab334bb6ddc577cdbd75ac6c6acf76448ec32501	cd43591e2b19f78e9365dcc11312de964f9a4128	fmax_sweep.tcl: reg-to-reg setup slack as the refclk period shrinks
+10773c26ad00abd6c768975dff0527a4fa38a184	25641a4c6f9a9f8a303b311fdf6a0d1624f69449	PD log 2026-12-03: hold-margin sweep on pnr_r11b
+5a658edfc8fdb4b2db51c0193baaf1e63c44842a	cc7f7af7444569692a04f2ecf8a3662eaa42416c	pd.mk: make pd_margin_sweep V=<run> [PD_MODE=div2]
+a42b7206a6e35e1449ad5ef13fa16f3bb4d2fac8	5b8c0415072093c2a295aa5914e7e02662fde769	run_margin_sweep.sh: one sweep per corner, sweep.csv summary
+4a9047f939a75afe6d2687722a79785003ef06ce	677f55206dafab408117b5aa38220a73e81c7af9	margin_sweep.tcl: routed slack against hold uncertainty and OCV derate
+fb3fe458d45510895d7068d183d1404bfac25938	44ca596a8294d72b2bc090e439570bfd765a28cf	PD log 2026-12-03: PD-18 fix and pnr_r11b results (12 scenes met)
+b16ed2ddfc53fc6bba5d39a4e395d2eb2a79f0f7	56991c28dd59656d6eb4b3294b1352ad8d4ed2a2	Track A: PD-18, run_pnr --from lost the hold repair
+4c6b7f0cda72a04d60d259ea13cd0021d8ed351e	539e66f91baabfb00ebb8532e130a6b00fa14431	run_pnr.sh --from: fresh dates on copied results, stop if finish rebuilds synth..cts (PD-18)
+c1aeb708fb7d7f9bce2e1a666a9f4489a86c47b1	6a70ef1eaf285f8ebab7bbcc5e3adbe404041f5a	PD log 2026-12-03: pnr_r11 lost its hold repair before route
+714730a1271d89e88b96a5330f5184fd3f067a24	9b304a824961694606b1c051aee938b615faf9a0	PD log 2026-12-03: margin sweep, PD-17, pnr_r11 up to route
+f631d969a709c9fb1dae3daa2df74cc879bec4df	7c1cb695d8d19a0a895e352f8bda62ae193e22e7	Track A: PD-17, tck had no hold uncertainty
+5bd6bc4e81716348713a1fb718daba77dc4f9293	9d5cb09817e9ef14b1028592e106dffcac04c22b	ASAP7 SDCs regenerated: tck hold uncertainty (PD-17)
+54651dfb116d605f43b01d4c97a3508e82ce7927	7f6c3da7c4c70f12ffb81383b00bd097a08c2a88	gen_modes.py: hold uncertainty on tck too (PD-17)
+fdf1489aeda2fa1babe36ce717a64fde6857070b	e8d40314d718672c5962617fe502f144fd8fafdb	Coverage rerun on the frozen RTL (tree 389421d), 23 Nov; HAL rules approved
+85c4d1b36ae5cb9ee43f1f8679686e0a2c9f3906	d8cc7e3b2dce6c96f71ba4182446cbfc757e3a75	PD log 2026-11-21: point to the pnr_r10 snapshots
+a05fc9c478619f7db4dd37c545ce736c9e5cc5f8	687fa31ea76424cf551bf4107aa58d6b731ff5ea	pnr_r10 snapshots: index of the 13 pictures
+d2c553ce0a4a8abe91b63829446b4ece6c96855e	77b891ba178488e3141187346a8e0fbe2db548f6	pnr_r10 snapshot: GDS, metal M3 to M7
+3b1acd12e0d696ed1969942721a39927c026b3db	b3424c7fbe5d61209e7623e561c67b4359ca1b33	pnr_r10 snapshot: GDS, all layers
+e3d4df36c5448cb3b0f8246b5a9b1c5fb43e2ca8	77dde3f0c267df7b112be2e29026becf63a4830b	pnr_r10 snapshot: IR drop
+792995b91381e9665fe6ab29b4b23f5d29f4505e	2356ccf1226fbc302864deaa6ec83fd0547212a9	pnr_r10 snapshot: worst timing path
+bade27f8e09ec35faba9ceb1e9260d53186f505f	0a5b9b3f3ab7ee065e1f2e8296121ec5a08f089b	pnr_r10 snapshot: buffers added by the resizer
+cbf27b688d9d23c4edc637a9f542d510510b21aa	82dbdf7e8e3f0a60916353196a60d105c607302c	pnr_r10 snapshot: final routing congestion
+edd50e331a0ce901ba9142ecab49e11568419aa7	c15b7da6c6bd1da717574ac3541ecb35b7a31d29	pnr_r10 snapshot: detailed route
+38f184e2b5e165b198a176dc3d884e3b1dfd04d6	0e288e5fd6eeaac997cd25f6bb8132a55b40357b	pnr_r10 snapshot: global route, estimated routing demand
+d201b621f637b5794d31af1f331a8c0bf2a67a55	07cb8507303267ed95138455861e5e770007db46	pnr_r10 snapshot: clock tree, hclk diagram (the PD-15 spread)
+0b21d1c37d89b96843d7102db0f06cdc7cb14eb1	0b1ca48429257571f9052b7e27b36e56175d76c3	pnr_r10 snapshot: clock tree, hclk on the layout
+6f93b85c4fabd87f0175781f1f8d18f8c64a7d43	f2fc7c0311fcc42298f433975dcba6e57692d9c4	pnr_r10 snapshot: clock tree, all clocks
+4c7dd85c112d745eb796c25a54fa703c840d5c7b	8e55da975da00cafb9f7a2094040deec146b3603	pnr_r10 snapshot: placement
+4661f99935d9d9897d9c0a805887ab45e35eff4f	c59e0d1c6382960f4c7feb7d9e9cce6184d6aacf	pnr_r10 snapshot: floorplan
+f63f13b36468a1fe4a320170c7759bd32dca1561	2cf170470d720a3d13feff8607125e1d989ad3c0	make pd_stage_shots V=<run>: the stage pictures
+b7cd18a03222b61fbe423bda72c94ed4a09298e8	c3522aca5b6311a7241de181c86dc86b46b29e4d	PD scripts: run_stage_shots.sh, the stage pictures of a run, drawn off-screen
+fd53a5e711146aa11bc32f2f6845a76f33ec2cd4	5e3568156d9f35b1621092c02ab1851207171a6d	PD scripts: stage_shots.tcl, a layout picture of a run at one stage
+389421dd874792228824fdc9cfe2ee27bdbbae26	7ab49b918b8e48d05a30fda2559fc6eb07a095d8	RTL freeze review: core and CDC results rerun on the frozen RTL (22-23 Nov)
+0e00f4fbab5b9c6be49bf94cfafec278e6e82ce2	11f06e4572c7543dd409612c329b5cd32da0f0aa	Core coverage bench fixes found by the freeze rerun (no RTL change)
+c5ed4d112006c3e1df78ed368a9c965e31ec4b9e	21765f3be376789e113314bcf367192e1c334dac	TRM 3.10: peripheral table (window, block, source, CLIC ID, DMA channel, pins), checked against garuda_chip_core.sv; note N-3.4 on the pin count
+67615ddcf3a2a6b33cec788a77eeb595c76182e8	ae342b323174277199a7ab80844fe908c68b4bb5	Merge origin/main (Aneesh's ASAP7 PD-12..PD-16 work, D-43) into the RTL freeze line
+cbb2c3101c8afa5f23fd943af292f38be7957c6f	6d4d7924f13a5af4cd1a860c8fee1ab006f372a3	track A PD-14: power matching after the slang netlist, pnr_r10 5.35 mW at TT
+fb149af8d15e1accc13b1b192ee5b3b658d6423f	163fd8d7987f588eb67a81491ab8efa86074552c	PD log 2026-11-21: pnr_r10 power at TT, 5.35 mW from simulated activity (99.3 % of flops)
+e17f6e5a154554cd3a1de1876a7b258eea5ab10c	393cf25a5e58ef258f128a2e826280548d8460af	saif_to_activity.py: also name two-index arrays the way slang flattens them (PD-14)
+14782749a74d40a426bc569865830b0fbc21ec10	62e70aec10e49d9879944ddd55417825dce96cc5	track A PD-15: the decision is D-43, not D-36 (taken by the team)
+ae155e5f275164b09a6f935ad560837b580f5ba7	8ca693bf605290b389913fc3fa329f70570e08a6	DECISIONS D-43: the final ASAP7 settings of pnr_r10 and what is left as it is
+8e84716d6395c5de84aef474fc028f527574501d	775bfd6739d4fcaff8d0654d62d40f6fe4ad4787	track A PD-15: status after pnr_r10, accepted on ASAP7
+82c7ea67900d870724d50938421fb74a69cdc2c1	77ed17ea4d0685d3d59f1dc850817daa16ebb5dd	track A PD-12: fixed, pnr_r10 meets hold in all 12 scenes after route
+e3fb116bae3949d5201a7a7f834b14f069c9a0af	19923393594e1bf4fd4ac19a5a40293122520a67	PD log 2026-11-21: pnr_r10 routed, 0 violations in all 12 mode/corner scenes
+99719703ba91c138b13ffbe88d16f825b32cd2fe	5f7462c63912d36efa9017a666613c269e70a1bc	PD log 2026-11-21: pnr_r10 to CTS, all 12 scenes met with a 20 ps hold target; route stopped for memory
+affe1362c3b6eb7b7ec5fa1595df10ad7833e3b5	db5b6c91fb4836d47e273c63e71445139b17e0ec	G6 6.19: RTL frozen for synthesis (tag 1tops-rtl-freeze)
+467cbde88e2a01b38ecb9f53bda12f71d9c362d8	52e97a6c3e117bb545a68a9a1b1d97344ce77c3a	G6 6.18: long run PASS on the freeze design (t_chip_stress 20 000 operations, seed 7, four masters; 18.9 M instructions, 14 380 SBA reads, 0 violations)
+c1889a3fef278978454e4c72f57177220bd62bea	8f8a96db92d49b5705d3eeb469e8093a4a53b756	F5: gate_a PASS (77307d5), gate_b PASS (52198d6), regress_all PASS (996da50) on one design; G6 rows 6.3, 6.16, 6.17 written
+996da5019faf36ba9422b4813eef3c5b195d3539	4b17f7d00d36254f6c0b126b1db2f89206b424a8	TOOL-A37: check_docs no longer crashes on a latin-1 locale (18 .docx stale, pandoc absent)
+52198d68a8a9222016ffe6b2c99f40fad67a51f4	5aaf59302c951e56c20533adcf055f6ddbcfa67d	SPIM-6 follow-up: eight HAL exceptions of spim_ctrl.sv moved to their new lines (static_lint caught them STALE); 0 open
+77307d5268178affe29737be86edff738ce1cb2c	8b0cc5c6fd0280dff337d52a134b301caf1f997e	F4: coverage refresh on 9910e6c (T-19, SPIM-6 in): 221/221 directed runs, 198/198 UVM runs; every block 100% functional and 100% code after waivers; waiver audit 0 unjustified
+8c5d147867bbf0eddd9a0792412d1f06fde80384	d6805ed5852dbd53a8af7025eb81cbb53c6eada1	run_pnr.sh --from: keep the memory blocks' 6_final when copying
+1c6ae59e4a7885a98fa57e5691bbf3d8a46fdf64	bc9fe87c12cce01169eb90efe6a6405e90ad5f84	run_pnr.sh --from: accept the new run's logs directory that holds only run_pnr.log
+9910e6ccd44f66f89b47eae4cdbb54e209fdb714	7508ca7c337bc37a1d995f8b4e333d9983407244	G6 record: SPIM formal rerun done; long run restarted on the SPIM-6 RTL
+a635f2a23da9ace6f8a76b3acf4533f0c0ea9ab1	f9d143ce7a141ae6ad0f0fa8efdb03a6b33a4c82	SPIM-6: spim_fpv rerun on the patched controller, 36/36 proven, 0 cex (JasperGold 2022.09)
+2e214b3951ed4945f5b3486cec84c91d564299cf	95777cb90a644a08e9d6e4b69536ff4a3b9e05d5	track A PD-15: the CTS latency balancer does not close the hclk spread (pnr_r10a)
+c2676c1856044c0182b9e83e5d39b7d42ff683ff	35a31a65862138ca3b47747b7be8f255aed8e7ab	run_hclk_spread.sh: repair the usage comment
+27d35b7f1fda703012c69b84689eb7b9e050a693	5e1374d7405f47802bcb19fba371e14910f84298	PD scripts: run_hclk_spread.sh, arrival spread of hclk over its sinks (PD-15)
+dcfc5e0240523a7ca291df97cf21c932f1ddc6c4	9aa3464423d3a5beec9a15759147d9b8c391c8b3	track A: PD-16, the F4 RTL changes had stopped the ASAP7 flow
+a9980fd7bcd359374479133b838cb9d61aaea2d4	0134ac93d804d42f73fc9a8451373bb9ed485850	ASAP7 SDCs regenerated for the slang netlist (PD-16)
+f135a5c1b18401e6e2c85e5878baf294443e5c44	0469e28b8da2d044a1d2e9c927c6d12e70c50f3d	ASAP7 SDC generator: divider flop names under slang; i2c_scl_o/i2c_sda_o removed (PD-16)
+9a7d451856e765ddfc37b6932a1cebdc33eb62e3	e2024e918c9c089ef0c5ea5889fd03514b3a9138	ASAP7 config: read the RTL with Yosys's slang front end (PD-16)
+d18598c5efdc2595aa0cbfd243c0a99321562eed	d86025ee7850fb30f1996200703b9642accaaab6	SPIM-6 at block level: tb_spim checks IRQSTAT[0] after every transfer of its length matrix (fails without the patch); vPlan SPIM.F22.CHK4
+185f49dd234a0cae871e9ecfc8ce04477c0db83f	fe404abd94ac571ef0120ff8698e7dbfbe890a37	G6 record: flow/5_soc/soc_g6.md, row by row with evidence (6.16-6.19 pending F4/F5)
+cc4325f3b1953d621e298bee3854c262efb01ba5	f68f053dc54dc2eb88f911a29a67f54821810adc	G6 6.4: I2C read and SPI master write at chip level (t_chip_periph steps 5, 7); SPIM-6 fixed, TB-A22
+339a0d839e037f3b34268fe8bdb2713a2c3d7b21	52ff875988168356f464a28cc145f591390c561a	G6 6.12: memory march, walking ones, address lines and byte lanes over ISRAM and DSRAM (t_chip_mem)
+e756c4c5d658a96b2a426d818f2f0ac7994c83ee	675222043f820f25e20da69c64c1d3998d25e3fe	G6 6.2: every register of every APB window read and written over AHB (t_chip_regs, table from the RDL)
+872ade43923d17de6e903f47812d49f1b620d8ae	31ef162f80f1a469b6bcec2d6a6632e33fc0a0a2	G6 6.5, 6.13: CLIC enable, level, priority and nesting at chip level (t_chip_irqprio)
+e49e5d5b68aad96f8f7ade76779dcff0b2c5cb95	80acc11060f2ecee1b40fb605655835f0abe3de5	G6 6.8, 6.14, 6.15: seeded random chip traffic with all four AHB masters; SoC functional coverage of the address map and boot modes (86/86)
+7bdc73810000c340c691e60d3e764146fd2aa42d	d0fc3f3109653ae6fc227bb2cf2d3c1c5cbfc179	G6 6.1 (D-42): UVM bench of the whole chip, tb/chip_uvm (make uvm_chip, in gate_b)
+4373a285cbe598320befd74d9731081fe10f8abe	a556ce111ad976fd0c0c0968fc87da95c2851a29	TOOL-A34 closed: every hand-run JasperGold script rerun on the current RTL; AHB and bridge given the environment of their SymbiYosys suites
+c688056fb82714cf0105452a9cc96c732b77b008	f505ad79158301c8a5848a4341c8ebb9c59e1e8d	T-19 (D-41): an MRET behind a sleeping WFI waits for the wake; G6 6.1 scope ruled (D-42); stale formal scripts and coverage data caught (TOOL-A34, A35, A36)
+aaad3d32b468936f11e036544847317a330809b7	aa31721125dc779d1c45ac750cb91c105c632550	D-40 coverage closure, part 2: chip top 100 % (toggle 2039/2039, functional 57/57) after reasoned exclusions; every block at 100 % on every code, functional and assertion metric after waivers
+238c8e6e3e00f9b1e2504453767f9cf0dac47e50	33b7e2c8e75b3b5eab9deb2919eefab0f5fd4d04	D-40 coverage closure, part 1: UART, APB shim, memories, debug and SPI master at 100 % on every code and functional metric after reasoned exclusions; chip top-level open
+848e5e3d682318be467e7b87d27f7aaaf724a0c9	5b62a083717d5c74db7a639d14bcd644a4f36b84	D-40 closure, whole chip: HAL 0 open with vendor IP reviewed (412 per-line rows in 26 classes; one reason per IP for the parts GARUDA does not use, Karthik's decision; the gate now judges everything); every block coverage report PASS at 100 % design code and functional (core, DSU, DMA, AHB, APB); Superlint rerun, 62 findings each classified (findings.tsv); waiver_audit 0 unjustified in every file. BRG-3 fixed (RTL): an illegal access in the HRESET/PRESET release gap got ERROR with HREADY low for many cycles; H_ERR1 now answers OKAY wait states until PRESET releases, spec [N-9.3a] (accepted by Karthik). Benches and tools that had rotted outside the gates: TB-A12 (DMA env model to DMA-9), TB-A13 (branch-predictor CRV under Verilator), TB-A14 (AHB ERROR-cancel exception in two properties, resets with no edge in four benches, stale check counts, DMA divided-window assumptions guarded for the one bench that divides it), TOOL-A26 (cov_core image prerequisite), TOOL-A28 (core and DSU design coverage unmeasured since the .sv rename; waivers re-pointed or removed; tests for DMA SAR bit 23 and the I2C maximum TIMEOUT). PWM duty readback takes the duties as an argument (gate_b caught a stale read in simulation). gate_a PASS, gate_b PASS (HAL whole chip, UVM eight environments), all SBY formal as expected, every mutant and planted defect killed. Open for Karthik: approval of the HAL rule list, sign-off of the coverage waivers.
+e5b2f5c1abacff26375b4f5ef1a606ac6d034595	c7aa54c5fd31fa0a531db83054942bcadeab6cbc	D-40 zero unjustified waivers, closure for own RTL. HAL: every rule runs; flow/2_static/hal_rules.tsv lists the 59 style, structure and information rules that are off, each with its reason and the check that covers it; hal_exceptions.tsv holds 178 per-line rows in 17 classes; tools/hal_zero.py fails on any other finding and on a stale row; make static_lint uses it (--own while the vendor IP review is open) with a self-check; the count baseline, hal_waivers.txt, hal.f, tools/hal_baseline.py and tools/hal_deck.py deleted. HAL 4583 findings: 3959 under rules off, 351 excepted, own RTL 0 open; vendor IP 273 open. Own RTL fixed and proven unchanged by JasperGold SEC (13 modules): dead pwdata_i ports of the DMA and timer register blocks, debug haltforced priority, PWM read mux and duty readback (a function taking the duties as an argument), SPI slave FIFO pointers, head read and W1C width, reset_ctrl counter width, UART strobe, shim IRQ, DMA arbiter and expansion-window indices. Bridge PWDATA proven by an old/new miter (flow/formal/ahb2apb/pwdata_sec, 9/9). Verilator: 4 stale waivers removed, 58 checker widths fixed, one specific line left. CDC rerun: 0 violations, 25 reasoned waivers. Every ignore_bins/illegal_bins carries its reason; I2C F23 runs the largest TIMEOUT in a stretch. tools/waiver_audit.py judges every waiver file. Found and fixed: TB-A11 (three checker defects only Xcelium saw), TB-A12 (expected failures and known entries of fixed DMA bugs; DMA probes and env model to DMA-9 and D-32), TB-A13 (branch predictor CRV under Verilator), TOOL-A26 (planted runs without packages, stale mutant libraries, dsu_mut and cov_core prerequisites), TOOL-A27 (chip CDC not run since the renames). TB-A1 and TOOL-A24 closed. regress_all PASS, gate_a PASS, uvm_b 176/176, every mutant set killed, planted UART 14/14 I2C 18/18 SPIS 12/12, SBY formal as expected, DMA probes 9/9 and chip 4/4 with no expected failure. Superlint rerun pending (the first run was killed by the kernel out of memory).
+8db238050bb7108ad0b5825b8d751e1510dfe77d	c800a29bf6e8d9e3e62a267df2ca1f6527fae642	F4 port: HBURST/HPROT out of the fabric (D-38); APB shim split, DMACTL and the DMA request only in the blocks with a DMA channel, PWM/GPIO DMACTL reads 0, pad synchronisers as their own modules (D-39); expansion windows by generate, core_sleep and the I2C data outputs removed, CLIC SVA without hclk; address/CSR compares as two fields and zero tests as reductions (HAL LRGOPR); bridge PWDATA from a flop (HAL CBPAHI). TOOL-A24: every mutant source re-anchored, check_mutants.py in make check_tree. TB-A9 (branch property vacuous since the renames; CUVDSI now an error), TB-A10 (bridge bench under Verilator, run_sim verdict), TB-B7 (JTAG load in 2-state simulation); Verilator lint clean. Verified without the Cadence licence (wg0 down after a reboot): local_synth 59968 cells 1 latch 0 warnings, local_lint 0, Verilator 19 block benches 2074 checks, 9 chip programs, 66 ISA programs, every SBY suite as expected. Owed: regress_all, uvm_b, SEC, HAL, mutation runs
+b21ef9a530ffca39574ca38d76e10d411f9f3d30	1f8ea650d0d8556b024c6f3cacde477a05e285d8	F4 lint pass, fabric and peripherals: state machines in their own modules (dma_eng_fsm, tap_fsm, sba_fsm, apb_phase_fsm, brg_ahb_fsm), one process per register with explicit priority in DMA, debug and I2C, outputs and ports nothing reads removed, widths narrowed to what is used, DSU accumulator unsigned with size casts, garuda_chip_core split from the pad ring; every changed module proven equivalent to 202625b by JasperGold SEC. I2C #1 delays removed; provenance of the 15 vendored files edited since d995a4a recorded under patches/ and checked by make check_tree (TOOL-A25). Formal mutant recipes re-anchored; DMA coverage proofs follow the removed constant bits. TOOL-A23 fixed (local_synth: 1 latch, 0 warnings). regress_all PASS, uvm_b 176/176, SBY formal as expected but fv_ahb equiv_a16 (stale simulation mutant, TOOL-A24 open)
+202625b450c1664cced99d534ce8a3329ed3dfda	ca1ec52f78b976801bd5390231a333d57800e2ed	F4 core lint pass (D-37): logic nothing reads removed (architectural PC, mem_to_reg, duplicate and bench-only ports, trap cause bits 30:5 with their coverage waivers), csr_rw down to the write-data mux, regfile without reset (SVA with local variables), CSR writes as one case, clock gate ifdef replaced by file selection, lines within 80 columns. TOOL-A22 run_blocks.sh names, TOOL-A23 local_synth via yosys-slang, TOOL-A24 opened. SEC core top 20/20 against a7c8db1; regress_all PASS, uvm_b 8x22 PASS, all SBY formal as expected; HAL own 2808 -> 2592
+a7c8db10bf9ad34270f58bef8f4edb3cbca92c06	55c8d848cacd80108cc0f7bdac5f35e8111b0a3c	F4 style rewrite of own RTL, proven by JasperGold SEC (98 modules unchanged against 263a7d3): SystemVerilog procedural blocks with named labels, begin/end, one statement per line, 80 columns, named range widths (garuda_pkg), timeunit in place of compiler directives; packages compiled once per run (PKG_SRCS, filelist_pkg.f, expanders add imports); mutant recipes re-anchored. regress_all PASS, uvm_b 8x22, all SBY formal as expected. HAL all rules 8258 -> 5345
+263a7d353a9b79bb242b2901dc97e5d159c96a04	b265b516102807655df7177f1bf8d380c74914c1	formal mutant recipes: package constant names and .sv sources
+0e5e464ef72282c1f88541a229b405906726de52	2b922eac01274b3c5153ebc17ae7b76ba3061cde	F4 directives out of the RTL: the six define headers become packages holding only the constants the chip uses (garuda_pkg, core_ex_pkg, ahb_pkg, dsu_pkg, mem_pkg; soc_map_pkg generated by tools/garuda_gen.py; garuda_map.vh kept for benches only); own RTL renamed .v -> .sv (SystemVerilog procedural blocks follow). regress_all PASS, uvm_b 8x22 PASS, every SBY formal suite as expected
+d995a4a7de781733e0bfe64ba46c94868c1a3298	4e23ee244a2ba6698d07b4132b751f098a981c67	F4 renames to HAL's defaults (Karthik, 2026-11-16): one name per clock and reset through every port; 14 modules renamed to 4-16 characters with their files; no numeric suffixes, reserved words or upper-case instances in own RTL. flow/2_static/renames.tsv via tools/rename_rtl.py over RTL, benches, SVA, harnesses and specs. HAL all rules: DIFRST 33->0, DIFCLK 33->0, ALOWID 129->9; regress_all PASS, uvm_b 8x22 PASS, every SBY formal suite as expected
+7faec5bb3a3bb2476fd416d08e51d60d7131dcaf	361f641e8b9a7d1340cb53be96cef5cbf73655f7	F4 tooling: tools/hal_zero.py (HAL gate, every rule on, per-line exceptions that may not go stale), tools/sec_rtl.py (JasperGold SEC, RTL against a revision; Conformal LEC is not on the licence server), tools/rtl_ports.py, tools/rename_rtl.py; the F4 method in flow/ZERO_WAIVER.md
+cae901e8615196f654cb302ed24cbe6bbfd4c062	4339a6bf77dce4fd11f369f0670ee4b2063c34f4	Zero waivers, batch 1: one core reset (D-36), RDC-1 proven again, formal mutants and suites made whole
+5dfc2efc60ce0ce3179d96b683d38cc0ea23b2a4	8953703725ac79bc6cd9071c2e4137cb00692683	G5 opens closed: last core bin proven and covered (JasperGold, CG_DIS), MACSAT test to the ruled spec, one vManager session of garuda.vsif 206/206 with the core vPlan back-annotated (5.8 761/761, 5.9 9245/9245 with waivers); TOOL-A17
+f8434ca6b74ef5ea6073b16845e5c30c832ae92d	50f8613e3547299c4acd6928488154f5d24fd0b1	G5 row 5.8 closed: core functional coverage 760/760 over 189 runs (was 733/763); t_cov_csr_ro, t_cov_irq_ids; tb_boot IRQ_ARMC bit 31 and +FSTOP_ON_WFI; TB-B6; two exclusions proven in JasperGold, one awaiting a proof
+78bd7cc950317b83167e190b13eabebbd0ac0cc3	06e5ae238d2989932cac66316fec2891e6b24bb1	D-34 verified on Xcelium (tb_crg, uvm_crg, chip programs with X-prop); HAL baseline CDFDAT 1 -> 3 for the t1-clocked divider
+b45fae7701dced7622d661fd36a76121a6bc0dd0	d26857da1aac11f39eee3d05d9546cdbf6d2fa8a	G5 (flow stages F6, F8 for the core): rows 5.3-5.7 and 5.9 evidenced (flow/4_core); arch-test 59/59 and 1000 riscv-dv seeds on Xcelium vs Spike; random waits 1320/1320; CoreMark 1.67/MHz, Dhrystone 0.32 DMIPS/MHz (sw/bench); core code coverage 100% with waivers over 178 runs; TOOL-A15, TOOL-A16, TB-B5
+aa103a0b825760901ee42ecb37278860ab57b725	b259b5dea1b330d089a854dceeb7b068b9cba57b	pnr_r9 results: PD log 2026-11-14, PD-15 updated (slew mostly fixed, hclk spread cause found)
+7ca3212061f979923bb3ca65bf3c3b2647fc8198	2e7bd556b2b5d651a4520772e9b137f7357c10cc	PD flow: one command for the corner flow; slew/cap margin 20 %; 10 ps hold-repair margin
+4be81f9f512ec7fb88bc8b12037d595f019039ac	fc59f01e7af509ec960ab2dc1d1935ed45e334af	PD scripts: run_power_sim.sh, the chip program run that makes the SAIF for power (PD-14)
+87bd0cc8c2713bed5d6cec1992b71abdcfeea3cf	8c7a4da9a0c8db3df4d7870215abbdb246dec5fe	ASAP7 config: SS (CORNER=WC) is the implementation corner by default (D-35)
+9d436f77c2c7dd8c8dd167d82720c653d6fa9ace	5b9da891b18e485b0f2117135f7dce51f59d0f49	pnr_r8 results: all 12 mode/corner scenes meet setup, hold met at SS/TT; PD log, PD-12..PD-15, D-35
+afc2485921f34ef48eafe8e2eb50be3e62042161	07bbe7d0f274d2e738aadb74b01c436ec187872f	PD scripts: power from simulated activity (PD-14) and a routed-design validation step
+51d8cbf6ff867c9eca76806eaf827d73d5dd9c87	8ddb2ed36463953601d3b52eeb78312fa1a9db19	PD scripts: one STA mode per scene when corners are used (TOOL-A14)
+6b033f175778474411e4c35035b088163ad7ea50	f9f16826d0008bc824e7eab8e36250912b55edc7	PD scripts: optional corners (SS/TT/FF) for STA and the hold repair (PD-13)
+8cae4804d4edbac43824d3966e70973e9b351b9a	255eb1a7418631ec2d3ab97e444a7cf366b4cc1f	ASAP7 SDC: 30 ps hold uncertainty and a flat +/-5 % OCV derate (PD-12)
+e246afa6e0a390eca33c300b7fb784587b563ed0	354f9fbc18fed259cbd402b4c51ee1189e7da9f2	clk_div: t2, t3 and t4 as flops on t1 instead of a ripple chain (PD-11, D-34)
+b1e33d7dbc84052eac2a6518359b426d6663e354	6c49274b6878169f28797d987b69f70ac3c3d28b	G4 flow extras: every mutant set killed (debug, mem, spim tests; mem M8 proven equivalent); APB BFM holds PWRITE like the bridge (TB-B4); F5 exit table by block; replay R4.1-R4.7; G4 review record
+c3f68a64fdfc59f47ca36de5f3106a51d64d3fd6	dea4e32b5d3d90dcf76fcdbb680b82c89982eac0	G4 (flow stage F5): core unit rows 4.1-4.9, 4.11-4.16 evidenced (flow/3_unit); bench gaps closed (FENCE/FENCE.I, BP_DIS, forward_unit bench, corner crosses); t_hazard; mutation results; TOOL-A13
+45aef55a820f2d1205ef5339b5b3dbcd9e52d4c5	854a70f7ff9c7822c767511f38d253789e3983bd	regress_all PASS on acb29f7 (inlined id_ex and debug_module)
+acb29f7f2dffefae4023209fe174410ee20b01c0	52a9ddd398a0a75b2430214ebaf217f7e7f2cf45	X-propagation reaches all design logic: set_bubble (id_ex) and kick (debug_module) inlined; rulings D-33
+aeecf3c91ab2242295289a7595ac4029a73f6e5b	4e4c7cc3cfa23ca6f62fa2cf8d0bc632f7de7cd8	G2 close (flow stage F4): coding rules 2.11, core lint 2.12, X-propagation record; TOOL-A11 closed by the full-length Superlint run; TOOL-A12
+d395563b72a68e426bdffa51fc14d56f362e8483	d068147ff6cd441116e95a8267e52322a7b06269	Replay by gate for G0 to G3 in flow/COMMANDS.md; TOOL-A11 opened: chip Superlint evidence for 3.14 was incomplete
+98f4d1b1081e02ee5b922364c2571d84bae5d302	d47591bbf47da57c3c3d61e36509bf68a0710fd1	Flow map: flow/FLOW.md, the RTL-to-GDS flow in stages F0 to F16; run evidence 2026-11-10
+759af4708976a03e0a74ba35111b06a191e39093	d7e3f38fa7e00277a2c1f527f02cff5ef0ac1a76	I2C-11 closed: smallest supported PRESCALE is 61 (ruling 2026-11-10); I2C formal bus model
+8854fc091b195f6deaaaf0eef442b4f0da77203e	2143a25cc525f9dba214da928b22f86f453f8b64	TOOL-A10: runner and environment fixes; DMA formal 486/486; DMA mutants 24/24 killed
+e192910b7498822d87a19b21f35aa74638f7bd5b	24e8380d29b5b0e01a7d91c33fefdf897f64bdc8	Run evidence 2026-11-04: gate_a PASS, gate_b PASS, regress_all PASS after the rulings D-32
+9d9c2bbd94e70c3caa27dd9a869e13aeaa646f6c	2b901ea1b94c97871fc423e678e863bcf1c6ed2f	I2C formal after I2C-10: a_tip_bounded no longer refuted; I2C-11 opened for a_sda_stable_scl_high and a_al_releases
+79c5c4c3023bdb93b05c55d0df7342016f24f419	409823e5237fa95297f5d6e034208be8d82856bd	TB-43 closed: six old ported DSU sub-block benches retired, their spec-written replacements pass on Xcelium
+073626d2b4abc3b7326e10aab5372fe45f788013	f568387019f9830b0a287a4c44dd0de63b6105d4	Rulings D-32: DSU-15/16/17 and five more in the specs; I2C-10 in the RTL; TB-A5
+2234cbf9a83aeea3bf3afa669857618a1d603024	b154e2d5a26a9d0ffa75b9e32520f3b8a1b238d0	Rulings D-32 in the core: DSU-14, C-17, T-16
+0bfaf05194232e7edd581239563a5ea42d81af4f	1d5b29b87ca5c98d284a799dbfd33e502a4ef1b8	Rulings D-32 in the RTL: DMA-9, DMA-10, DMA-12, DMA-13, DMA-14, DMA-15, DBG-4, DSU-18; DMA-11, DMA-17 in the specs
+368fc5dfd231f5a34384ea9e5f0fa3182bafa167	39815b91cb6848a30f90eb0ed630833f871fb808	DECISIONS D-32: the owner's rulings on every open entry of the two bug registers (2026-11-03)
+dcdde953084df82ee7cce98f52559b9bd1f4f900	a187c4cc1908ec58c201d8d267b4c6f1c4f781aa	1-TOPS G3 3.14 and 3.15 closed: chip Superlint fully read; JasperGold CDC and RDC at 0 unwaived
+dc55557daf3ff7498237c9342a97014cc68b7c98	fe7412add236ebce2ce25c5d21946dc015ddd058	1-TOPS G3 3.15: first chip-level JasperGold CDC run; run evidence after CLICSWI
+c85f90b57977cf015c209a027117886f5a1683c7	672794ed0ea511ca23124828ccb43a40fbfa283b	1-TOPS G3 3.14: JasperGold Superlint on garuda_chip_top, every finding read; CDC script for 3.15
+65857bfa8e1bf5b30ffedfdb8adc7de397e56217	ff8d864b8526af98fdb85b91fc20d14ae82a69e8	1-TOPS G3 3.13 and 3.16: AHB decode at chip level; floating and unconnected nets
+87f62a7391664cef88cbcd03c4b101c3dbe9c148	863b4ef613960da3f97536d865fdeec6b723b579	CLIC: SWI_ID as a sized default, not an override; clic_sva checks it against the yaml
+a5c06a1dbaf4db98b3efde332417f09a659fd5d9	ca32800511a599cdc7f4c59b7b2f603ba20b486a	Software interrupt as CLIC ID 23: CLICSWI register (1-TOPS G3 item 3.6, D-31)
+dfab0bbf08f64ba296587f7ee71298a9fbaad266	17bcf3234a71a3b7b131c880fda26ddd7e03caab	1-TOPS G1 item 1.13: core micro-architecture document, written from the RTL
+f7703045210882b746dfb9039242570ddcba1fc0	181e842a987512e6958bfa8bcffce67e5fed7de7	1-TOPS G0 item 0.6: tag rule for the gates; index of the signoff evidence folders
+845cc074227862f95d20e3726e363a927fccf597	44c77ede062706cd3fc336b19c066e35cdcad21a	1-TOPS run evidence of 2026-11-03: gate_a, gate_b and regress_all on Xcelium 22.09 / irun 15.2
+f7f1ee14a404b683a3be06664c9b57ff22d3b4b3	2abdc923608b309566863426bec52f88276a7942	1-TOPS G1 item 1.15: gate-count budget from a trial synthesis (113.3 kGE measured, 150 kGE budget)
+1bdc34fcecc4c7c1eb71076e0322272e6a52a268	e4e7d16b103b29c8cca70407ee1cfe32ffe05c66	1-TOPS G1 documents (1.4, 1.5, 1.7, 1.11, 1.14) and G3 notes (3.9, 3.12)
+e366f8bc1fc7ec06477dd36a83abdb002e6a4331	30ac1ce12e5576bb2fa0fb7c57d60a68f898745e	1-TOPS G0: tool evidence (items 0.1 to 0.4); make regress_all ends with one PASS/FAIL line (0.7)
+aadf050ada6d3dd3c41a7ebb23c0d63d70ce95df	64f10e900d7c3e85e4ce7abf3bbfd9a2f789cc7d	After the track A merge, on Xcelium: chip builds again, X-safe routing properties, lint baseline (TOOL-A9, TB-A8, TOOL-B8)
+32144c638d0b0240664b663fab66a33c9855cf56	8a3467e8c87e6aea8e36ec028a24cb91c14944e2	DMA UVM builds on irun 15.2 again (TOOL-A8); coverage sources; planted-defect lists
+dcf6f7d4335af6f68c521697cfd6344984474452	3fd36ce08e3ac8a948cb495fdc660d8fc7f7e9b1	After the track A merge: DMA property follows AUD-13, known DMA-12 detector in the runners, dmstatus 32 bits, lint clean; track A statuses (TB-A7)
+586cb0b714d493879f4ede545c3b1dba973c3097	4f6152214245d733cbb3a77a438724e95a942422	Merge track A's branch a/track-a: RTL fixes APB-2 T-12 C-16 RDC-1 CORE-4 T-17 T-18 BUS-E AUD-13; DMA, bus and core verification
+9ab68040441f9ccdf03fd9f6a324a4ba6e17896f	5471596f8707c71be46b34658dcc087c8db8e9fd	Docs: folders, BUGS.md archived as Docs/bugs/archive/BUGS_HISTORY.md, PD-1 TOOL-18 TOOL-28 carried to the track registers, DOC_STANDARD (ASD-STE100 based)
+8b68b4839b6e2ba71b10f0a7556afbd5d3434c4b	0a73a6e30978135fe2dd2fde129bedab03fc7ec0	cov_chart merges the uvm_dma runs; track A: TOOL-A2 does not reproduce on 5.053, TB-A6 unreachable bins
+6b06740e867e6623e665a46226d4000e498d8c25	b0c48807495d05243f495483cbe5a3fc104f80eb	DMA coverage: dma_cov under Verilator 5.053 and in the UVM env; directed steps for the recorded holes; cg_beat 131/131
+c416034e59268f68991944aff4950f7736bae13c	5784ffd8bb4f7f5d64c675295b99409d8f72bc80	tools/cov_local.py: functional coverage from Verilator, compared bin by bin with the IMC record; run_uvm_local COV=1
+08d86483dd7812372341d27a013755983306482a	6a64a607fac594e4275031fe83a47bff11ec797d	Merge main (bcc0728) into a/track-a: Karthik's DMA UVM environment
+1d8a30d297bca0908f40da214bf8d33448ba3a70	6eae71e195f56455398d44c7356ffefa791998ba	Track A reports: core/DSU/DMA complete report and coverage evidence
+829f68b50441be16f41d2f2796c8267bd5dec054	062417ff68553756c4e0ec653c6bc9404b0595f8	DMA verification: properties, register model, environment, formal, coverage, chip programs
+8cdec39eae05853ad13dceeb2be7b3be0c50683d	946cb14b0acd4bae72d5f4973173f2e514549b25	AHB interconnect and AHB-to-APB bridge verification; APB-2 bridge fix
+fa0dfd7e6ab10cf8549a9ff304f4ba1b7cc04b51	220f09986f131c3030051195e7e9cd1d8584c214	Core and DSU: RTL fixes T-12 C-16 RDC-1 CORE-4 T-17 T-18 BUS-E with properties; verification
+621b72a3e9f1827a91f441b718d91dc556466b3e	7dfab7ee92e9e077fce5f65f6763ec106cc8b1f6	Track A infrastructure: strict runner, suite manifests, self-tests, coverage tools and the Cadence (irun/IMC/NCLaunch) scripts
+bcc07280a717c7b7d217d4889dd50c81e07f547e	0f46b9c93240e5f43fc83e8094fd7a8aa07ce10a	BUGS: TOOL-26 fixed, TOOL-27, TOOL-28; track A: DMA-19
+114ffab0a90a67ce61683ad458ec57b0b9f02774	5cbed085481c501f2df1453cb910adef93ba3811	make uvm_dma and uvm_local; run_uvm_local.sh covers the DMA; DMA plan rows implemented
+8e96c6756c68d08907781569590af6ef61e954eb	fd1d92aaec5a173c5ef74786bef2743cc35be048	DMA: UVM environment - register model, AHB slave, request agent, reference model, scoreboard, coverage; 9 of 9 planted defects caught
+7cece696f38afe03435e02d1ce03badb6ab6e480	8c8a0773f2cd03f0b31d76e5332b287a6327a219	UVM: APB driver keeps the SETUP phase under the IEEE UVM library (TOOL-26); GPIO reserved word (TOOL-27); gen_ral little-endian
+167aa935078d4e9cecaa35e5186328b55cfc2ca6	1616c59e5ace2de2a9b9ec7b61a0927abdecba9d	Merge pull request #3 from KaldhariKarthik/a/bugs-track-a
+8ae175a394704448d642d587efb978db408f9b2f	576d8f56c1887a6bd85152e200e9687995b18974	Docs/bugs/track_a.md: Track A findings for core, DSU, AHB, bridge and DMA; T-12 RDC-1 C-16 TB-33 ELEM-8 states; DMA-11..18, TB-A2..A5, TOOL-A1..A6
+5cb6ddec3e3927e8b0fd8cd69e458b1b2c06aa6a	32f65494224e161ab6425d8f1b64e248312fa988	BUGS, handoff: TB-42, TB-49, TOOL-24..26; PD steps now in the repo
+6d20bdca1360dec5eac3776691a562a8187f0bbc	b75d031871c7987e83155489d9c4c8693707cb8b	DSU: back-to-back stream mode for tb_dsu_top (TB-42); golden model follows DSU-11/12/13 (TB-49)
+b77f3afd02ea1085275e31819fd8a5b5b49c255a	151edce1b715380e2e7026f88543de7f987e31bb	run_uvm_local.sh: UVM under Verilator (experimental, memory-guarded); run_sim.sh: Verilator -j 2
+591abe5de80e420bb84bad26152604456e7c9d0b	dc99bfb19d035e9d8db92f07f9aac5472a3459b0	UVM register models: UVM_LITTLE_ENDIAN maps, so they run on the IEEE UVM library (TOOL-25)
+8711d76f0fc5fed5e6118b1b255239bec86bba27	b719a43bb9061d439be9ef1f5155ef47ca157f4a	PD: run driver with memory guard, run summaries and run-history table, make pd_* targets
+c59d728be5866a6d380193fd17c879aea379eff6	1390f66d14a7a1a23f875576548f00af0ecfdc5f	PD: clock-tree, clock-phase and GDS image steps in the repo
+b31e11107811e3d6b72e0dd352fc42139f2bd65d	43c19528a6128b85dd98d10e35a03fd7cdb37a3f	PD: multi-mode hold repair and per-scenario STA in the repo; per-scene table fixed (TOOL-24)
+4466181c120672d77cc463c3eed490a867fb5bc1	c9706d5aa52e27fa9df368836d88270d22f2b4ff	BUGS: close ELEM-7, PD-10, TOOL-19, AUD-4; add TOOL-23
+3b5e107f57b22da49dc478e3ff1651bf6d967bb0	de6ee380efed21c298d793f020491d3eb88d5d16	run_sim.sh: generate DSU vectors before tb_dsu_top (TOOL-23)
+7c619c5cdb126007f20ebdbce90771ecb4f3fa53	7b0f532128838b2632447c89180eefbf37838a1d	tb_mem_subsystem: fixed-array shadow model so Icarus builds it
+9be85f8dc3aa628c637863a75256cbf311f69512	56506255951ee1885b4f6635633aaafc1498f51b	ASAP7 SDC: ext_rst_n false path through the input buffer (PD-10)
+6a4416a9ffde087647bf77c49ac3b275f4f8cbcf	620d63f417284cdbfa7fee6d84518e3e9ceb8d47	tb_clic_ctrl: add the level-compare covergroup (ELEM-7)
+dadcc35b0b2dffaa58fecaf7a3959efaaff8e3a1	9a121cf95823ff2902dd913fece8cd9589b595f0	static_lint_selfcheck: say when the HAL log is missing
+aa18390b40d47f8acd3d6d2e8352014d9651368b	00808810d28804deb1974887d06de2288b978b7e	run_synth.sh: print the hierarchy and totals with Yosys 0.68 (TOOL-19)
+4ac2f222816729b25b249beaecd3946887b18218	0441d41305b41b4cd51b87af0065d427fde64a47	Assertions on every module and formal proofs of every block: 0 gaps in the applicability matrix
+3abada21f1661c925653696acb87bbca2cb41350	581236c52dd4cddb25a384cb573f8ab771c33a77	Coverage findings for the whole chip; DSU control properties
+d8caeb4ca0b4a5ffa859a565b62e69fa74893b08	12c914d3dffe8d010ebab3911281073065cb4231	Functional coverage on every module: core CSRs, interrupts, sleep and write-back; chip wiring; the APB shim; all in make cov_chart
+3fa37a8105afdb281dcc521bcd879ada539015c5	cf1a0a023c2c8bbcff99e3deedeb9e17aaba03b0	DSU: covergroups from the spec at dsu_top (instructions, accumulators, operand corners, illegal encodings, shifts, overflow, flush)
+022c837a5c12aa82ea20b0666cc275ba1e169c1f	4bc1145916c5fe8f7098179f8cc33d935b7fcd92	UART taken over and verified; SPI master: properties, covergroups, 34 of 34 proved, two defects fixed (SPIM-3, SPIM-4)
+80749ba674310f60f545bd15aab33d10e9128d92	1c1bd8b127ec46cf1bd1e33b7320f2bfcbe71a30	Memories: 13 bound assertions with an end-to-end data model, a covergroup per memory, 13 of 13 proved on a 16-word harness
+80d8d5f2bf60408c3877abadb5e3498176d5aadf	f0c7989bf3704c6f7ac42f54970e3c9bc857f32a	Debug: 26 bound assertions on two clocks, covergroups from the spec, 25 proved; formal finds a lost SBA error (DBG-4)
+56fe971488ebe1c7c5de2f84ea3eca679da61968	4de98c74e6b478459021e2133cb0084cbc33c44d	DMA: 93 bound assertions, covergroups from the spec, 80 proved; formal finds two defects (DMA-9, DMA-10)
+d5dd50930f2bb06aa0789dd663333be980682da7	05d9d74c00f88bcf028fc39dcc9ad038d1acac67	AHB interconnect: covergroups from the spec; formal catches the five planted defects; the bench slave model's ERROR during waits fixed (TB-B3)
+fbf3e3fa02df7778a47f4c8dda8b18bf02ccfde8	c6f27147ea1008cc455811280b945b2e802e7641	AHB interconnect: 20 bound assertions from spec 7.2 to 7.7, 20 of 20 proved in JasperGold
+1f7eb4ba43e1040eb1cd91ecedfa00531c027af9	a6175d05d3d1d8c11edaa9d88e8e9e866df7e0c8	AHB-to-APB bridge: 17 bound assertions, a covergroup from the spec, 17 of 17 proved in JasperGold
+4eebf69e75c12b9d99c211a6175e0b7608d73301	73adc25f0cbe36f929bf629535267ff12b7d1576	Applicability matrix: every RTL module against code coverage, functional coverage, assertions and formal, with a reason for each not-applicable
+b7550353750de3b94e3c23ab8984213ae149e04f	241f897d424e577935e3ad482d6137c105ebd8c9	Lint: a reason for each of the 65 switched-off rules, every kept rule classed, a baseline that may not rise
+2b87f1ac0de49398f69b4370c4a64f49b2f7f69e	a9df921bd62b2dbeec7fa2ad21bc52fe8478ec79	Superlint on every block, first run: results and a reading of the 21 findings in our own RTL
+88d1585847ce01cc0872a000e561ddc6efadfb39	f4799ddbb14b06f6ae54fa6f7f63de35f0fd91de	Superlint by hand: one script, four settings, and its README
+e46861d6395b4f282cb75997fe977ef6c185c918	16e1c1c17fb2737abb4810ff19ccb08a6e17675b	Constraints and their check follow the chip-top split; the check's exit status is real
+5d267e4654bf6fab30fe7a72a163af55a667f73b	4ba66be30c04b8185cf7d228486251fd4335a615	Genus check: the four bidirectional pads are accepted at the core boundary too
+ed919832db2befb0f41871b423e3ca8c2f187c54	aa1b633c041368f4e0ff6c35546badcda9bd28e9	Chip bench: the SoC is now under u_core after the chip-top split (TB-B)
+8fd5efcfea4a542def9759fe73767ee9342f5bc2	406de0027a02421267aaae3e03e1973d9fcd6e39	check_tree: the open-items table of BUGS.md is an index, not a second definition
+f5a5f1b189f507b7b7028e2b3534962bb80c47df	6cdb65e0e34152561f01bb491cf269d1d3cc244f	Line endings: text files are stored with LF whatever machine commits them
+859015a4b4af7226a038f9500599ae1b27da798a	2916efa9cc0718fbebd6f1b6086f9ef1ad9cc6a3	Coverage of every block by hand: coverage files for the UART and shim benches, one report script
+e71ce4fe8d5142aaf8567a4548f8785fbbe29d3a	5e751ae12c480f64ab97cba9bff84b4e46398ac1	I2C: UVM environment with a slave and a second master; three defects found, two fixed (I2C-7, I2C-9)
+b755530e86e9fbd511684ca9d8b264d04d500ee6	c869a2ee2310a91a4ca36fb0abcde3918f01e0a1	SPI slave: UVM environment with an SPI master agent, ten bound properties, planted-defect run
+83eb848f8dfbffd57bd3f77b864742fae4080582	002af8f3e0990c7eabdf99786d6b8ac8053b1a0b	Timing constraints of the chip, with the reason for every exception; they load clean in Genus
+4bf22001439aa3e9682a625370079c80bfb914cc	f67434fe34edbbc587dba10eb9503bb5588c8a63	Register descriptions of UART, I2C, SPI master and SPI slave in SystemRDL; UVM register models generated
+193e826558b956833c8325e13bf895fe54471a3d	bdebde0d4018e0a7af156304b1dc11241b855ed0	Coverage waivers of the five closed blocks checked in JasperGold: 920 of 942 confirmed, none reachable
+11434353589ec1df243e242cd941919d71fc8a73	97a1e62eb2f3ace36093e8746533ddb96ac9746b	Lint on three tools: Verilator and Yosys fail on any warning that is not accepted in writing
+55f03dd7aa6d91785a6fa14ab18221f174b12852	3d5108f480890c91164833a08b3f10f6829d3ade	make nightly_b: the nightly run of track B, with its first page
+d76607853bce769f2c9057270344913ebf1bd440	6e51fcea8c54a1f0bc7de29e5b518e1570c13db8	JasperGold: pipe_ctrl properties proven on the whole core; GPIO and PWM waivers confirmed; apps granted
+beadfa246e8e9a659ae3168ee1b7cb617fa41d62	3b09f0ceed089ec7261d3c35657945bf0c5b7849	Bug log, track B: every open entry has a ruling and a task (plan task 0.15)
+95ea5b5977138e158ca4e5ea295dd719834ba5e6	c1ace555b09922c10f01d49e3a5591a91198a63b	Clock divider: pclk edge in the same simulation step as hclk (SIM-1)
+5e45e6a70dddb166318bafc32189e6deb6e01bca	3b885ec784f03eaeda7e411fbfb5a4aa7f820338	Reset controller: the cause of a reset event is its first request (CRG-3)
+6f9805bec7c408f73ae96f29faea11fae0a4d040	274fc00a97f9755a0e3269ee5f06794acd2a9089	Coverage chart of 2026-10-14; gate runs keep out of the coverage databases (TOOL-B6)
+ef88e2ef05b0a598c9e77baa200adc3506611a5c	a87470cb1f382c85073b131d51217809b5fdd740	PWM: every pin is a flop output, no glitch on a write (PWM-2)
+9376aee477bab82fd7994af67df582cad5623223	38c80f396f9e88abe73759d6c95b747c5dab1c1b	make check_tree: no library, PDK or licence file tracked, no bug ID defined twice
+a8dbcf4696c872f889cf325aaae9da5af4a16be5	0d8f7bc38e9a681bc56581692aab1ace2030cb23	Specifications corrected to the RTL: CLIC map and tree, watchdog warning, register sources (AUD-12, INT-2)
+dff65e2bfde51c417a5508c64b0bcb4881255cd3	8d1d69a63a4c7ce28881eee1e5bf75c6b74359f4	Shim: per-word register map, PSLVERR exactly where there is no register (AUD-13, GPIO-2)
+3b69a8964f758e779ddcf15516f9fe65d5e1528d	8c10568bb9536d43f7224025754cf22c2f1349a5	Timers: a write to the read-only WDTVAL is ignored, no PSLVERR (AUD-13)
+eaebff5064ffa4136379942ce37019527b5d6f02	4f9b93206fc54ff411e4071c22d5ae77a3468184	Top-level plan: results of 2026-10-11 and 2026-10-12 in five rows
+8949f1cc3792ad9d53e51e7f740c7206e327f9be	170b29fcc2e9c527ae9ab40f51443e64452d7c28	Coverage by block from IMC: chart, counts and every exclusion with its reason
+4eb76a5b331ecdee828ebc0a692388212a2190cc	7e147d285d908c5b8e8c2e76ee7be79566fce3ef	Runners judged by one verdict, with a self-check; core and chip benches under Verilator
+c8161b95fd7d20fde5c7c62255cb34b4b3fe41e6	8cfaf935ad1c8d89a2f6b134ce482d24a8013c2d	Repair the licence-free flow on Linux (TOOL-B1, TOOL-B2)
+7f8b70ad3b831d7593722ff6782e713ab29b977f	47343ba89af0c6268cbc11c4c26d743df6750530	Split the make targets and the bug log per track; review template; gate_a, gate_b
+c25bfa0dd2271f94fe5179f94f0d571cb1388c0d	3c47147c84ba4dec82bf1f22008968316b386829	Docs: update README, handoffs, how-to and coverage to the current state
+2d547110093cad0a052adc5cd1692b186084e3d1	fab9efc25a33cb8734336418114c26e625701b98	BUGS.md, DECISIONS.md: open-items table, DOC-1, TOOL-22; resolved open items
+51d3e6abb42401cbb58283835880a826c76a860e	6bab4f639463bcab22847095e1f5d9dce9c2785b	Design_Docs: sync specs and yaml with the RTL and rulings (DOC-1)
+868118ab6eb62ffbd14d6ff53d48ef3721071503	42b2c994b456894d7d2365665ebfe49a07aa147c	BUGS.md: section 1m, Track A core and DSU findings (T-16 T-17 T-18 BUS-E C-17 CORE-4 DSU-14..18 TB-39..43 TB-45 TB-48)
+b8b0f5a38b7bd4b876db0dcb33d360fbff47373a	a26d0830cddca84afb64ffebea0eb3c37d259c9c	CLAUDE_HANDOFF: B2/B3 status through the first exploratory run to GDS
+f262eb682c1f7956b4113a0ddbcfca2b3ee87766	d8e57b1abe4fe8852eb99349e00c79212bd6ff1d	DECISIONS.md: D-26..D-30 (ASAP7 exploration, timing scenarios, P1-P3, mock memories, WSL resize)
+0571a349c1ad7adaf9f38fee0f637e13c34c4eae	b916177383a53d36ee6db62e34e8a2b90bb3d7bf	BUGS.md: section 1l, physical-design findings PD-1..PD-10 and TOOL-18..TOOL-21
+0970cab17e51a2079c1026531da9a8d96124dda0	9341f6ef803ffa1440d0e3bbce39a31c56a2076f	PD logs 2026-10-13/14: synthesis, STA, mock memories and P&R runs pnr_r1-r7
+bc58fd577e4b515daa4ab76ff6277e51e1f9dbf3	0fa8dd7ac53737b91116521077f4d9303918aa9f	Verification log 2026-10-12: z3 enablement and pipe_ctrl formal
+f7b9b97748f64e9c6acb02d39fc95e73a30fc55f	ef4a032782404bd734edfe825dae0493aa7ce650	TOOLS.md: record the validated z3 and SymbiYosys versions
+20b0612d3aff3ba847bf101d7bf20a4b9e9d72ee	6d178fefdf42ba08a6e3c76c8aba9968cbb35c66	pd/asap7: place memory macros on the routing-track grid
+7a3b77286d944623d29c5c60b92bbff459fc30de	aaf966dae890d168700e5c85dc9614cdf3dfca09	pd/asap7: top-level ORFS config for garuda_chip_core (320x300 um die)
+1fa41fa947ab93cca32aadb5c1c73087136cbe43	d60df9f570f14cf0cca322bab0217434917e6cd7	pd/asap7: ORFS block configs for the three mock memory macros
+e16934d26e67917166407c43a2425532d7e63540	ce802d19acc0ac09698e088c2bc3b293eda7fbd1	pd/asap7: mock SRAM/ROM models with formal properties (exploratory only)
+f94c05f964df344c1fa7584a1364ba8e7f64c8c0	50254c05f75f6367aa5167cd29605c4640ad0b40	constraints/asap7: per-mode SDCs (DIV2/4/8/16) and generator for ASAP7 exploration
+107d874d0d254a9f432da590578850137f639aee	d71b6ab10ac0def59e87c1d3968fa4f916c8e88d	constraints: draft 28 nm SDC (ns, four DIVSEL modes, named exceptions)
+a5e69b497ed21d373db88890ca1bdca7e28e9398	75dc0e1d9f826a3430750ec899aa0f34a98b1cfb	sram_wrapper: instantiate named macros under GARUDA_SRAM_MACRO (P3)
+346b224347ee8440ac55d6913cdd0d3b77c6b2ff	7a50d538466786dc9dc7a77330ba9fdd23d70c48	garuda_chip_top: split into garuda_chip_core (o/oe/i ports) and a tri-state pin wrapper (P2)
+ce743a28c12ce178ee426f0b1144a7744556595a	eba6a8f1e7eb7e31328719cf774bc5021240d1dc	core_clk_gate: map to OPENROAD_CLKGATE under GARUDA_ICG_CELL (P1)
+e43672fbc7c55a12b889efe114a952ac5fe753cb	72b42e47319e357387ab451f98366f74c9df33dd	updated openROAD requirements and tooling
+38d288ab1784e8cf398b8237393f2f9d7323d1f2	229849121acf61a5e5fd001b3487e4f69b4dbd4f	updated WSL requirements
+9c5a3081f3811d16b70a60853705677cc8a70d0a	a896d29347a6bdda41fb49d77e6ce13ff86cd558	scripts/sim_verdict.sh is executable
+efea71e1e31b58c506e5c3b09f07a10b676863b1	28675c01f7a51b3ab7b85e0ddb451a20062aea1b	BUGS.md: section 1k - status of the 2026-10-11 fixes, TOOL-17, TB-34, TB-35, FV-2
+e5ac1bb347dfd3a257026dc6966e631bd92d5c08	e06f588ed7fcfe358868cfbcd77f682df32fa58f	Verification log for the 2026-10-11 free-tool fixes, and their commands
+776951103497e538d3416d5310eeb29c1ca37292	af51cf99d9c0ec4b63cc78d600b7a6618bcba414	Fix TB-32: tb_garuda_pc_gen's reset is a real edge at time 0
+c0dce4d729893a6bd1431d807b1216253ad400e1	3ec2438caaba3f77a9e4fa4fd54cee50db88022a	Fix TB-30: tb_chip's reset pin falls instead of starting low
+34cff0e439d16755951c463d2f57f84b88ac7938	8c347e793c3f6d4790a0d08286031045f09b4ee2	AUD-8/FV-1: open-source formal for pipe_ctrl, assume-guarantee, vacuity covers
+22f5b683cf650a357c2a02db1330e5d4a8ecd71c	c5354c1647ed5538a5882917cca4e0f7116a60ed	README: the memory is 132 KiB, not 384 KB
+145ac530cbc16343a9a39458e1a061f3900c4f04	506fdf46929b2d339b6163cb2db602766b165cb5	Fix TB-35: tb_dsu_top passed with its stimulus files missing
+658683ace8bc8177808f0d6b501f3007b476627c	c8e3c4130e6419ddb10ff0c9ab34e0acc4828c0d	Fix UART-3 and UART-4 (vendor patch): baud counters compare with >=, register entry 0 reset
+c6843f2ffb66b123e48961a0e55cc2366da40273	583afa8e327160ff446b477a25583c27dae77815	Fix PWM-3: no latch for the read-mux loop index
+69c79ecbbf12ffe7f942e3710e2e7f34f3e18df0	c1b1ed1fe698cdd7926a37f842fcc9df4e7b3cd8	Fix T-13 and T-14: bus error ahead of MRET is taken; bus error ahead of WFI no longer leaves the core asleep
+6aa73bbabe0d0b3b265da48d2c76164c5da749ea	706ec523b43094ae185f32cce271c8f7c886cc44	Fix TB-34: a_pclk_subset_hclk fired at time 0 under a two-state simulator
+c22c00e4044bf091b1a9d3b4988a22053aef17b6	13794a7bb05d71831252de8cb181434da40650a9	Fix TOOL-12: lockstep.py reads Spike's exit status
+08249c2aa2d41854699f705611db4201117ea4e3	0aca3c1ded46ca609fc3109eebc3bc9c41119fe2	Fix TOOL-14: run_coverage.sh fails on a failed run and does not merge it
+c75fd2b4414e75c73202be05641b90f361a697b2	12415eb2efd38e750a1ab051027c5f252f2f6179	Fix TOOL-13 and TOOL-15: sim targets fail on failed runs, filelist defines passed through, SIM=verilator back-end
+8123a524c22b1bdb6f9ec6792b15be5bb1acd156	7993d678ba9eb01396c6bd68f41d02df33895e28	Fix TOOL-17: vendor_sync.py on Windows (paths, encoding, CRLF hashes)
+b90b481d8f91d5d8d1cd3887c3856c38033d87f7	60527cccdeb969380ccb6f10f8f8f216e8f719b4	Make targets, commands and bug log for the 2026-10-05 work
+919ae7aa91233bb266864221f48e45d6422efc32	42e8e827819aa88ea53fda3cd3b5e72a312fce84	Stage 3: lockstep on stores, traps and CSRs; riscv-dv; CSR map against Spike
+748e3efd73a5fae000a22d62461a35abc72302f1	569e4e07075463c8bab8c8171ec3f18e86254891	Stage 2: UVM environments for CLIC, timers, PWM, GPIO, clock and reset, with waivers
+8ac0de7de89e7c0da09d8e7b20c87a25fc349af6	5d9f096df8a3e6dbcb926ad6358f3e7a2f52b0be	Stage 2: shared APB agent, register descriptions and generator, properties bound to the RTL
+4b4ca55bbc14d6a5a0c3e3a8b4e1fd03ae5c08aa	64f8ca611788d5cc5dc5954de174479fbfb1994a	Fix PWM-4 (prescaler stall) and T-15 (mepc bit 1), with the CSR test
+c1b3cff0935b12b26ca7931088e3aed33a4a100a	e51b5a793b81efe412fc7acb71cb94ec60a4ff4b	Stage 0 and 1: sign-off criteria, feature-level plans for 16 blocks, reset-domain review
+91425a35d536bb53248d67797fcb9bb32a1030f3	b5a031bf857bfa3ada4558e879f308ae591e21bf	Merge pull request #1 from KaldhariKarthik/bugs-audit-1i
+5a76428d045b2c7ef45834573f09ab2cae21a150	12b5da4ce971500a2fe49ad6295b1d28cd606b10	Record the independent free-tool audit findings in BUGS.md (section 1i)
+aae00a245026c5fd17e26479fdf13d4f5e90a7fc	81822a1e65f3c56bbc99c2decc79036f724ef6aa	Record the 2026-10-04 flow run
+228563ba0dc7e9c3f7ebffeefea063d9c2869b2b	6f7ee78b7ec49bc5bfc7d739f1a71c87e8fad899	Register the new tests and add the vManager regression
+b19796804f8d8a86fb79d93e37e97ba0f9c61c3c	505adb623d55ce21d5a8f054e7fb1fedf5822115	Stage 6: add the trap log and breadcrumbs to the chip bench
+e805f9fd9fd48e1da9f66f0f3e54a479d83f5d5e	9f6a998aeb23162c9d012cfa2184a305f3d58316	Stage 5: put the SPI slave in the map and move the DMA error IDs (INT-1 to INT-3)
+dbb170273fe40c0b2fc46406fbea2a79281eaba1	c0a727a08e6e3ed9f5771998d8dcdfca7b2d1f63	Stage 4: repair the element testbenches (TB-27, ELEM-1 to ELEM-6)
+26ab406101683d12eb7e22f92492c9ebd1e0c506	d4ebff38d6ec5484cdad45b585d01c91ba2bde80	Stage 4: fix DSU-11 to DSU-13 and add the back-to-back test
+36733a1d55d01edaffd37ba5ae87eae1b82f9128	d244c875e5a0fca637f16aa968d651c14bc424e4	Stage 4: fix the hold-versus-flush defects and add the matrix test
+e06ec77a52b2a3ce7257c64c852b22e2af2023ed	ecd8029cf8204741a9958f3b2c614fdb69345f9f	Stage 4: trap reserved encodings in the decoder (C-13, C-14)
+f7b019c96d5e2faa340841c8105f35424f561062	0e48c1771a0c68453d2cf89eeaff4995ff1c828c	Stage 3: run Mirafra's UVM environment on the SPI master
+3aae66df5053f7839e917ee5f9028a0eb39972cd	ce86c0ee8fc4b20645a438211e887b98b5bc7cf6	Stage 3: extend the UART, PWM and timers benches
+fe4c8fdc8f3f5650f44872256575814b33c2a61f	77b1dce33fbbce196f6c4978ce74e4eaf4c78991	Stage 3: fix DBG-1 to DBG-3 and extend the debug bench
+9704b1a519e3da96c777a62b5a1bf88afda00e8c	33941d73fbb2d6da0bc99854501809997c31604b	Stage 3: fix DMA-8 and extend the DMA bench
+b86754d1efcaf09d022d5ffbe431b3a7b2e35cec	7833ef0055ba656f8ff577277ad2b257cd55d55a	Stage 3: fix I2C-5 and I2C-6 and extend the I2C bench
+91c87d661eee81f06a0ee4d18ee46bec190681fb	ecf72613375187cf797f01c499684c944d7002dd	Stage 3: fix SPIS-4 to SPIS-7 and extend the SPI slave bench
+de141e100ea4bf554d1bccf63d71eebe483a59bb	6be3f0a2d9e1137c8e954ee006243604c69c9542	Stage 2: lint the chip with HAL and fix PWM-1
+69050021ed08c305ae4aa58588de92b571a439b9	8c8c76937a505cd78ced38945bb0c1f01e80b41a	Stage 1: write the block vPlans from the specs' own plans
+5ca25d613aba24db837894e1dcd80f887df7371e	2893092bb2a92bcc3016ef649566b46b5887f497	Add the KV260 build evidence for 2026-09-28
+0994a20b50f57a28d4df62a2aa245c1a572a4e82	f5c758759bb6ccebbd877c96a52f9cc753380eee	Record the KV260 bring-up session
+b1c6610525203d8cfeb398fb45bbe754cbadd8a9	7bb17a6c453b6400dbc2dc2f3bfcf23a54aab7ee	Update the headline check count to 1,219
+0bc85963e42aa3c61d8e88ad38468f9181c177ba	a6a6d9c126efa0926bf2f14255382405aecfb26a	Record the APB checker in the verification log
+5dee07bd9d4697c34449b3ed470a94c82483f13b	b6a33823a6b5f5ec56f55b3b2147e8b47ad452b3	Record APB-1 and TB-24
+f952f0eeeb618bb7a48950d3d035ca139d858431	e1f6033711e4ec645274d1ff8a59864b807ed0e4	Bind the APB checker on four peripheral config ports
+7a21fd68ccbeb5db64f174e2f544b184ffcf355c	df38e683cb6428a2bfeab8b48f13bd85540be8dd	Bind the APB checker on both sides of the shim
+89551a55c8e1c2f474616eda6fd8f4d1152e4227	32bacc7a2fedc2628ee32749079376a9243cc58f	Bind the APB checker in the bridge testbench
+e223df61c2b257a8f3497ca311070866cb3015e9	706338b8f4d8fcc468735eb5b509e0ead18424dd	Add the APB protocol checker and its negative control
+e82dca960a98fa8d8675c858d5a5d76c81c8a90e	f4450135831cdab440a43f2a0ee7fdd9ee00b437	Correct the stale numbers in the README
+8a4e810a46153db6e9c291579a66dba7a3db6b45	8a3bed3e8c71543cca2f65488ef0a344f1dd9198	Record the local-flow defects and close TB-15
+7fa20b7694abdcf7ff67f2eb10e6f3b462af60a0	84af7fb7b1eeee9255cf65f42a7e7e70d5f1af9f	Record the local regression and what each number traces to
+a85c1fcb951afa8eff3698015fe6eefc86c638ad	31c3080764cb2ac68eaaf49af46b17db78e82695	Flatten the nested implications in tb_load_store_unit
+1c3eb4cee3ca9894793622755b2dde4b890a01bf	2adbf03978c2c252c4460612c22e8bdea09d5c0e	Add the licence-free local targets
+be3b52d0f3bbcbb7bad148f2a968362db9e493cf	d967f55813c8b243c57d4248eaefca35d146d63b	Run every block testbench Icarus can build
+f6a58f7c32e7bffbb1d1164195b7408b0863b11c	9c9f4b2bbc865a3af3fb33fe2b1d34f26b240383	Drive the SPI master and DSU testbench resets through an edge
+d54360c697eba7f5d0b09a6b9b953031f7278fb2	5b7738f15bdfef12a60568cf095c64bbc10bdab9	Drive tb_debug's reset through an edge
+06eafebf3da75c3e8c9840763ff0e329c1756ecb	07ac650e3571ed94c47ef53b6152ef79175c5e49	Drive the bridge and timers testbench resets through an edge
+c31ec2fb7dd529d088231fadac57612f9dd37e4f	71a2e0a3003269430a902ec36a8e74ad83a60731	Drive tb_crg's reset through an edge
+89592557b7a5d6da2ff4df09699f83ad38bb49e3	d5b34026dfc9ad666ed39ce99f75c3deabdffc27	Give the AHB checker a negative control
+926e48f4d2697db94d09c7c71a6651a53178156d	6dee48cb2ea56bd5162c5a0ddfb23d04ecaba331	Exempt the AMBA-legal error cancel from the retract check
+cef6ffac3abc7c45475f04adfd554e2a01a4d9ec	3feab51ac30df4fa100ef34c242899bae10b2dd7	Make the latch gate actually gate
+a33a560c8491ba86d6005264c4a2658e3dedb6ea	541bcad4cb6a5b8f1ef346b6d5bbd1065dce577b	Keep Verilator's own name off the front of a comment
+7bce97f85d3495d15b2757b9d340a4362b9205bd	ce73256521bc471188620640ad72c8283fd6cf23	Make the filelist expander's output usable by Verilator and yosys
+38ea92fae8c38c3a42f1132b22a332ca112495a2	578d00877b1f607dc8645f58a70d9bce7179f6e5	fpga/sim: Verilator testbenches for the KV260 wrapper + host runner
+d9c7ed3e08a97f00ade65c04226b8fa603a9fdcd	53d0ff8fdcafcb5367bb3602d88bb9f124d9e56a	Ran on FPGA
+97622e68c2430a53c7bd97064c7241e1406d5857	a2c1cd586efffb13a966771a2c1d5b2f0ec14f45	Regenerate the map headers and record block 14
+72c9ae2cd7f888691f9d28a1c48116a6ec28dfab	3f54b8ebbe097b70c33c685d27b25377d6a83a65	Build block 14, the SPI slave
+9ce08bd1ca50dd7c591a06f0791e6fc28f54556f	cee6374e0f540699c13f2ca6d4b17d56b6333b1e	Sweep the remaining specs and give pipe_ctrl its properties
+034d3cf24439c85781433e5e3dd0407c4bf9367c	75073507dd9fc6a913f961c623867d7976be4502	Put the APB config ports on pclk, and audit CORE, DSU and DEBUG
+7bf17f5106c99bd6788c1c8aa40130ff19760aca	7e181fc6beee4379c25c38b68499b7e0466280cd	Reconcile the design docs and the RTL
+f50d5b172d86a0f6ad200127c93fe884a8e56aeb	a04e4d19636ff4f0f17d1d2ccbe470ed3cc2e930	Record D-25 and the peripheral findings
+a7ea054590d227251030cad19db3beb32d39d568	fa6ba42ee1c0809dbb55005edf54a075d2bf552a	Wire the last three peripherals into the chip
+eb2ed6e686a8f5e7adae929fb150f7535ef70dfe	c7f61026fb08c7005fd1de314190c0bdc9b8f98c	Add the PWM block, written in-house
+944fed71f0c60eed3280d8dfec20eb6b71300981	0687c1f47cd81d9c8d883f25ed594d6b138bfb7c	Add the GPIO block
+47eb60374847fee1ef2b97877e773eaa15f0d37a	d8c7822327991b6d45e5474d790aaa508151bc73	Add the I2C master
+47e10a00aa6e4b8ae8da20442dd1e425a26b3840	9b253f2f0744cd62de5ecd9120b52c74d526f5b8	Write the I2C, GPIO and PWM specifications
+503486f20d68fc46dd98df8716805c152565b5c4	4b5ae73e8ed7248f5ec4a70b93c9dd5a3bc7b373	Fix stale patch references in the UART docs
+868b0d82964c59891155411cef8794a4ea48f8cd	01f9344d6505dccbddd6bbf620a87845dfc155eb	Record D-24 and the UART errata
+435eb2d003c0c9b86216b0dc5afea63c7e4bd77e	703d1dfce733153013cdabe259df18f3cca43608	Report parity and framing errors from the UART
+f39c97a2d37f5c15f2495d4071e4996d55359784	000c0bd05abf59de6eb81cffda461c9de903bcf4	Patch the vendored UART to report receive errors
+5760c2f87f7afc67e7c72f7d75d73519cd59ef48	73e11720aca8ce3a441857fcbb9cdd0e3d5f74ec	Make the vendored patch mechanism real
+c47b1b4937cd7d2576a09bf1db09c62b04a2f027	5382cd2c39da84e026d3a2ca631b84cc354f96a8	Record the peripheral bugs and update the handoff
+e6be1b2a4dba47090aa8fba98ec446323309908d	f22b5af547dbf5ea7a8192c4f30995b2a6e5d758	Wire the three UARTs into the chip
+fbd8678c07928b9f23d3ba0eef11d29b391fb767	06cb6db5e85190b911e67985e5be76bbbb780d5a	Add the UART block and its testbench
+149c36ce42b922ee2f9864ec0e28cc548793099a	fb4eb91724fef46589ddb2451496e43a0724e226	Keep -timescale to one place
+49c5906a7bbf90027b23d920d1171cfa77adce94	3862a0490be0fb91d7f46ac4856d5868c62a6344	Give the shim a reset level for each synchronised pad
+a6d121bd8addba340537beb5ae222bc03c2c600d	3c94f3609c2ecfae9fb6810a92ff1405194e9217	Write the UART specification
+fcde7f46decd7f72ea01be53ee2a12b29a0d2d61	d1e78e6b13abb58bdc1bd0d9e313582f3dfd621d	Record D-23 and update the handoff
+2eda46723b4ca7b6e98ce282e1dc5ab6027b2414	ef235454e90061476e3929b1956eb556bfb2aeb5	Boot the chip from SPI flash
+bb7d4afb4311ff8f6e80f8898fab8b5825e02dba	0cff42f6a5ae211f685a4c6b0e912ae2b383621f	Wire the SPI master into the chip
+346ad00a03593a2aa473ab27d85d93f9ebf9c039	fbbf9760025df3bcff9e1a091038fceef6d04103	Add the SPI master block and its testbench
+51c279c63cee770ca1a5ae5b5ff7dfbf957d392f	d0cc7aca252254a72035c4cb09df76eda27bab6c	Write the SPI master specification
+8d00a96e74a051f95d6dadcf017cec932a9a0396	f56624eef9ead9a8f49bd87d9abf52ee4c3bf4fd	Add the shared APB front end for peripherals
+5cfaeaac0884733180149e20dacc6a4691a23c9b	1d3c84dae381c6fba44af01edd613b07ce7704fe	Vendor the PULP and OpenCores peripheral IP
+96260fbf395a2e5488daa6cf51430388e18bf60f	278d6b0f1aa1fd64e705af15025c03a97ec4ec79	Reconcile the design docs with the SSOT
+552ed767cfe4a8380d2ac704eb723ff38737da28	5c58b526ffca2a59df380549747924edbf6eabdb	Remove stale logs, old coverage snapshot and unused filelist
+eb7138af30f4e1b9f23b18428d3408377376208d	d5b3e351feca5093249117f42f5f13122a77a883	Update decisions, bug register, handoff and README
+3e9b8d3b917a86fdf97b5c599578f2d8f90ec594	fadc0fe94a1deece0e15b3cb9740815bbebb088f	Add Makefile targets for blocks, chip and Genus check
+fd5a9801d760742833698c049a41383db851083d	7a9c446a1dfd52b45c730322a9b60471cc298c54	Add boot ROM firmware and chip-level tests
+36e963007008593e4d869fe4ea26c2b8098c659a	ed92929b43c393fc45a0549e93669323e45604cf	Wire up the Rev 4.0 SoC and chip top
+c888c637741346102c2f93aea6734511a6e6c74d	894746cad1d268936e467a8bfb7309955f46b499	Add JTAG debug module with system bus access
+2cd845efb91abe9379da4fbc4c5fea9e9c6d18de	283ca2523f5f0c63caf391ec0150cd246f1da68b	Add machine timer and watchdog
+f9851261d1bac93514a14022d4b8d05da1f72605	08e72931870751c14c612c821940c568fdc4eeb9	Rewrite the DMA to the Rev 3.0 register map
+be0ed6df14c76b3843d7ff9c779583552a28255f	c8a39a176d576e3f6f46dfcc1fe301bfc9f56c14	Simplify the CLIC to level-only with 32 IDs
+9e87492a2af5dc8deb44ffa2dc85628c1f04bfe1	50a76a4832c0531fe44f10d3610db958e1eca7c9	Fix DSU overflow flag for large accumulators (OVF-1)
+f5ddbe610fc187d00e65533ad12df689cc54d95c	36db02102b26fe108c77a8a3a406e43dbd2e5ccc	Trap reserved instruction encodings as illegal
+1d24d483950ffc55d4240c167fb9790f2b90b7bd	874c9953db46b364bd44208a33dddf91d0646118	Move the core to the Rev 3.0 boundary
+994cfe064d7514c2bef593872949269f03c79dcc	ec21b21dd284f45e3f073fa3643b71908665ab74	Put the memories behind a sync-read SRAM wrapper
+56df8ce7a5423ec139b8dd68ce73d88766ed7711	060395986c75423ec1f5e2dc08626296bdbc8a24	Make the AHB to APB bridge synchronous
+182d85c038ec102bb777bdc3a6e0405137abaa7c	76e26a8932d78b786ffecc5ec00db8f41bd30cec	Add debug SBA as the fourth AHB master
+f8c6464893e60b1e2302078be6390ec9f1159830	9ef64421ece8551b371d69292e60a09b8a98e0c5	Rework clock divider and reset controller for Rev 4.0
+92aed401fd1a43371b0fe41e05580cacaf338082	845c2b5c9e1123dba3a4ef048d1a72787a616c38	Generate address map headers from the system yaml
+1baa5f512a85d12d5f6de7e9d8bcec7996ac78ef	34fc1667119ca0d08e7dd14e478fef8782a95c7a	Rename docs/ to Docs/
+f218c84870de0a4d0b3cf8ed4d87f7126ee660e4	e9b11369e9719a5286b4cbecc68981db9ca64413	Add Rev 4.0 spec set, archive the old design docs
+b62931f189b47e6b8105ec2a37ef16172b904776	48a63b4b7cea8640719ed12eeb69217249316bce	fix: correct CLIC register index width
+558111946598731953ee2da3e04231f51141622e	278c6308c96dce664865e8162f606d0231a43902	docs: document RTL implementation and verification
+7dd45086fede83f001a3a202eaa3fc7dd731860d	43d42bdacdf73c6c263db4aaf6054568b53ffac8	build: add RTL simulation and synthesis flow
+dfa451da2f950fc3aac56d856e6d18808cae9cbd	feb540206bcbead7c7ae6d71269e931c50b9f185	updated rtl logs
+ea71f6ae51d14406746116719019b9f16fac297d	06231113304cfba6e6ba7e012f022ce0fcf6d023	feat: integrate new blocks into GARUDA SoC
+72ac2ad211915faed9a6130f86535180da4f0679	c4a8ecb1ce93e221acf8d4dad596036048fca9bc	feat: implement clock and reset control
+7e91191f856b9ea426861fcb6b158822ed6ba795	1308882b02de2ddf445d4738b65a4b4014606871	feat: implement CLIC interrupt controller
+6e29adb1b1133879a084e96503d6e09e9591dc6e	cfcb1bf15d4b7f6670130db8eff15bb595b08ce5	feat: implement AHB-to-APB bridge
+b3140c9eb42d4e37ffe2dcb95166061719825d81	258722a74919346a50d74f57d8a326d6c6999c04	feat: implement memory subsystem RTL
+16de1658c5267341b9c49419d1059198da5c4a91	f894fee514c375cb890a94bd73f76ec2106082b2	added ahb to apb bridge design docs
+0a4a34dcfd37b1601459b65a9692f71e67722bf6	e0ddb9848c8e9275ed83c95fe61cdae1bcd92210	added DSRAM,ISRAM,Boot ROM design docs
+6cc8b980266e607848bcdc781ae9e326cd285646	7ccd28c48f2fa19c1e1e75670ec86bfebe45fbaa	added CRG design docs
+95c6f64b37849f9574e69a8d839d3bd2dc6a1fac	a33b1f3778146ce62177c0e3415eb820571d18a1	added CLIC design docs
+f4bba9cead2de23151dae4ffa5f5cf9e29ff5180	621d6a4b74311d200775b88de4d1717d726b9bf1	changes made to DMA
+36e4ca5a4cc1de34e9950959759b742616ba30ce	22e0f8fb0f2f8b5781e391fef9010afb6765d5c5	updated bug reports and rtl log
+e77bbd0cf6b1592825af9403147fa225506cef86	4aae3493315700386d9e883ad7d57a372d337e1a	Fixed DSU-10 bug
+72a65fd18f9492f290bbff75c736706dcecbd2e0	17204597232f64a086a7cde62ff18461d9cf4f67	fixed DMA-3 bug and added DMA-3a
+9d9d6bbee60f10f33c2a8b5fd9ad8e66569d9335	1159c417453cea204e73fef1eedbc699c1b03c40	fixed bug core-1
+fe8f2074400a9b309cc28cb46497b3d8b32666d7	cb62c465b60e37d449c970d022177368ebdfa47a	updated readme file
+5b11f6c24de2a392b596807213a48d90a86ee193	186ee341c0bd61509aed9ba86db9b394d91cb0d0	bug fixes and logs
+5a2cdf73a68c81379b95619429d1a1d2adcd4df2	085cacefb05be326206140411df8fbcd32c9f5ca	SOC level wiring_v1
+b09fe287b1dbb547422f6ed2fb0f1697c301b179	c6f30e879fc9c822994b8107eaee29e4aadb6ccd	AHB testbench
+d62b8fc2cccfdeae2e784fb2a4c60dbd93585ec3	d49088a0341463e6d1114fcb438d7c9bff6e84f3	completed AHB interconnect RTL
+31afab46283a8aed99e9b639310238d30716dad9	95d208dd68e75eaa65ecbca4b3247c1c69995a67	Add files via upload
+8e5aa0483af2b9ae2554a5295bc184534f7b331d	7a981f12786a664a4b65dc6111871d0069e3ed27	Add readme for DSU unit level verification codes
+36936fd039637f5335127085fb4273091fe17ced	ce592b51c345a29bcab11d28b7629de8bc925595	Add files via upload
+6114891fb0cfe3fd2827040c3c7e1b45558830c3	0366e7e33df454cb0198baa4dd6fc9de547e6c7a	Create readme.MD
+875099b77510ead110507cecc99cfe2cc91e47b6	4fd73ea2949b108f21204da673f040e4254c63c1	Add bus/DSU oracles and fix the four AHB-Lite errata they found
+3c6866ac92aaba01a2e9c96fd91a199d64dc3e1a	5e31f4cb609e55a87e22609ce7dda336789952b7	tb/core: rewrite the 14 element TBs in SystemVerilog
+48dad1393534ad3c5cfcc3a90da1ade90fa760a7	4e2e1d4390e0590c758f5800213124ed8aa3653d	tb/core: per-element testbenches for the 14 uncovered core blocks
+5e8c6531ec95cdaefac49f129c215db2d34757b6	1ee943cf66ee02d7b27a0eabaacae3963c379995	Added design documents of AHB Interconnect & updated README file
+c4114e45d10f1790446f7680bba3fb142a0c40ca	a3ecd84e5c8687388324f6d43597cc70ad6e670b	Updated DMA refrence images
+0b2bc7c0d37d316e80d72d34eee5bc23d4ec3f9b	eb69ecfa3ea81f37a442302018c5e75cb0a143a8	fixed minor bugs in DMA
+d4e317ffabdfd74b49df78390b0eff5e23ac843e	1aeea4436e4bd4b5892f9088b68f11b083696f75	Completed DMA rtl with block simulation, fixed minor bugs
+255b0d46e5afb74980050242810cc107ea03f233	7e93ae9e175507054abe29e8057798e40c10adbf	updated handoff doc
+7042345151a694e5ab7b43928ff44dd9db6f1821	6abd8042c80088ef42f9547ad81ea1c23b0b72ef	Fixed Dsu Bugs to increase coverage
+57f5de888520360660d61ce135a66de94ee339b2	3360d13de8cd5d69ce0faf887179bd44fd5c05e2	Ran code and functional coverage
+987ed195e34a6320eeebd194bf91c36b76afc457	77907651f638c3c279f38e40150475eb69b3723c	Fixed DSU Bugs
+53e7011cdc30602b28de34329b1f776fdbca69ea	3d58d999b3eaad6f6fac918e17cdfb3712327aae	DSU verification + directed memory matrix and fixed 9 more bugs
+77ef61f90f081c5d81d65801529e572fd7d58097	9eeb35614c94649f35f0bffeb4b91868660bc3c3	9 bugs fixed
+af3d45038160908225f804356fc176f308ba7eff	ea64fee4645bcf2c52c6ef23bddb00d2d001351e	Add files via upload
+2ae2e7fb22662c43763eaa8f8aa38c028bf9f4f2	5a476ab8a354a1aaf1b5135108eb272fb5dbabf6	Delete tb/core/id_stage_novas_sim.log
+c0f693aad67e2b01886dc8ffb63fc963a6722633	ac968668c38a01c790591e1cc85f39280387d254	Delete tb/core/tb_mem_stage.sv
+545e55a8954120ffc532df70f7bef33a21d25537	d6feb8ffbbe632301608e348fb84332f6e9b1e60	Delete tb/core/tb_id_stage.sv
+5e22971b5d4e6db37beb926114d1be74bf9a84f4	bbf3808a0872858d6aca5131ce3936a3d391190d	Completed Booting
+0f3488823dcbce65044620cc2c6517a6d0d207fa	7ba573182f6b39701b9a1766e3b7c505969c1e12	Rename novas_sim.log to id_stage_novas_sim.log
+309f3990c05a1a73ecc5ba66ce2e12332f7dee95	5ef2ec3a5f75a159ef54af76e96e82246690b00e	Add files via upload
+c5047afee3c0126665909b5d67353f4b86062b26	bee00e1c86b3c45d43dc23631fd7d4092c3e9ca2	Add tb_mem_stage module for memory stage testing
+6f65a6d15b0dd83738d11d5f1feee4895e7c0056	55b5e416452b72a0e92e508869dd2059e6c45e20	Create tb_id_stage.sv for ID Stage testing
+6bdda702dd4b1a82099fa5611ff04ae9d6d7b2bc	810b368b1db6c196803ffec5fedb644642eb9512	removed older verification plan
+b06191b526d796bde5e7215fda1d0f157ab505ba	8a59af7f736671186fb69e8169592c9c6b9f3a32	1.Corrected core bugs. 2.Integrated DSU and Core properly. 3.Added verification plans
+5e3eaf25f5645f5ef6ea2194b6dc1430320d92fd	877b1a3e0107756c5bbff30e3dd6478ccf80c2d8	Completed Core
+e4faca233eed5994f693b1cd39e3869a866f81f2	5cf0658a96b1aff60e78be5c35bf897d1fb94246	Added trap and clic ctrl
+da9cf526131b8dea964440ffb59fc2f70a462517	2aeb888e9487bf3996c10443c078d88bbe6b8e68	Added CSR
+d9ecc659bdf935469a3f9da44e920ce593ba6e2f	d4e6f918f96b5468f0943f32c918df24c42a3cbd	chore: remove .bpad debug cache from tracking, ignore it
+557a3bb551620524747c30c401f2515f3534aa9e	ca6c93258da0165a76baccd7e4480958523b2fe5	core: add id_ex, ex_mem, if_id pipeline regs, EX-side forward_unit, pipe_ctrl (Sec 11.4 hazard/redirect composition) + unit smokes
+d6d2b6e45e768adac0366ee5e5eaff9e53ef76af	05dcda5f9e040b37d361e5ed74ab38a607b141ee	Corrected Code errors in Core
+b7af33980335f05d35181b0fc14d3963b6bf7f9e	7aa3d3c98b0cb82d8c3a39a98ca7fda29f2dd931	Added EX Stage
+683312919ebda61622f45b3244ae9b21c31f4de4	69c955f6613f9e418ed6d88f4e77903ed4be3583	Corrected mem-wb boundry contracts and duplicate reg
+3e81dcf0ca3925f5a0ed58a24780c6fae10da365	004be42c049f48d0e554a885332413788b0e26eb	Add files via upload
+6d9702c4099e6a8f4f7f87935b7ef0d968020c61	164c1b3b52a1fb23d4044938a12fbe1caa823a0f	Dsu python ref added
+6a8078020309963abb553de652416cc313843322	8d828ebe59b177ceb1f14143b8a3f7ed68f820ab	updated readme
+bf5e7b08deb47cd71ad494db4e29cf4e4b54ab73	620615f9a2501ce7ed233d2486de52b3dafbb0b9	Added missing core diagram
+a22ad7bda54e82857a9ec95b9da4c3fdc14d95bc	ec71783652edfd6903efe5cedb8ac077febbd997	Added Design Documents of Core, DSU, and DMA
+e4d027d527dfe39f39ab8039afb39709d9aad960	2152d0041be7999dfc6be19f68ae3c0241b7d81f	Made few skeletal changes
+6bbeab906b46b886d89f771666bf1c172dd27656	f44926abf11969a3b1134e0b12f07911d77f2997	Add full project skeleton (.gitkeep placeholders) and dsu_defs.v
+e81563d7bfe0f758c376c665f133b8005edd3f30	7fc63d1c98ab2f953b0d3757b1f328e0ff3d096e	Update README
+bf9b68fe1c787e547830b6d5c033089650c1ebb5	1836bd7edc9475e3d88f2b6589ab811c30ae050d	Corrected minor errors
+dbd0a72a44ba71034a30f244cf11f6a57d91b864	e533bf959f3fd40ad575f553846f4bd10d2415ad	Fixed barrel shifter logic in dsu_top.v
+5805891ff6942b379adb44056957655b9459f58d	51abe93d5c987f7618084a26f04a336275d3fcb7	Fixed minor bugs
+c5208ba9ea0f2cf346d95ecbd811929e6264846e	8307959307261d680ac7377bb4ac9db9c00ed7dc	Added top module for dsu
+ac4fc6d1f27d515b455d05f4fb9d4e1ead358c88	3026fe8528a29095467f101232e65f8fffbc5cc2	Added dsu staller
+964d1bef8a2bc287bb50b3734f2be3da61480ec4	cd74e13544b76ed7c41f8ce0ebdcfcd6baeeb033	Updated dsu decoder port list
+991882fce667926c3d39394f531d259dd605a05c	73837493d7fce27e8997a8c003025bed6f709ad0	fixed barrel shifter and added result selector, overflow flag, and readback mux. Added filelist.f for easier compilation
+482a6ab19751aa94a429cb813e411c1690d50b0c	20a164126085ac1b28595898a458b86aa76d7a01	Added saturation unit and barrel shifter
+3b6573c695e2b3aedff0262023b070f634d0b90c	e34e8a820d95221083b3e2c9126eeeb0a6fe5a35	Fixed dsu_decoder.v missing output port list and few bugs
+4b2edffa992624dc234587a56e7a4655d0a8869d	a80d17fbdb34e67cb2e8d41ed92d76d247db68c1	Fixed Bugs
+23ecf7a65550da4f031df3566347dab3e49fd5bd	8dac832c22eca82ac4fdb65af7333c8fe362ce7e	Added DSU decoder
+c50c70d9fe2a7dc66a0aab6e115efacbf0f5de1c	dc45e3162f3890a022213d6bfcb9ac7fe5d1c434	Corrected Few Errors
+8f6b055d6d2577915628e94cc7b49ce5aae29159	22c10768980cd3dd2459927ef157da612910e07d	Added mac_cluster
+aa824e6aab4941fe386e77d5cf6ee0c0a456f5a6	a0ed38cdaf1ab9d3f28c9a1e8fef42bf3ef9e7f5	Optimized flush gating
+db156291ac962956445bae6870c51254ab0ccee9	a695cc7a5902c1e9194c107ecb5d3ee02c984087	Added initial mac unit
+dbae8505395a83dab2c39a5f86a21c58a3085f81	123a0ef43d00c77529301f5cd20889ae40c7b14c	Merge branch 'main' of github.com:KaldhariKarthik/garuda_soc
+2125df30e51322ce0642bbaeda29f795a32ca395	3c6a388d2b49d3b649f917a768a16fc177f453f8	Initial commit
+66290d75c6d5ead078eff92c7c34975d27c84578	66290d75c6d5ead078eff92c7c34975d27c84578	initial commit
+55ffe9c	2616299	AUD-12 and CORE-2 (re-applied)
+51afc9a	d9d3f4b	Cadence coverage scripts (re-applied)

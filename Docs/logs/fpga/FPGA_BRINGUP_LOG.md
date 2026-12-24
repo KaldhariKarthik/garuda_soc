@@ -182,3 +182,39 @@ decision, and it may relate to OPEN-8 (`t_clic` timeout).
 4. Tempus report on TIMING-FPGA-1's path at 250 MHz.
 5. Flash boot: SPI flash on the RPi header.
 6. PWM pin on a scope; DSU and peripheral-DMA programs.
+
+---
+
+## 2026-12-24: board flow simulated on the current RTL
+
+The scripts under `fpga/` were repaired first (TOOL-B9). Verilator 5.052, assertions on, `fpga/sim/run_sim.sh`:
+
+| Program | Result |
+|---|---|
+| `t_chip_basic`, `uart`, `irq`, `wdt` (`+WDT`), `jtag`, `swirq`, `irqprio`, `regs`, `mem`, `dma_rearm`, `dma_subword`, `dma_uart`, `t_fpga_hello` (`+CONSOLE`) | PASSED, 13 of 13, no assertion failure |
+| `garuda_host.py` itself against `tb_host`, `t_chip_wdt --wdt` | PASS |
+| `t_chip_periph` | stops at step 4: no I2C device at 0x48 in this bench (the same as the board without a breakout) |
+| `t_chip_integ` | times out: it waits for the SPI-slave companion that only `tb_chip` models (SPIS is tied idle, FD-5) |
+
+`t_chip_cov` also times out here: it needs the companion, a moving `boot_sel`, a debugger reset and `+MODE=cov`, all in `tb_chip` only.
+Not run here: `t_chip_flash` (no flash on the board), `t_chip_dma_traffic`, `t_chip_stress`.
+
+### Bitstream rebuilt (not yet run on the board)
+
+`vivado -mode batch -source fpga/kv260/build.tcl -tclargs 4`, Vivado 2025.2, tree d9d3f4b plus the uncommitted edits of the day,
+with IRQ-REG and AHB-7 in. Both FPGA replacement modules are in the project and neither ASIC original is.
+
+| | 2026-09-28 | 2026-12-24 |
+|---|---|---|
+| Setup slack (WNS) at 50 MHz | 0.955 ns | **3.455 ns** |
+| Hold slack (WHS) | 0.014 ns | 0.012 ns |
+| Failing endpoints | 0 | 0 of 24,411 |
+| CLB LUTs / registers | | 9,969 / 8,304 |
+| Block RAM / UltraRAM | | 17 / 4 |
+| `garuda.bit` SHA-256 | `64917df4...` | `1d5f5efb...` |
+| `garuda.bit.bin` SHA-256 | `ae2e598d...` | `774b1315...` |
+
+The 21 to 25-level interrupt path of TIMING-FPGA-1 is no longer among the slowest: registering the CLIC winner (IRQ-REG) cut
+it. The slowest path now is `u_exmem/funct3_o` to the clock enables of `u_iport_master/outstanding_pc`, 12 levels, 89% routing.
+`report_cdc` counts are close to September's (critical: 197 against 201); the chip's crossings are signed off in JasperGold, not here.
+The September bitstream and project are kept outside the repository.

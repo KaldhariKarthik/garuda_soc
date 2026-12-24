@@ -24,7 +24,7 @@ critical path.
 | Bus | AHB-Lite interconnect, 4 masters (I-port, D-port, debug SBA, DMA). AHB-to-APB bridge, 12 windows |
 | System blocks | CLIC (32 IDs, level only), 6-channel DMA, timers and watchdog, RISC-V debug (JTAG, DM, SBA), clock divider, reset controller |
 | Peripherals | SPI master (flash + IMU), SPI slave, I²C, 3 × UART, 2 GPIO, 4 PWM. SPI master, UART and GPIO are vendored PULP IP; the I²C controller is OpenCores; PWM, SPI slave and the I²C register layer are in-house |
-| Die and pins | 1.45 mm die edge, 40-pad ring, 28 signal pins (26 allocated). The SPI slave adds 4 pins if OPEN-2 allows |
+| Die and pins | 1.45 mm die edge, 40-pad ring, 30 signal pins (26 + the 4-pin SPI slave, D-46; the supply-pad count against the pad frame is the PD mentor's check) |
 | Boot | From SPI flash with a CRC check, or JTAG recovery (`boot_sel`) |
 
 The system description is `Design_Docs/garuda_system.yaml`. The specifications are

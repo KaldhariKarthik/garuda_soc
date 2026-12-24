@@ -349,8 +349,8 @@ debug:
 # -----------------------------------------------------------------------------
 pins:
   pad_ring_total: 40
-  power_pads_assumed: 12            # ADR-0020: assume power/ground are inside the 40
-  signal_budget: 28
+  power_pads_assumed: 12            # ADR-0020; with 30 signal pins inside the 40, only 10 remain (D-46: PD mentor's pad-frame check)
+  signal_budget: 30                 # D-46 (Karthik, 2026-12-24): the SPI slave is bonded, WITH_SPI_SLAVE = 1
   expandable_to: 36                 # if power pads turn out to be separate
   allocation:
     - {function: refclk,      pins: 1,  names: [refclk]}
@@ -364,8 +364,9 @@ pins:
     - {function: pwm,         pins: 4,  names: [pwm0, pwm1, pwm2, pwm3]}
     - {function: gpio,        pins: 2,  names: [gpio0, gpio1]}
     - {function: boot_mode,   pins: 1,  names: [boot_sel]}
-  total_allocated: 26
-  spare: 2
+    - {function: spi_slave,   pins: 4,  names: [spis_sclk, spis_mosi, spis_miso, spis_cs_n]}   # D-46, ESP-NOW (ADR-0020 Rev 2)
+  total_allocated: 30
+  spare: 0                          # the two spares of the 28-pin plan carry the SPI slave with two more (D-46)
   notes:
     - "boot_sel: 0 = boot from flash, 1 = halt in reset and wait for JTAG. ADR-0014."
     - "PWM is dedicated, not GPIO-muxed: an ESC output that a GPIO write can steal is

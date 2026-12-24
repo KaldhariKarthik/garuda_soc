@@ -52,7 +52,7 @@ value makes its last value the `default`: the arm is reachable and no arm is dea
 | Z7 | IMC exclusion files | about 3,800 lines over 13 blocks | `flow/cov/*_exclusions*.tcl` | generated from Z6 (`tools/cov/gen_imc_exclusions.py`) |
 | Z8 | `ignore_bins` / `illegal_bins` | 88 | 14 bench files under `tb/` | **closed**: 81, each with its reason in the source; I2C TIMEOUT max now tested in a stretch |
 | Z9 | Open bugs | track A 21, track B 6 | `Docs/bugs/` | track A: TB-A1 and TOOL-A24 closed 2026-11-20; tool limitations TOOL-A1/A3/A4/A5/A17 stay (Verilator, Xcelium, vManager) |
-| Z10 | Expected failures that are not mutants | to be listed from every `xfail.tsv` | `tb/*/run/xfail.tsv` | **closed**: 8 rows and 5 `known` entries of fixed DMA bugs removed (TB-A12); AHB-7 rows kept (ruled D-32, AHB spec [N-7.18a]) |
+| Z10 | Expected failures that are not mutants | to be listed from every `xfail.tsv` | `tb/*/run/xfail.tsv` | **closed**: 8 rows and 5 `known` entries of fixed DMA bugs removed (TB-A12); AHB-7 rows kept (ruled D-32, AHB spec [N-7.18a]); removed 2026-12-24, AHB-7 fixed (D-44) |
 | Z11 | Spec deviation and open CSR items | ARCH-DEV-1 (arch-test signature check), csr_map C-16 | `tools/archtest/sigcheck.py`, `make csr_map` | unchanged |
 
 **Lint ruling (2026-11-16, superseded by D-40): every HAL rule on.** The 65 rules `hal.f` switched off go back on,

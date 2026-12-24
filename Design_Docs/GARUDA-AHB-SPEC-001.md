@@ -225,6 +225,8 @@ Measured demand during a flight-loop iteration is approximately 7% of that.
 | | M1 | D-port | Load/store stalls the core one cycle at a time. |
 | Lowest | M0 | I-port | The prefetch buffer absorbs fetch latency. |
 
+The one exception is the two-cycle replay of a held `ERROR` ([N-7.18a], D-44).
+
 **[N-7.4]** Grant is re-evaluated on every beat boundary — that is, on every cycle where
 `HREADY` is high.
 
@@ -321,13 +323,21 @@ bridge — the only slave that can take unbounded time — has its own 16-cycle 
 (`GARUDA-AHB2APB-SPEC-001` §7).
 
 **[N-7.18a]** The response hold of AHB-2 (a response that arrives for a master that has
-already lost the grant is held for it) can hold an `ERROR`: if the grant moves during the
-first cycle of a two-cycle `ERROR`, the held response is `ERROR` (AHB-7). None of GARUDA's
-masters issues a transfer in that cycle (each waits for the second `ERROR` cycle before it
-does anything else), so the case does not arise in this chip, and the interconnect is proven
-for four free masters under that condition. Ruled acceptable and documented
-(ruling D-32, 2026-11-04); a new master that can issue in the first `ERROR` cycle would
-reopen it.
+already lost the grant is held for it) may hold an `ERROR`. Until 2026-12-24 such an `ERROR`
+was replayed as a single cycle after the master had seen the live first cycle (AHB-7,
+accepted under D-32). **Fixed (D-44):** a master is never shown an `ERROR` it cannot
+complete. While the master owning the data phase is not granted, an `ERROR` of its data
+phase shows to it as `OKAY` wait states and is captured on its completing cycle, whether or
+not the master is presenting. The capture is then replayed in two cycles. At the next beat
+boundary the bus is given to the master holding the `ERROR`, even over the DMA (a master in r2
+first, then fixed priority among the holders). In the first cycle (r1) its `HTRANS` reaches the
+slaves as `IDLE` and it sees (`ERROR`, `HREADY` low). In the second (r2) it keeps the grant;
+the bus has no data phase in flight, so it sees (`ERROR`, `HREADY` high), and the transfer it
+presents then is accepted for real, exactly as AHB-Lite defines the second `ERROR` cycle. The
+exception to fixed priority ([N-7.3]) is therefore at most two accepted cycles per `ERROR`,
+one of them an `IDLE`, plus the wait for r1. A master's next transfer after an r1 `IDLE` is
+sent as `NONSEQ`. Proven for four free AHB-Lite masters with no assumption on what a master
+does after an `ERROR` (FA-4 retired).
 
 ### 7.7 Wait states
 

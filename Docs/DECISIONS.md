@@ -627,7 +627,7 @@ Evidence:
 | DMA-16, DMA-18, DMA-19 | Written into the DMA spec as stated in the sheet | spec |
 | DMA-17 | R-9 and the RTL stand: the DMA never reaches ISRAM; the yaml and TRM §3.4 are corrected | yaml, TRM |
 | DBG-4 | A hardware-set `sberror` wins over a debugger's write-1-to-clear in the same cycle | RTL, `debug_module.v` |
-| DBG-5, AHB-7, APB-1, SPIM-5, I2C-10 | Spec text as stated in the sheet | spec |
+| DBG-5, AHB-7, APB-1, SPIM-5, I2C-10 | Spec text as stated in the sheet (AHB-7 superseded 2026-12-24: fixed in the RTL, D-44) | spec |
 | DSU-14 | A `csrr dsu_ovf` is held until a pending overflow has folded in | RTL |
 | DSU-15, DSU-16, DSU-17 | The DSU spec follows the RTL; TB-43's six sub-block benches are updated to it | spec, benches |
 | DSU-18 | The sticky overflow is set by the overflow whatever the next instruction does to the accumulator | RTL |
@@ -870,6 +870,85 @@ reviews) · Raised by** PD-12, PD-15, PD-16
 | Repair scenes | div2_WC, div2_BC, div16_BC | 6 scenes (with the synchronous divider the DIV4..16 FF scenes behave alike; memory) |
 | hclk spread (283.9 ps) and the last slew net | left as they are on ASAP7 | a manual clock-tree change (large; timing already met; Innovus balances clock gates on the real flow) |
 
+
+
+---
+
+## D-44 — AHB-7 fixed in the RTL: a held ERROR is replayed in two cycles (Karthik, 2026-12-24)
+
+**Context.** AHB-7 (found in formal 2026-10-14): when the grant moves away from the master
+that owns the data phase, the AHB-2 response hold could capture an `ERROR` and replay it as
+one cycle (`HREADY` high), after the master had already seen the live first cycle. D-32
+(2026-11-04) ruled it harmless, because none of GARUDA's masters presents a transfer in that
+cycle; the proofs ran under FA-4, the assumption that makes it impossible, and two tests
+were declared expected failures. Under D-40 that is a waiver of a functional finding.
+
+**Decision (Karthik: "fix the rtl").** Fixed in `ahb_master_port.sv`, `ahb_arbiter.sv` and
+`ahb_interconnect.sv` (spec AHB [N-7.18a]):
+
+| Choice | Chosen | Not chosen, and why |
+|---|---|---|
+| Where | Replay the held `ERROR` through the bus | Pin the grant to the owner during an `ERROR`: covers only an `ERROR` with no `OKAY` wait states before it; after wait states the grant is frozen on another master and moving it breaks [N-7.5] and [N-7.20] (the bridge's APB `SLVERR` is that case) |
+| What the owner sees while not granted | `OKAY` wait states; the `ERROR` is captured whether or not it presents | The live first cycle: once seen it cannot be completed in time |
+| Replay | r1: its `HTRANS` reaches the slaves as `IDLE`, it sees (`ERROR`, `HREADY` low); r2: the arbiter keeps its grant, the bus is free, it sees (`ERROR`, `HREADY` high) and its next transfer is accepted | One cycle (the defect); r1 without the `IDLE` (its transfer would be accepted twice: mutant ahb7k) |
+| Priority | A held `ERROR` gets the next boundary, even over the DMA: at most two accepted cycles per `ERROR`, one an `IDLE` | Waiting for the normal grant: a master that presents nothing would never be granted |
+| Burst | The next transfer after an r1 `IDLE` goes out as `NONSEQ` | `SEQ` after an `IDLE` |
+
+**Evidence (2026-12-24, on the fixed RTL).**
+- JasperGold `flow/formal/ahb/ahb_fpv.tcl` with FA-4 retired (masters free to keep presenting
+  through their own `ERROR`): 83/83 proven, 0 cex, 0 undetermined; 119 covers covered, among
+  them a held `ERROR` replayed to a presenting master and a replay delaying the DMA; the 6
+  unreachable covers are the environment's reset preconditions, as on 2026-11-21.
+- JasperGold mutants: ahb1, ahb2, ahb3, ahb4, prio, decode, nofreeze and the two of the fix,
+  ahb7k (no `IDLE` in r1, 19 cex) and ahb7h (live `ERROR` shown, `a_master_err_shape` x4),
+  each fails its named property.
+- Xcelium 22.09: `tb_ahb_interconnect` 799 checks, 0 failures; the AHB environment 15/15
+  with the I-port model never cancelling in every test (it was cancelling everywhere but
+  `ahb7`), 47 I-port `ERROR`s, 0 checker violations, 160 assertions live, 0 failing;
+  `env_ahb7` passes (was an expected failure); unit benches 6/6 with the models updated to
+  [N-7.18a], 9/9 planted unit mutants fail; the 4 scoreboard negative controls fail.
+- Verilator 5.052: the 19 AHB simulation mutants fail.
+- HAL, whole chip (Xcelium 22.09 HAL): 0 open findings, 0 stale rows.
+
+**Superseded.** D-32's line on AHB-7 and FA-4 (`tb/ahb/formal/ASSUMPTIONS.md`). The two
+expected-failure rows (`ahb7_find`, `env_ahb7`) are removed. The chip-level reruns of step
+8 cover every simulation through the interconnect.
+---
+
+## D-45 — Properties in standard SVA; the free-tool rule retired (Karthik, 2026-12-24)
+
+**Context.** From 2026-10-12 every property had to be read by SBY (yosys-slang) and
+Verilator 5.052 as well as by JasperGold and Xcelium (`Docs/handbook/H4_coding.md`): no
+`|->`/`|=>`, no `##n`, `throughout` or `intersect`, and work-arounds such as TOOL-24 (an
+indexed value moved into a wire before `$past`). The reason was track A's free-tools-only
+period. That period is over: the flow runs on Cadence (Xcelium and JasperGold licensed
+through C2S since 2026-12-19).
+
+**Decision (Karthik: "cadence is back, retire the free tool rule").** New properties are
+written in standard SVA for JasperGold and Xcelium. Existing properties stay as written
+(they mean the same and are proven); one is rewritten only where plain SVA reads clearer,
+and each rewrite is re-proven in JasperGold. The SBY and Verilator suites remain extra
+regression for what they can read; a property they cannot read is kept out of their runs,
+never weakened. H4 updated.
+
+---
+
+## D-46 — 30 signal pins: the SPI slave is bonded (Karthik, 2026-12-24)
+
+**Context.** The 1-TOPS audit of 2026-12-11 (row 1.11) found `garuda_chip_top` with 30
+signal ports (`WITH_SPI_SLAVE = 1`) against a 28-pin budget (PHYS §3.1, ADR-0020). ADR-0020
+Rev 2 made ESP-NOW required and left the bonding to OPEN-2: with supply pads outside the 40
+the four SPI-slave pins are additive (30 used); inside, four pins are reclaimed (the two
+spares and UART2).
+
+**Decision (Karthik: "keep it 30 signal pins").** The chip has 30 signal pins: the 26 of
+PHYS §3.1 and `spis_sclk`, `spis_mosi`, `spis_miso`, `spis_cs_n`; no spare; UART2 stays.
+The RTL is unchanged (it is already this build). PHYS [N-2.5], the system YAML (`signal_budget:
+30`), the TRM (§3.9, OPEN-2, L-6) and the README say so.
+
+**What it leaves open.** If the programme's pad frame counts supply pads in the 40, 30
+signal pins leave 10 supply pads, not the 12 PHYS §4 assumes. That is the PD mentor's
+pad-frame check (PHYS [N-2.4]); it is recorded, not assumed away.
 ---
 
 ## Open — carried forward, not decided

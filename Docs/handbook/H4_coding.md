@@ -18,19 +18,19 @@
 - Seeds come from the runner (`+verilator+seed+N`, `+SEED=N`); nothing is seeded by wall-clock time.
 
 ## Assertions
-- Portable subset that Verilator, SBY (yosys-slang) and Xcelium/Jasper all read
-  (measured 2026-10-12 with the pinned oss-cad-suite, Yosys 0.69+190):
-  - yosys-slang **rejects `|->` and `|=>`** ("unsupported SVA feature"). Write
-    `A |-> B` as the boolean `!(A) || (B)`, and `A |=> B` as `!$past(A) || (B)`,
-    gated by a "past is valid" flop that is 0 in reset and 1 one edge after it.
-  - Accepted: `$past`, `$rose`, `$fell`, `$stable`, `$onehot0`, `inside`, functions
-    with loops, `bind` with hierarchical references (including generate scopes).
-  - Not for SBY: `##n` / `##[m:n]` sequences, `throughout`, `intersect`. Use helper
-    flops or shift registers instead.
-  - Not for Verilator 5.052: a variable part-select inside `$past()` (TOOL-24). Put
-    the indexed value in a wire and take `$past` of the wire.
-  (Until 2026-10-12 this line listed `|->` and `|=>` as portable; the core and DSU
-  property files already avoided them.)
+- **Standard SVA, for JasperGold and Xcelium (D-45, Karthik, 2026-12-24).** `|->`, `|=>`,
+  `##n` / `##[m:n]`, `throughout`, `intersect`, sequences and local variables are all
+  allowed; write the property the way it reads clearest. Every property is proven in
+  JasperGold (or, where it is a simulation-only check, runs live under Xcelium).
+- The old free-tool rule is retired. From 2026-10-12 to 2026-12-24 every property had to be
+  read by SBY (yosys-slang) and Verilator 5.052 as well, which forced `!(A) || (B)` for
+  `A |-> B`, helper flops instead of `##n`, and wire work-arounds such as TOOL-24 (an
+  indexed value put in a wire before `$past`). That was track A's free-tools-only period.
+  Properties already written that way stay as they are: they mean the same thing and are
+  proven. One is rewritten only where plain SVA reads clearer, and each rewrite is re-proven
+  in JasperGold.
+- The open-tool suites (SBY, Verilator) remain as extra regression for what they can read.
+  A property they cannot read is kept out of their runs (`ifdef`), never weakened to fit.
 - Every important assert has a `cover` on its antecedent, so a property that never
   triggers is visible (VACUOUS is a finding, H6).
 - `disable iff` must not be relied on asynchronously (Verilator deviation, H2).
