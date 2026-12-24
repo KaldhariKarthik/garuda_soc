@@ -1,9 +1,7 @@
 # GARUDA on KV260 — FPGA prototype
 
-> **Status at 2026-10-14.** The bitstream that ran on 2026-09-29 (`Docs/logs/fpga/FPGA_BRINGUP_LOG.md`)
-> predates the RTL fixes of 2026-10-04 and later, and the P2 top split (`garuda_chip_top` is
-> now a pin wrapper over `garuda_chip_core`). Build the bitstream again before an FPGA run.
-> `build.tcl` has not been run since the split.
+> **Status at 2026-12-24.** Bitstream rebuilt from the current RTL: timing met, WNS 3.455 ns at 50 MHz. It has been simulated
+> (section 2) but **not yet run on the board**; the last board run is 2026-09-29. Record: `Docs/logs/fpga/FPGA_BRINGUP_LOG.md`.
 
 Unmodified `garuda_chip_top` on the K26 PL. The A53 running stock Kria
 Ubuntu 22.04 acts as the "board": it drives GARUDA's JTAG pins, reset and
@@ -24,16 +22,19 @@ resume → `tohost`.
 
 | ID | What | Why |
 |---|---|---|
-| FD-1 | `rtl/fpga/clk_div_fpga.v` replaces `clk_div.v`. refclk = MMCM output at the hclk rate, `aon_clk = hclk` | The ripple-toggle divider is fabric-generated clocking and can't be timed on an FPGA |
+| FD-1 | `rtl/fpga/clk_div_fpga.sv` replaces `clk_div.sv`. refclk = MMCM output at the hclk rate, `aon_clk = hclk` | The ripple-toggle divider is fabric-generated clocking and can't be timed on an FPGA |
 | FD-2 | DIVSEL is echoed (`div_act = div_sel`, `busy = 0`) and the frequency never changes | Same reason |
-| FD-3 | `rtl/fpga/core_clk_gate_fpga.v` uses BUFGCE (`CE_TYPE SYNC`) instead of latch+AND | A LUT gated clock glitches. Fallback is `CORE_CLK_GATE=0` |
+| FD-3 | `rtl/fpga/core_clk_gate_fpga.sv` uses BUFGCE (`CE_TYPE SYNC`) instead of latch+AND | A LUT gated clock glitches. Fallback is `CORE_CLK_GATE=0` |
 | FD-4 | hclk 50 MHz / pclk 25 MHz, not 250/125 | FPGA timing. `MMCM_MULT` / `MMCM_OUT_DIV` in `garuda_fpga_core` |
 | FD-5 | UARTs, SPIM MISO←MOSI and SPIS idle are looped/tied in fabric (like tb_chip). Only I2C/GPIO/PWM reach pads | PMOD has 8 pins. I2C and GPIO need real pull resistors |
 | FD-6 | `*_sva.sv` excluded | bind-only assertions |
 
 Things that do NOT work here, by construction: flash boot (`t_chip_flash`,
 no SPI flash wired), and step 4 of `t_chip_periph` (needs an I2C slave at
-0x48 on J2.1/J2.2 — a TMP102 breakout works).
+0x48 on J2.1/J2.2 — a TMP102 breakout works), and
+`t_chip_integ` (step 4 waits for a frame from the companion on the SPI-slave pins, which only
+`tb_chip` models; on the board SPIS is tied idle, FD-5, so it times out). Both fail the same way in
+the simulation of section 2.
 
 ## 0. Laptop prerequisites
 - Vivado (2022.1+, any edition that has the xck26 part), `python3`

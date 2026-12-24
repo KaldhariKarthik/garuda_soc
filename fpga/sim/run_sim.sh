@@ -6,25 +6,27 @@
 #   fpga/sim/run_sim.sh host  run sw/build/t_chip_basic.hex [--wdt] [--console]
 #       tb_host: fpga/kv260/host/garuda_host.py itself, through FIFOs
 # Needs: make -C sw fpga  (bootrom.hex + images)
+# The *_sva.sv files are compiled (the RTL wrappers refer to them outside SYNTHESIS) and their
+# assertions run; only the bitstream leaves them out (build.tcl defines SYNTHESIS).
 # Sim-only substitutes: fpga/sim/xil_prims_sim.v (MMCM/BUFG models).
 # =============================================================================
 set -e
 cd "$(dirname "$0")/../.."
 MODE=$1; shift
-OBJ=/tmp/garuda_fpga_sim_$MODE
+OBJ=${FPGA_SIM_OBJ:-/tmp/garuda_fpga_sim_$MODE}
 FIX=$OBJ/fix; mkdir -p $FIX
-# rtl/dsu/mac_unit.v has a comment that starts "// Verilator ...", which
+# rtl/dsu/mac_unit.sv has a comment that starts "// Verilator ...", which
 # Verilator parses as a metacomment. Compile a copy with it neutralised.
-sed 's@// Verilator@// (Verilator)@g' rtl/dsu/mac_unit.v > $FIX/mac_unit.v
+sed 's@// Verilator@// (Verilator)@g' rtl/dsu/mac_unit.sv > $FIX/mac_unit.sv
 SRCS=$(python3 scripts/expand_filelist.py rtl/soc/filelist_chip.f | tr ' ' '\n' \
-       | grep -v "_sva.sv\|rtl/clk_div/clk_div.v\|rtl/core/core_clk_gate.v" \
-       | sed "s@rtl/dsu/mac_unit.v@$FIX/mac_unit.v@")
+       | grep -v "rtl/clk_div/clk_div.sv\|rtl/core/core_clk_gate.sv" \
+       | sed "s@rtl/dsu/mac_unit.sv@$FIX/mac_unit.sv@")
 INCS="$(python3 scripts/expand_filelist.py rtl/soc/filelist_chip.f --incdirs) \
       $(python3 scripts/expand_filelist.py rtl/soc/filelist_chip.f --defines)"
 TOP=$([ "$MODE" = host ] && echo tb_host || echo tb_fpga_core)
-verilator --binary --timing -j 8 -Wno-fatal -Wno-lint -Wno-style -Wno-MULTIDRIVEN \
+verilator --binary --timing --assert -j 8 -Wno-fatal -Wno-lint -Wno-style -Wno-MULTIDRIVEN \
     --top-module $TOP -Mdir $OBJ $INCS fpga/sim/xil_prims_sim.v $SRCS \
-    rtl/fpga/clk_div_fpga.v rtl/fpga/core_clk_gate_fpga.v rtl/fpga/garuda_fpga_core.v \
+    rtl/fpga/clk_div_fpga.sv rtl/fpga/core_clk_gate_fpga.sv rtl/fpga/garuda_fpga_core.sv \
     fpga/sim/$TOP.sv > $OBJ/build.log 2>&1 || { grep %Error $OBJ/build.log; exit 1; }
 if [ "$MODE" = host ]; then
     D=$(mktemp -d); mkfifo $D/cmd.fifo $D/rsp.fifo

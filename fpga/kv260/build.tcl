@@ -12,8 +12,8 @@
 # Sources come from rtl/soc/filelist_chip.f through scripts/expand_filelist.py,
 # the same list every simulator and Genus uses. The only differences are
 # three substitutions, and nothing else in the source list changes:
-#   rtl/clk_div/clk_div.v        -> rtl/fpga/clk_div_fpga.v
-#   rtl/core/core_clk_gate.v     -> rtl/fpga/core_clk_gate_fpga.v
+#   rtl/clk_div/clk_div.sv       -> rtl/fpga/clk_div_fpga.sv
+#   rtl/core/core_clk_gate.sv    -> rtl/fpga/core_clk_gate_fpga.sv
 #   *_sva.sv                     -> dropped (bind-only assertions)
 # =============================================================================
 set jobs 8
@@ -45,13 +45,16 @@ set_property target_language Verilog [current_project]
 set srcs [exec python3 scripts/expand_filelist.py rtl/soc/filelist_chip.f]
 set incs [exec python3 scripts/expand_filelist.py rtl/soc/filelist_chip.f --incdirs]
 set keep {}
+set subst {}
 foreach f $srcs {
     if {[string match *_sva.sv $f]}               continue
-    if {$f eq "rtl/clk_div/clk_div.v"}            continue
-    if {$f eq "rtl/core/core_clk_gate.v"}         continue
+    if {$f in {rtl/clk_div/clk_div.sv rtl/core/core_clk_gate.sv}} { lappend subst $f; continue }
     lappend keep [file join $repo $f]
 }
-foreach f {clk_div_fpga.v core_clk_gate_fpga.v garuda_fpga_core.v garuda_kv260_top.v} {
+# both must have been found: until 2026-12-24 this looked for the .v names of before the F4
+# renames, matched nothing, and would have left the ASIC divider and clock gate in (TOOL-B9)
+if {[llength $subst] != 2} { error "expected to replace clk_div.sv and core_clk_gate.sv, found: $subst" }
+foreach f {clk_div_fpga.sv core_clk_gate_fpga.sv garuda_fpga_core.sv garuda_kv260_top.sv} {
     lappend keep [file join $repo rtl fpga $f]
 }
 add_files -norecurse $keep
