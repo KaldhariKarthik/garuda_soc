@@ -572,11 +572,12 @@ module tb_ahb_env;
         $display("=== tb_ahb_env +TEST=%s%s ===", tcase, inject != "" ? {" +INJECT=", inject} : "");
         // master shapes: the I-port pipelines its fetches; the D-port, the SBA and the DMA
         // drive IDLE through each data phase (dma_engine E_RD/E_WD, the D-port, the SBA).
-        // M0 cancels its next fetch after an ERROR first cycle (FA-4, the condition under
-        // which AHB-7 cannot occur), except in +TEST=ahb7, which keeps the real I-port
-        // shape (it never cancels, BUS-C) and must hit AHB-7's detectors.
+        // M0 keeps the real I-port shape in every test: it never cancels its next fetch
+        // after an ERROR (BUS-C). Until the AHB-7 fix (2026-12-24) it cancelled (FA-4)
+        // everywhere except +TEST=ahb7, which had to hit AHB-7's detectors; ahb7 is now
+        // the directed test of the two-cycle ERROR replay.
         u_d.idle_in_dp = 1'b1; u_s.idle_in_dp = 1'b1; u_m.idle_in_dp = 1'b1;
-        u_i.cancel_on_err = (tcase != "ahb7");
+        u_i.cancel_on_err = 1'b0;
         for (int s = 0; s < 4; s++) set_waits(s, 0, 0);
         repeat (3) @(posedge hclk);
         hreset_n = 1'b1;

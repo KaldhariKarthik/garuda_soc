@@ -43,7 +43,9 @@ module reset_ctrl_sva #(
             // count reached STRETCH; an unbounded counter left the two proofs undetermined
             low_h     <= hreset_n ? 0 : (low_h > STRETCH) ? low_h : low_h + 1;
             low_p     <= preset_n ? 0 : (low_p > STRETCH) ? low_p : low_p + 1;
-            since_req <= sys_req ? 0 : since_req + 1;
+            // since_req saturates the same way (2026-12-24): unbounded, it left a_reset_ends
+            // undetermined at STRETCH 1024; above STRETCH + 80 the property fails either way
+            since_req <= sys_req ? 0 : (since_req > STRETCH + 80) ? since_req : since_req + 1;
             sys_cause <= sys_req | (sys_cause & ~(hreset_n & preset_n));   // preset_n is released after hreset_n
             dm_cause  <= dm_req  | (dm_cause  & ~dm_rst_n);
         end

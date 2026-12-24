@@ -61,27 +61,35 @@
 // than trusting the argument.
 //
 // =============================================================================
-// THE CAPTURED RESPONSE AND THE TWO-CYCLE ERROR
+// THE CAPTURED RESPONSE AND THE TWO-CYCLE ERROR  (ERRATUM AHB-7, fixed 2026-12-24)
 // =============================================================================
-// HRESP is captured alongside HRDATA and replayed with it. It is worth being
-// explicit about why that is safe, because a replayed ERROR arrives as a
-// SINGLE cycle (HREADY=1, HRESP=ERROR) and the two-cycle response is normative
-// in Sec. 1.4.
+// An ERROR can be captured. The grant can move away from the data-phase owner
+// in the first cycle of its data phase (the arbiter re-arbitrates on every
+// cycle after an accepted address phase) and is then frozen, so when the
+// slave answers ERROR - at once, or after OKAY wait states (the bridge, on
+// an APB SLVERR) - the owner is not granted when the response completes. Until
+// 2026-12-24 that ERROR was captured like an OKAY and replayed as ONE cycle
+// (HREADY=1, ERROR) after the owner had already seen the live first cycle:
+// an AHB-Lite ERROR shape that no master is required to accept (AHB-7).
 //
-// A capture can never coincide with an error completion. Proof: an error
-// completes on its second cycle, and the first cycle drove HREADY low. The
-// arbiter's grant freeze (hold_r in ahb_arbiter.v) keys off exactly that - any
-// cycle preceded by HREADY=0 re-uses the previous grant unchanged - so on the
-// completing cycle of an error response the grant cannot have moved, and a
-// capture requires the grant to have moved away from the data-phase owner.
-//
-// The capture is therefore always an OKAY response, and replaying HRESP is
-// belt-and-braces: it costs one flop and means the argument above does not
-// have to stay true for the design to stay correct. If it were ever violated,
-// the master receives a single-cycle ERROR - which iport_master and
-// dport_master both handle (they qualify HRESP with their own
-// outstanding-data-phase flag), and which dma_ahb_master does not - but the
-// DMA is the highest-priority master and can never be the one preempted.
+// An AHB-Lite master sees an ERROR as two cycles: (ERROR, HREADY=0) and then
+// (ERROR, HREADY=1), and the second one also accepts the address phase it is
+// presenting. So a master that is not granted cannot be given either cycle
+// live. This port therefore:
+//   1. hides an ERROR of my data phase while I am not granted: I see OKAY
+//      wait states (HREADY=0, OKAY), never the live ERROR;
+//   2. captures the ERROR on its completing cycle, whether or not I am
+//      presenting (an OKAY is captured only when I am presenting, as before);
+//   3. replays it in two cycles once the arbiter hands me the bus (pin_o):
+//      r1 - granted, shared HREADY high: my HTRANS goes to the bus as IDLE
+//           (kill_o), I see (ERROR, HREADY=0);
+//      r2 - the arbiter keeps my grant (r2_o); the bus has no data phase in
+//           flight (r1 was an IDLE), so shared HREADY is high and I see
+//           (ERROR, HREADY=1); the transfer I present now is accepted for
+//           real, exactly as AHB-Lite says the second ERROR cycle does.
+// The priority exception is at most the two cycles r1/r2 per ERROR, plus the
+// wait for r1's shared HREADY. A held OKAY is replayed as before, in one cycle,
+// on the cycle I am next granted.
 // =============================================================================
 
 module ahb_master_port
@@ -102,7 +110,11 @@ module ahb_master_port
     // ---- what this master actually sees ----
     output wire hready_o,
     output wire [WORD_W-1:0] hrdata_o,
-    output wire hresp_o
+    output wire hresp_o,
+    // ---- ERROR replay (AHB-7) ----
+    output wire pin_o,   // a held ERROR waits: give me the bus
+    output wire r2_o,    // second replay cycle: keep my grant
+    output wire kill_o   // my HTRANS goes to the bus as IDLE this cycle
 );
     timeunit 1ns;
     timeprecision 1ps;
@@ -139,12 +151,29 @@ module ahb_master_port
     reg [WORD_W-1:0] hold_data;
     reg        hold_resp;
 
-    // The data phase is mine, it completes this cycle, and the bus has been
-    // handed to someone else while I am still presenting a transfer. I will
-    // not see this response, so keep it.
-    wire capture = dph_own_i && !granted_i && presenting && hready_shared_i;
+    // An ERROR cycle of my data phase while I am not granted: hidden from me
+    // (header, step 1). The grant is frozen while the shared HREADY is low, so
+    // "not granted" is the same in both ERROR cycles.
+    wire err_hidden = dph_own_i && !granted_i && (hresp_shared_i == AHB_RESP_ERROR);
 
-    assign hready_o = pending ? (hready_shared_i && entitled) : 1'b1;
+    // The data phase is mine, it completes this cycle, and the bus has been
+    // handed to someone else: either I am still presenting a transfer (an OKAY
+    // or an ERROR), or the response is an ERROR (header, step 2). I will not
+    // see this response now, so keep it.
+    wire capture = dph_own_i && !granted_i && hready_shared_i && (presenting || err_hidden);
+
+    // A held ERROR and where its replay stands (header, step 3).
+    reg  err_r2;
+    wire hold_err = hold_valid && (hold_resp == AHB_RESP_ERROR);
+    wire err_r1   = hold_err && !err_r2 && granted_i && hready_shared_i;
+
+    assign pin_o  = hold_err;
+    assign r2_o   = err_r2;
+    assign kill_o = hold_err && !err_r2 && granted_i;
+
+    assign hready_o = hold_err   ? (err_r2 && granted_i && hready_shared_i) :
+                      err_hidden ? 1'b0 :
+                      pending    ? (hready_shared_i && entitled) : 1'b1;
 
     always_ff @(posedge hclk or negedge hreset_n) begin : p_hold_valid
         if (!hreset_n) begin
@@ -161,14 +190,26 @@ module ahb_master_port
         end
     end
 
+    always_ff @(posedge hclk or negedge hreset_n) begin : p_err_r2
+        if (!hreset_n) begin
+            err_r2 <= 1'b0;
+        end else begin
+            err_r2 <= err_r1;
+        end
+    end
+
     // -----------------------------------------------------------------------
     // Returns (Sec. 8.2: read data goes only to the master that owned the
     // transfer). A held response outranks the live bus, because the live bus
-    // now belongs to a different master's data phase.
+    // now belongs to a different master's data phase. A held ERROR shows only
+    // in its two replay cycles; a live response only when I am granted or it
+    // is an OKAY (header, step 1).
     // -----------------------------------------------------------------------
     assign hrdata_o = hold_valid ? hold_data :
                       dph_own_i  ? hrdata_shared_i : 32'h0000_0000;
 
-    assign hresp_o  = hold_valid ? hold_resp : hresp_shared_i;
+    assign hresp_o  = hold_err   ? (err_r1 || err_r2) :
+                      hold_valid ? hold_resp :
+                      hresp_shared_i;
 
 endmodule

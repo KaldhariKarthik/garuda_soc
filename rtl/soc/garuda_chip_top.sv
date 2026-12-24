@@ -2,8 +2,9 @@
 // GARUDA SoC - chip boundary
 // garuda_chip_top.v - clk_div (21) + reset_ctrl (22) + garuda_soc_top
 //
-// Pins: exactly GARUDA-PHYS-SPEC-001 Sec.3.1 / yaml pins.allocation - the
-// 28-pin baseline, 26 signals allocated (ADR-0020, D-10). No pad cells: the pad
+// Pins: exactly GARUDA-PHYS-SPEC-001 Sec.3.1 + 3.2 / yaml pins.allocation - 30
+// signal pins: the 26 of the 28-pin plan (ADR-0020, D-10) and the 4 SPI-slave
+// pins (WITH_SPI_SLAVE = 1, D-46; 0 gives the 28-pin build). No pad cells: the pad
 // ring is a physical-design handoff item; tri-state and open-drain pins are
 // modelled with 'z' here and become pad OE/PE controls at PD.
 //

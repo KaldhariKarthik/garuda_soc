@@ -16,10 +16,8 @@
 //        - M1 D-port, M2 SBA, M3 DMA: SINGLE, NONSEQ only;
 //        - M0 I-port: reads, word, SINGLE or INCR; a SEQ continues the master's own
 //          last accepted transfer at address + 4 (its INCR burst).
-//   FA-4 (only with `define AHB_FV_CANCEL_ON_ERROR, the proof tasks): a master that
-//        saw ERROR with HREADY low in its own data phase last cycle presents IDLE
-//        now. This is the condition under which AHB-7 cannot occur; the bug-finder
-//        task runs without it and must find AHB-7.
+//   FA-4 retired 2026-12-24 (D-44, AHB-7 fixed): there is no assumption on what a
+//        master does after its own ERROR; it may keep presenting.
 //   FA-3 AHB-Lite slaves (each of the four regions): HREADYOUT high and HRESP OKAY
 //        when the slave has no data phase; in a data phase any number of wait
 //        states, OKAY, or the two-cycle ERROR; HRDATA free.
@@ -104,10 +102,7 @@ module ahb_fv_env #(
             if (m != 0) assume (m_trans[m] != T_SEQ && m_burst[m] == 3'b000);
         end
         assume (!m_wr[0] && m_size[0] == 3'd2 && (m_burst[0] == 3'b000 || m_burst[0] == 3'b001));
-`ifdef AHB_FV_CANCEL_ON_ERROR
-        for (int m = 0; m < 4; m++)
-            if (cyc >= RST_CYCLES && out[m] && !rdy_q[m] && err_q[m]) assume (m_trans[m] == T_IDLE);
-`endif
+        // (FA-4, a master cancelling after its own ERROR first cycle, retired 2026-12-24: D-44)
         if (m_trans[0] == T_SEQ)
             assume (m0_open && m_burst[0] == 3'b001 && m_addr[0] == m0_last + 32'd4);
         // ---- FA-3 slaves

@@ -22,6 +22,7 @@ package ahb_pkg;
     localparam AHB_RGN_ROM = 4'h1;
     localparam AHB_RGN_DSRAM = 4'h2;
     localparam AHB_RGN_BRIDGE = 4'h4;
+    localparam AHB_TRANS_IDLE = 2'b00;
     localparam AHB_TRANS_NONSEQ = 2'b10;
     localparam AHB_TRANS_SEQ = 2'b11;
     localparam AHB_RESP_OKAY = 1'b0;

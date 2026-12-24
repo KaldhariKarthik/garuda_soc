@@ -18,16 +18,17 @@ Run: make -f flow/mk/track_a_run.mk ahb_mut
 import os
 
 R = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-KILL = r"^\[FAIL\] |Assertion failed in \S*u_ahb_props_a\."
+# u_ahb_sva counts too: A16 is killed only there (a_quiet_*), TB-A24 2026-12-24
+KILL = r"^\[FAIL\] |Assertion failed in \S*u_ahb_(props_a|sva)\."
 # id, file, pattern, replacement, what it models
 MUTANTS = [
  ("A01", "ahb_master_mux.sv", "case (dph_master_i)", "case (grant_i)", "AHB-1 reverted: HWDATA follows the address-phase grant"),
- ("A02", "ahb_master_port.sv", "wire capture = dph_own_i && !granted_i && presenting && hready_shared_i;",
+ ("A02", "ahb_master_port.sv", "wire capture = dph_own_i && !granted_i && hready_shared_i && (presenting || err_hidden);",
   "wire capture = 1'b0;", "AHB-2 reverted: no response hold for a preempted master"),
  ("A03", "ahb_arbiter.sv", "assign seq_break_o = ~last_owner_v || (last_owner_r != grant_o);", "assign seq_break_o = 1'b0;",
   "AHB-3 reverted: an interrupted SEQ is not re-opened as NONSEQ"),
- ("A04", "ahb_master_port.sv", "assign hready_o = pending ? (hready_shared_i && entitled) : 1'b1;",
-  "assign hready_o = hready_shared_i && entitled;", "AHB-4 reverted: the hold rule gates an idle master too"),
+ ("A04", "ahb_master_port.sv", "pending    ? (hready_shared_i && entitled) : 1'b1;",
+  "(hready_shared_i && entitled);", "AHB-4 reverted: the hold rule gates an idle master too"),
  ("A05", "ahb_arbiter.sv", "winner = req[AHB_M_DMA]   ? AHB_M_DMA   :\n                        req[AHB_M_SBA]   ? AHB_M_SBA   :",
   "winner = req[AHB_M_SBA]   ? AHB_M_SBA   :\n                        req[AHB_M_DMA]   ? AHB_M_DMA   :", "priority: SBA above DMA"),
  ("A06", "ahb_arbiter.sv", "                        req[AHB_M_SBA]   ? AHB_M_SBA   :\n                        req[AHB_M_DPORT] ? AHB_M_DPORT :",
@@ -36,7 +37,7 @@ MUTANTS = [
   "decode: DSRAM decoded at nibble 3"),
  ("A08", "ahb_decoder.sv", "AHB_RGN_BRIDGE: hsel_o[AHB_S_BRIDGE] = 1'b1;", "4'h5: hsel_o[AHB_S_BRIDGE] = 1'b1;",
   "decode: the bridge decoded at nibble 5"),
- ("A09", "ahb_arbiter.sv", "assign grant_o = hold_r ? grant_r : winner;", "assign grant_o = winner;",
+ ("A09", "ahb_arbiter.sv", "assign grant_o = hold_r ? grant_r : (|pin_i) ? pinned : winner;", "assign grant_o = (|pin_i) ? pinned : winner;",
   "grant freeze removed: the grant moves under a waited address phase"),
  ("A10", "ahb_arbiter.sv", "            dph_valid_o <= granted_act;", "            dph_valid_o <= 1'b1;",
   "data-phase tracker: an IDLE cycle counts as a data phase"),
@@ -48,8 +49,8 @@ MUTANTS = [
   "default slave: an undecoded access answers OKAY"),
  ("A14", "ahb_slave_mux.sv", "        end else if (hready_o) begin\n            dph_sel <= hsel_i;",
   "        end else begin\n            dph_sel <= hsel_i;", "slave mux: the data-phase select moves in a wait state"),
- ("A15", "ahb_master_port.sv", "assign hresp_o  = hold_valid ? hold_resp :\n                      dph_own_i  ? hresp_shared_i : AHB_RESP_OKAY;",
-  "assign hresp_o  = hold_valid ? hold_resp : hresp_shared_i;", "HRESP broadcast to every master"),
+ ("A15", "ahb_master_port.sv", "(dph_own_i && !err_hidden) ? hresp_shared_i : AHB_RESP_OKAY;",
+  "hresp_shared_i;", "HRESP broadcast to every master"),
  ("A16", "ahb_master_port.sv", "assign hrdata_o = hold_valid ? hold_data :\n                      dph_own_i  ? hrdata_shared_i : 32'h0000_0000;",
   "assign hrdata_o = dph_own_i ? hrdata_shared_i : hold_data;", "a held read is overridden by the live bus"),
  ("A17", "ahb_master_port.sv", "wire entitled = granted_i || (dph_own_i && !presenting);", "wire entitled = granted_i || dph_own_i;",
@@ -71,10 +72,14 @@ MUTANTS = [
 #      capture is delivered only in the cycle the master's own address phase is accepted,
 #      when no data is due. equiv_a10 PROVES every property except a_hold_not_owner (which
 #      a phantom owner breaks by construction).
-#  A16 hold vs live read-data priority swapped: equivalent because a held response and
-#      data-phase ownership never overlap -- a_hold_not_owner, PROVEN in ahb_prove;
-#      equiv_a16 PROVES every property with the mutant.
-EQUIVALENT = ["A10", "A16"]
+#  A16 is NOT equivalent (TB-A24, 2026-12-24) and is run like the others. The old argument
+#      ("a held response and data-phase ownership never overlap") covers the swap but not
+#      the third case: a master that owns no data phase and holds nothing reads 0 in the
+#      RTL and the stale hold_data in the mutant. a_quiet_i/d/s/m (ahb_interconnect_sva.sv)
+#      fail on it in JasperGold; SBY called it PROVEN only because that file was never in
+#      its model (TOOL-A38). Killed in simulation (ahb_mut mut_a16) and JasperGold; SBY cannot
+#      read a_quiet's file, so there is no SBY task for it.
+EQUIVALENT = ["A10"]
 
 
 def main():

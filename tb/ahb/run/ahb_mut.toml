@@ -18,7 +18,7 @@ flist = "tb/ahb/env/filelist_ahb_env.f"
 top = "tb_ahb_env"
 plusargs = ["+TEST=mut"]
 replace = { "rtl/ahb/ahb_master_mux.sv" = "tb/ahb/mut/ahb_master_mux_mut_a01.v" }
-fail_reason = '^\[FAIL\] |Assertion failed in \S*u_ahb_props_a\.'
+fail_reason = '^\[FAIL\] |Assertion failed in \S*u_ahb_(props_a|sva)\.'
 
 # A02: AHB-2 reverted: no response hold for a preempted master
 [[test]]
@@ -27,7 +27,7 @@ flist = "tb/ahb/env/filelist_ahb_env.f"
 top = "tb_ahb_env"
 plusargs = ["+TEST=mut"]
 replace = { "rtl/ahb/ahb_master_port.sv" = "tb/ahb/mut/ahb_master_port_mut_a02.v" }
-fail_reason = '^\[FAIL\] |Assertion failed in \S*u_ahb_props_a\.'
+fail_reason = '^\[FAIL\] |Assertion failed in \S*u_ahb_(props_a|sva)\.'
 
 # A03: AHB-3 reverted: an interrupted SEQ is not re-opened as NONSEQ
 [[test]]
@@ -36,7 +36,7 @@ flist = "tb/ahb/env/filelist_ahb_env.f"
 top = "tb_ahb_env"
 plusargs = ["+TEST=mut"]
 replace = { "rtl/ahb/ahb_arbiter.sv" = "tb/ahb/mut/ahb_arbiter_mut_a03.v" }
-fail_reason = '^\[FAIL\] |Assertion failed in \S*u_ahb_props_a\.'
+fail_reason = '^\[FAIL\] |Assertion failed in \S*u_ahb_(props_a|sva)\.'
 
 # A04: AHB-4 reverted: the hold rule gates an idle master too
 [[test]]
@@ -45,7 +45,7 @@ flist = "tb/ahb/env/filelist_ahb_env.f"
 top = "tb_ahb_env"
 plusargs = ["+TEST=mut"]
 replace = { "rtl/ahb/ahb_master_port.sv" = "tb/ahb/mut/ahb_master_port_mut_a04.v" }
-fail_reason = '^\[FAIL\] |Assertion failed in \S*u_ahb_props_a\.'
+fail_reason = '^\[FAIL\] |Assertion failed in \S*u_ahb_(props_a|sva)\.'
 
 # A05: priority: SBA above DMA
 [[test]]
@@ -54,7 +54,7 @@ flist = "tb/ahb/env/filelist_ahb_env.f"
 top = "tb_ahb_env"
 plusargs = ["+TEST=mut"]
 replace = { "rtl/ahb/ahb_arbiter.sv" = "tb/ahb/mut/ahb_arbiter_mut_a05.v" }
-fail_reason = '^\[FAIL\] |Assertion failed in \S*u_ahb_props_a\.'
+fail_reason = '^\[FAIL\] |Assertion failed in \S*u_ahb_(props_a|sva)\.'
 
 # A06: priority: D-port above SBA
 [[test]]
@@ -63,7 +63,7 @@ flist = "tb/ahb/env/filelist_ahb_env.f"
 top = "tb_ahb_env"
 plusargs = ["+TEST=mut"]
 replace = { "rtl/ahb/ahb_arbiter.sv" = "tb/ahb/mut/ahb_arbiter_mut_a06.v" }
-fail_reason = '^\[FAIL\] |Assertion failed in \S*u_ahb_props_a\.'
+fail_reason = '^\[FAIL\] |Assertion failed in \S*u_ahb_(props_a|sva)\.'
 
 # A07: decode: DSRAM decoded at nibble 3
 [[test]]
@@ -72,7 +72,7 @@ flist = "tb/ahb/env/filelist_ahb_env.f"
 top = "tb_ahb_env"
 plusargs = ["+TEST=mut"]
 replace = { "rtl/ahb/ahb_decoder.sv" = "tb/ahb/mut/ahb_decoder_mut_a07.v" }
-fail_reason = '^\[FAIL\] |Assertion failed in \S*u_ahb_props_a\.'
+fail_reason = '^\[FAIL\] |Assertion failed in \S*u_ahb_(props_a|sva)\.'
 
 # A08: decode: the bridge decoded at nibble 5
 [[test]]
@@ -81,7 +81,7 @@ flist = "tb/ahb/env/filelist_ahb_env.f"
 top = "tb_ahb_env"
 plusargs = ["+TEST=mut"]
 replace = { "rtl/ahb/ahb_decoder.sv" = "tb/ahb/mut/ahb_decoder_mut_a08.v" }
-fail_reason = '^\[FAIL\] |Assertion failed in \S*u_ahb_props_a\.'
+fail_reason = '^\[FAIL\] |Assertion failed in \S*u_ahb_(props_a|sva)\.'
 
 # A09: grant freeze removed: the grant moves under a waited address phase
 [[test]]
@@ -90,7 +90,7 @@ flist = "tb/ahb/env/filelist_ahb_env.f"
 top = "tb_ahb_env"
 plusargs = ["+TEST=mut"]
 replace = { "rtl/ahb/ahb_arbiter.sv" = "tb/ahb/mut/ahb_arbiter_mut_a09.v" }
-fail_reason = '^\[FAIL\] |Assertion failed in \S*u_ahb_props_a\.'
+fail_reason = '^\[FAIL\] |Assertion failed in \S*u_ahb_(props_a|sva)\.'
 
 # A11: data-phase tracker updated in wait states
 [[test]]
@@ -99,7 +99,7 @@ flist = "tb/ahb/env/filelist_ahb_env.f"
 top = "tb_ahb_env"
 plusargs = ["+TEST=mut"]
 replace = { "rtl/ahb/ahb_arbiter.sv" = "tb/ahb/mut/ahb_arbiter_mut_a11.v" }
-fail_reason = '^\[FAIL\] |Assertion failed in \S*u_ahb_props_a\.'
+fail_reason = '^\[FAIL\] |Assertion failed in \S*u_ahb_(props_a|sva)\.'
 
 # A12: default slave: one-cycle ERROR
 [[test]]
@@ -108,7 +108,7 @@ flist = "tb/ahb/env/filelist_ahb_env.f"
 top = "tb_ahb_env"
 plusargs = ["+TEST=mut"]
 replace = { "rtl/ahb/ahb_dflt_slave.sv" = "tb/ahb/mut/ahb_dflt_slave_mut_a12.v" }
-fail_reason = '^\[FAIL\] |Assertion failed in \S*u_ahb_props_a\.'
+fail_reason = '^\[FAIL\] |Assertion failed in \S*u_ahb_(props_a|sva)\.'
 
 # A13: default slave: an undecoded access answers OKAY
 [[test]]
@@ -117,7 +117,7 @@ flist = "tb/ahb/env/filelist_ahb_env.f"
 top = "tb_ahb_env"
 plusargs = ["+TEST=mut"]
 replace = { "rtl/ahb/ahb_dflt_slave.sv" = "tb/ahb/mut/ahb_dflt_slave_mut_a13.v" }
-fail_reason = '^\[FAIL\] |Assertion failed in \S*u_ahb_props_a\.'
+fail_reason = '^\[FAIL\] |Assertion failed in \S*u_ahb_(props_a|sva)\.'
 
 # A14: slave mux: the data-phase select moves in a wait state
 [[test]]
@@ -126,7 +126,7 @@ flist = "tb/ahb/env/filelist_ahb_env.f"
 top = "tb_ahb_env"
 plusargs = ["+TEST=mut"]
 replace = { "rtl/ahb/ahb_slave_mux.sv" = "tb/ahb/mut/ahb_slave_mux_mut_a14.v" }
-fail_reason = '^\[FAIL\] |Assertion failed in \S*u_ahb_props_a\.'
+fail_reason = '^\[FAIL\] |Assertion failed in \S*u_ahb_(props_a|sva)\.'
 
 # A15: HRESP broadcast to every master
 [[test]]
@@ -135,7 +135,16 @@ flist = "tb/ahb/env/filelist_ahb_env.f"
 top = "tb_ahb_env"
 plusargs = ["+TEST=mut"]
 replace = { "rtl/ahb/ahb_master_port.sv" = "tb/ahb/mut/ahb_master_port_mut_a15.v" }
-fail_reason = '^\[FAIL\] |Assertion failed in \S*u_ahb_props_a\.'
+fail_reason = '^\[FAIL\] |Assertion failed in \S*u_ahb_(props_a|sva)\.'
+
+# A16: a held read is overridden by the live bus
+[[test]]
+name = "mut_a16"
+flist = "tb/ahb/env/filelist_ahb_env.f"
+top = "tb_ahb_env"
+plusargs = ["+TEST=mut"]
+replace = { "rtl/ahb/ahb_master_port.sv" = "tb/ahb/mut/ahb_master_port_mut_a16.v" }
+fail_reason = '^\[FAIL\] |Assertion failed in \S*u_ahb_(props_a|sva)\.'
 
 # A17: a presenting data-phase owner sees HREADY: its next address phase is wrongly accepted
 [[test]]
@@ -144,7 +153,7 @@ flist = "tb/ahb/env/filelist_ahb_env.f"
 top = "tb_ahb_env"
 plusargs = ["+TEST=mut"]
 replace = { "rtl/ahb/ahb_master_port.sv" = "tb/ahb/mut/ahb_master_port_mut_a17.v" }
-fail_reason = '^\[FAIL\] |Assertion failed in \S*u_ahb_props_a\.'
+fail_reason = '^\[FAIL\] |Assertion failed in \S*u_ahb_(props_a|sva)\.'
 
 # A18: a held response is never released (replayed forever)
 [[test]]
@@ -153,7 +162,7 @@ flist = "tb/ahb/env/filelist_ahb_env.f"
 top = "tb_ahb_env"
 plusargs = ["+TEST=mut"]
 replace = { "rtl/ahb/ahb_master_port.sv" = "tb/ahb/mut/ahb_master_port_mut_a18.v" }
-fail_reason = '^\[FAIL\] |Assertion failed in \S*u_ahb_props_a\.'
+fail_reason = '^\[FAIL\] |Assertion failed in \S*u_ahb_(props_a|sva)\.'
 
 # A19: AHB-3 rewrite inverted: a NONSEQ after an owner change becomes NONSEQ->NONSEQ, a SEQ passes
 [[test]]
@@ -162,7 +171,7 @@ flist = "tb/ahb/env/filelist_ahb_env.f"
 top = "tb_ahb_env"
 plusargs = ["+TEST=mut"]
 replace = { "rtl/ahb/ahb_master_mux.sv" = "tb/ahb/mut/ahb_master_mux_mut_a19.v" }
-fail_reason = '^\[FAIL\] |Assertion failed in \S*u_ahb_props_a\.'
+fail_reason = '^\[FAIL\] |Assertion failed in \S*u_ahb_(props_a|sva)\.'
 
 # A20: SBA indication marks the DMA (ISRAM lock bypassed for the wrong master)
 [[test]]
@@ -171,7 +180,7 @@ flist = "tb/ahb/env/filelist_ahb_env.f"
 top = "tb_ahb_env"
 plusargs = ["+TEST=mut"]
 replace = { "rtl/ahb/ahb_interconnect.sv" = "tb/ahb/mut/ahb_interconnect_mut_a20.v" }
-fail_reason = '^\[FAIL\] |Assertion failed in \S*u_ahb_props_a\.'
+fail_reason = '^\[FAIL\] |Assertion failed in \S*u_ahb_(props_a|sva)\.'
 
 # A22: SBA address phase carries the D-port's address
 [[test]]
@@ -180,4 +189,4 @@ flist = "tb/ahb/env/filelist_ahb_env.f"
 top = "tb_ahb_env"
 plusargs = ["+TEST=mut"]
 replace = { "rtl/ahb/ahb_master_mux.sv" = "tb/ahb/mut/ahb_master_mux_mut_a22.v" }
-fail_reason = '^\[FAIL\] |Assertion failed in \S*u_ahb_props_a\.'
+fail_reason = '^\[FAIL\] |Assertion failed in \S*u_ahb_(props_a|sva)\.'

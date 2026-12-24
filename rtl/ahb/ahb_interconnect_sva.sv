@@ -43,7 +43,8 @@ module ahb_interconnect_sva (
     input wire [1:0]  dph_master,
     input wire [4:0]  hsel,
     input wire [1:0]  htrans_sel,
-    input wire        hold_i, hold_d, hold_s, hold_m
+    input wire        hold_i, hold_d, hold_s, hold_m,
+    input wire [3:0]  pin             // a held ERROR waits for the bus (AHB-7)
 );
     localparam [1:0] M_I = 2'd0, M_D = 2'd1, M_S = 2'd2, M_M = 2'd3;
     localparam [1:0] SEQ = 2'b11;
@@ -70,18 +71,19 @@ module ahb_interconnect_sva (
     `AHB_ASSUME_SLAVE(bridge, hreadyout_bridge_i, hresp_bridge_i)
 
     // ======================= arbitration ======================================
-    // [N-7.3] fixed priority, evaluated on every beat boundary [N-7.4]
+    // [N-7.3] fixed priority, evaluated on every beat boundary [N-7.4]; the one
+    // exception is the two-cycle replay of a held ERROR ([N-7.18a], AHB-7)
     a_prio_dma: assert property (@(posedge hclk) disable iff (!hreset_n)
-        ($past(hready_o) && m_htrans_i[1]) |-> grant == M_M )
+        ($past(hready_o) && m_htrans_i[1] && !(|pin)) |-> grant == M_M )
         else $error("[SVA-FAIL] a_prio_dma: the DMA requested at a beat boundary and was not granted");
     a_prio_sba: assert property (@(posedge hclk) disable iff (!hreset_n)
-        ($past(hready_o) && s_htrans_i[1] && !m_htrans_i[1]) |-> grant == M_S )
+        ($past(hready_o) && s_htrans_i[1] && !m_htrans_i[1] && !(|pin)) |-> grant == M_S )
         else $error("[SVA-FAIL] a_prio_sba: the SBA outranked by a lower master");
     a_prio_dport: assert property (@(posedge hclk) disable iff (!hreset_n)
-        ($past(hready_o) && d_htrans_i[1] && !m_htrans_i[1] && !s_htrans_i[1]) |-> grant == M_D )
+        ($past(hready_o) && d_htrans_i[1] && !m_htrans_i[1] && !s_htrans_i[1] && !(|pin)) |-> grant == M_D )
         else $error("[SVA-FAIL] a_prio_dport: the D-port outranked by the I-port");
     a_prio_iport: assert property (@(posedge hclk) disable iff (!hreset_n)
-        ($past(hready_o) && i_htrans_i[1] && !m_htrans_i[1] && !s_htrans_i[1] && !d_htrans_i[1]) |-> grant == M_I )
+        ($past(hready_o) && i_htrans_i[1] && !m_htrans_i[1] && !s_htrans_i[1] && !d_htrans_i[1] && !(|pin)) |-> grant == M_I )
         else $error("[SVA-FAIL] a_prio_iport: the only requester was not granted");
     // [N-7.5] the grant does not change while the address phase is not accepted
     a_grant_held: assert property (@(posedge hclk) disable iff (!hreset_n)
@@ -187,6 +189,7 @@ bind ahb_interconnect ahb_interconnect_sva u_ahb_sva (
     .hreadyout_bridge_i(hreadyout_bridge_i), .hresp_bridge_i(hresp_bridge_i),
     .grant(grant), .seq_break(seq_break), .dph_valid(dph_valid), .hresp_shared(hresp_shared),
     .dph_master(dph_master), .hsel(hsel), .htrans_sel(u_mmux.c_haddr.htrans_sel),
-    .hold_i(u_mp_i.hold_valid), .hold_d(u_mp_d.hold_valid), .hold_s(u_mp_s.hold_valid), .hold_m(u_mp_m.hold_valid));
+    .hold_i(u_mp_i.hold_valid), .hold_d(u_mp_d.hold_valid), .hold_s(u_mp_s.hold_valid), .hold_m(u_mp_m.hold_valid),
+    .pin(pin_bus));
 `endif
 `endif

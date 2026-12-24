@@ -31,11 +31,12 @@
 // White-box signals (grant, the decoder's hsel, the default slave's outputs)
 // come in through the bind; every property that uses one says so.
 //
-// Detectors of open defects (always on; a test that reaches the scenario fails
-// and is declared in its suite with the bug ID):
-//   a_held_resp_okay[m], a_master_err_shape[m]   AHB-7  the response hold captures
-//                                                 an ERROR (and a_slave_addr_stable
-//                                                 fails when the master then cancels)
+// AHB-7 (fixed 2026-12-24, ahb_master_port.sv): a captured ERROR is replayed
+// through the bus in two cycles. a_master_err_shape[m] and a_error_two_cycle_master[m]
+// check what the master sees; a_replay_* check the mechanism (white-box pin/r2).
+// The proof environment no longer needs FA-4 (masters free to keep presenting
+// through their own ERROR). a_held_resp_okay, the detector of the defect, is
+// retired: a held ERROR is now the intended behaviour.
 // =============================================================================
 
 `ifdef FORMAL
@@ -81,6 +82,8 @@ module ahb_ic_props_a (
     input wire        hreadyout_df,   // the default slave's outputs
     input wire        hresp_df,
     input wire [3:0]  hold_valid,     // per-master response hold (AHB-2)
+    input wire [3:0]  pin,            // per-master: a held ERROR waits for the bus (AHB-7)
+    input wire [3:0]  r2,             // per-master: second ERROR replay cycle (AHB-7)
     input wire        dph_valid,      // the arbiter's data-phase tracker
     input wire [1:0]  dph_master,
     input wire [1:0]  def_state       // the default slave's state (coverage evidence)
@@ -217,8 +220,17 @@ module ahb_ic_props_a (
     // =========================================================================
     // a_priority (white-box grant): where no address phase is being held (HREADY
     // was high last cycle) the grant is the highest requester.
+    // The one exception (AHB-7): a master with a held ERROR is given the bus.
     a_priority: assert property (@(posedge hclk) disable iff (!hreset_n)
-        !(past_ok && $past(hready_o) && (|m_req)) || grant == winner(m_req));
+        !(past_ok && $past(hready_o) && (|m_req) && !(|pin)) || grant == winner(m_req));
+    // a_replay_grant (white-box, AHB-7): at a boundary with a held ERROR, the bus goes
+    // to the master in its second replay cycle, else to the highest-priority holder
+    a_replay_grant: assert property (@(posedge hclk) disable iff (!hreset_n)
+        !(past_ok && $past(hready_o) && (|pin)) || grant == ((|r2) ? idx4(r2) : winner(pin)));
+    // a_replay_one_r2: one master at a time is in its second replay cycle
+    a_replay_one_r2: assert property (@(posedge hclk) disable iff (!hreset_n) $onehot0(r2));
+    c_replay_preempts_dma: cover property (@(posedge hclk) disable iff (!hreset_n)
+        past_ok && $past(hready_o) && m_req[3] && (|pin) && grant != 2'd3);
     // a_grant_stable_in_data_phase (white-box grant): while an address phase waits
     // (HREADY low) the grant does not move, whatever the requests do ([N-7.2]).
     a_grant_stable_in_data_phase: assert property (@(posedge hclk) disable iff (!hreset_n)
@@ -281,11 +293,16 @@ module ahb_ic_props_a (
         // ERROR first cycle (HREADY low) -- the replayed-response argument of AHB-2
         a_error_two_cycle_master: assert property (@(posedge hclk) disable iff (!hreset_n)
             !(past_ok && mdone[g] && m_err[g]) || $past(out[g] && !m_rdy[g] && m_err[g]));
-        // AHB-7 detectors (open defect; always on, declared per suite):
-        // a_held_resp_okay: a response the master cannot take now (it was preempted
-        // while presenting) is never an ERROR -- ahb_master_port.v's own claim
-        a_held_resp_okay: assert property (@(posedge hclk) disable iff (!hreset_n)
-            !(slave_done && do_q == g && !mdone[g] && sl_resp));
+        // AHB-7 (fixed): an ERROR the master cannot take now is held and replayed;
+        // a_replay_r2_free: in the second replay cycle the bus is the master's and
+        // free (the first was an IDLE), so the ERROR completes there
+        a_replay_r2_free: assert property (@(posedge hclk) disable iff (!hreset_n)
+            !r2[g] || (grant == g && hready_o && m_rdy[g] && m_err[g]));
+        c_err_held:      cover property (@(posedge hclk) disable iff (!hreset_n)
+            slave_done && do_q == g && !mdone[g] && sl_resp);
+        c_err_replay:    cover property (@(posedge hclk) disable iff (!hreset_n) r2[g]);
+        c_err_replay_presenting: cover property (@(posedge hclk) disable iff (!hreset_n)
+            r2[g] && m_req[g]);
         // a_master_err_shape: what the master sees is a legal AHB-Lite ERROR: the
         // first cycle (HREADY low, ERROR) lasts exactly one cycle and is followed
         // by the second (HREADY high, ERROR)
@@ -385,5 +402,6 @@ bind ahb_interconnect ahb_ic_props_a u_ahb_props_a (
     .hrdata_bridge_i(hrdata_bridge_i), .hreadyout_bridge_i(hreadyout_bridge_i), .hresp_bridge_i(hresp_bridge_i),
     .grant(grant), .hsel(hsel), .hreadyout_df(hreadyout_df), .hresp_df(hresp_df),
     .hold_valid({u_mp_m.hold_valid, u_mp_s.hold_valid, u_mp_d.hold_valid, u_mp_i.hold_valid}),
+    .pin(pin_bus), .r2(r2_bus),
     .dph_valid(dph_valid), .dph_master(dph_master), .def_state(u_def.state));
 `endif

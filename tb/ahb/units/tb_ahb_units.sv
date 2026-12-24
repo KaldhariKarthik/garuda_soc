@@ -35,15 +35,18 @@ module tb_ahb_units;
     // ---------------- arbiter ----------------
     logic [7:0] arb_htrans; logic arb_hready;
     wire  [1:0] arb_grant, arb_dphm; wire arb_seqb, arb_dphv;
+    logic [3:0] arb_pin = '0, arb_r2 = '0; logic arb_cancel = 1'b0;
     ahb_arbiter u_arb (.hclk(clk), .hreset_n(rst_n), .htrans_i(arb_htrans), .hready_i(arb_hready),
+                       .pin_i(arb_pin), .r2_i(arb_r2), .cancel_i(arb_cancel),
                        .grant_o(arb_grant), .seq_break_o(arb_seqb), .dph_valid_o(arb_dphv), .dph_master_o(arb_dphm));
 
     // ---------------- master port ----------------
     logic [1:0] mp_htrans; logic mp_gr, mp_own, mp_rdy; logic [31:0] mp_rd; logic mp_resp;
-    wire  mp_hready, mp_hresp; wire [31:0] mp_hrdata;
+    wire  mp_hready, mp_hresp; wire [31:0] mp_hrdata; wire mp_pin, mp_r2, mp_kill;
     ahb_master_port u_mp (.hclk(clk), .hreset_n(rst_n), .req_i(mp_htrans[1]), .granted_i(mp_gr),
                           .dph_own_i(mp_own), .hready_shared_i(mp_rdy), .hrdata_shared_i(mp_rd),
-                          .hresp_shared_i(mp_resp), .hready_o(mp_hready), .hrdata_o(mp_hrdata), .hresp_o(mp_hresp));
+                          .hresp_shared_i(mp_resp), .hready_o(mp_hready), .hrdata_o(mp_hrdata), .hresp_o(mp_hresp),
+                          .pin_o(mp_pin), .r2_o(mp_r2), .kill_o(mp_kill));
 
     // ---------------- default slave ----------------
     logic ds_sel, ds_rdy; logic [1:0] ds_trans;
@@ -122,35 +125,57 @@ module tb_ahb_units;
                 end else
                     for (int m = 0; m < 4; m++) arb_htrans[2*m +: 2] = ($urandom_range(2) == 0) ? 2'b00 : ($urandom_range(3) == 0 ? 2'b11 : 2'b10);
                 arb_hready = ($urandom_range(3) != 0);
+                // [N-7.18a] ERROR replay requests (AHB-7): sparse held ERRORs, at most one r2
+                arb_pin = ($urandom_range(5) == 0) ? 4'($urandom_range(15)) : 4'd0;
+                arb_r2  = ($urandom_range(7) == 0) ? (4'd1 << $urandom_range(3)) : 4'd0;
+                arb_cancel = ($urandom_range(7) == 0);
                 #1;
                 for (int m = 0; m < 4; m++) req[m] = arb_htrans[2*m+1];
-                exp_g = rdy_q ? ref_winner(req) : g_q;              // [N-7.2] frozen while a phase waits
+                // [N-7.2] frozen while a phase waits; [N-7.18a] a held ERROR gets the next boundary
+                exp_g = !rdy_q ? g_q : (|arb_pin) ? ((|arb_r2) ? ref_winner(arb_r2) : ref_winner(arb_pin)) : ref_winner(req);
                 check(arb_grant == exp_g, $sformatf("[N-7.3] grant %0d for requests %04b (want %0d, frozen=%0d)", arb_grant, req, exp_g, !rdy_q));
                 check(arb_dphv == dv && (!dv || arb_dphm == dm), $sformatf("[N-7.4] data phase %0d/%0d (want %0d/%0d)", arb_dphv, arb_dphm, dv, dm));
                 check(arb_seqb == (!lov || lo != arb_grant), "[AHB-3] seq_break = first transfer after an owner change");
                 @(posedge clk);
-                if (arb_hready) begin dv = req[arb_grant]; dm = arb_grant; if (req[arb_grant]) begin lov = 1; lo = arb_grant; end end
+                // a transfer shown as IDLE for the replay (cancel) is no transfer and ends any burst
+                if (arb_hready) begin
+                    dv = req[arb_grant] && !arb_cancel; dm = arb_grant;
+                    if (req[arb_grant] && !arb_cancel) begin lov = 1; lo = arb_grant; end
+                    else if (arb_cancel) lov = 0;
+                end
                 g_q = arb_grant; rdy_q = arb_hready;
                 @(negedge clk);
             end
         end
         // -------------------------------------------------------------------------
         "master_port": begin
-            logic hv = 1'b0, hr = 1'b0; logic [31:0] hd = 0;
+            // model of AHB spec [N-7.18a] (AHB-7 fixed, D-44): an ERROR of my data phase while I
+            // am not granted is hidden (OKAY wait states), captured, and replayed in two cycles
+            logic hv = 1'b0, hr = 1'b0, r2 = 1'b0; logic [31:0] hd = 0;
             for (int k = 0; k < cycles; k++) begin
-                bit pres, pend, ent;
+                bit pres, pend, ent, herr, hid, r1;
                 mp_htrans = $urandom_range(1) ? 2'b10 : 2'b00; mp_gr = $urandom_range(1); mp_own = $urandom_range(1);
                 mp_rdy = $urandom_range(3) != 0; mp_rd = $urandom; mp_resp = $urandom_range(7) == 0;
                 if (hv) mp_own = 1'b0;                      // a held master owns no data phase (a_hold_not_owner)
                 #1;
                 pres = mp_htrans[1]; pend = pres || mp_own; ent = mp_gr || (mp_own && !pres);
-                // [N-7.20] + AHB-4: idle and owed nothing -> HREADY 1; else the shared HREADY if entitled
-                check(mp_hready == (pend ? (mp_rdy && ent) : 1'b1), "[N-7.20/AHB-4] HREADY seen by the master");
-                // [N-8.2] + AHB-2: a held response first, then the live one only to the owner
-                check(mp_hrdata == (hv ? hd : mp_own ? mp_rd : 32'd0) && mp_hresp == (hv ? hr : mp_own ? mp_resp : 1'b0),
-                      "[N-8.2/AHB-2] HRDATA / HRESP returned to the master");
+                herr = hv && hr;                            // a held ERROR
+                hid  = mp_own && !mp_gr && mp_resp;         // an ERROR I cannot complete now
+                r1   = herr && !r2 && mp_gr && mp_rdy;      // first replay cycle
+                // [N-7.20] + AHB-4 + [N-7.18a]: a held ERROR completes only in r2; a hidden ERROR waits
+                check(mp_hready == (herr ? (r2 && mp_gr && mp_rdy) : hid ? 1'b0 : pend ? (mp_rdy && ent) : 1'b1),
+                      "[N-7.20/AHB-4/AHB-7] HREADY seen by the master");
+                // [N-8.2] + AHB-2 + [N-7.18a]: a held response first, then the live one only to the
+                // owner; a held ERROR shows only in r1/r2, a hidden one not at all
+                check(mp_hrdata == (hv ? hd : mp_own ? mp_rd : 32'd0) &&
+                      mp_hresp == (herr ? (r1 || r2) : hv ? hr : (mp_own && !hid) ? mp_resp : 1'b0),
+                      "[N-8.2/AHB-2/AHB-7] HRDATA / HRESP returned to the master");
+                // [N-7.18a]: the replay requests to the arbiter and the IDLE shown to the slaves
+                check(mp_pin == herr && mp_r2 == r2 && mp_kill == (herr && !r2 && mp_gr),
+                      "[N-7.18a/AHB-7] replay requests pin / r2 / kill");
                 @(posedge clk);
-                if (mp_own && !mp_gr && pres && mp_rdy) begin hv = 1; hd = mp_rd; hr = mp_resp; end   // owner preempted while presenting
+                r2 = r1;
+                if (mp_own && !mp_gr && mp_rdy && (pres || hid)) begin hv = 1; hd = mp_rd; hr = mp_resp; end
                 else if (hv && mp_hready) hv = 0;                                                    // delivered
                 @(negedge clk);
             end
