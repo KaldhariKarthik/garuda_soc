@@ -4,7 +4,7 @@
 # (hclk500, 2026-12-27). Keeps the incoming database as 4_cts_noeco.odb.
 #   HECO_SCENES  scenes to analyse (default: div1_WC div1_TC div1_BC div2_BC; the hold
 #                failures are the same in every DIVSEL mode, and div1 has the least setup)
-#   HECO_MARGIN_PS, HECO_BUF, HECO_ROUNDS: see hold_eco.tcl
+#   HECO_MARGIN_PS, HECO_BUF, HECO_ROUNDS, HECO_SLEW_MARGIN: see hold_eco.tcl
 # Log: $PD_LOGS/4_3_hold_eco.log
 # =============================================================================
 set -euo pipefail

@@ -2,7 +2,8 @@
 # hold_eco.tcl -- hold left after mm_hold, buffered on the short branch only
 # (hclk500, 2026-12-27). env (run_hold_eco.sh): ODB_IN, ODB_OUT, PD_SCENES,
 # PD_MODES, PD_CORNERS, PD_SCRIPTS, DONT_USE_CELLS; HECO_MARGIN_PS (target hold
-# slack, default 10), HECO_BUF (default BUFx2_ASAP7_75t_R), HECO_ROUNDS (40).
+# slack, default 10), HECO_BUF (default BUFx2_ASAP7_75t_R), HECO_ROUNDS (40),
+# HECO_SLEW_MARGIN (percent; unset = no slew repair).
 #
 # Why: on the SRAM pins (addr, ce, we, be, wdata) a short path (a write-buffer
 # or data-phase flop -> mux -> macro) and a long path (the AHB address phase from
@@ -56,6 +57,14 @@ proc he_setup {pin} {
   foreach pe $ps { set s [expr {[$pe slack]*1e12}]; if {$s < $w} {set w $s} }
   return $w
 }
+# HECO_SLEW_MARGIN (percent, optional): repair_design with that slew margin before the
+# ECO, so routing does not take a net over the limit (pnr_r13h: 13 pins up to 20 ps
+# over 320 ps at SS after route)
+if {[info exists ::env(HECO_SLEW_MARGIN)] && $::env(HECO_SLEW_MARGIN) ne ""} {
+  estimate_parasitics -placement
+  repair_design -slew_margin $::env(HECO_SLEW_MARGIN) -verbose
+  puts "hold_eco: repair_design -slew_margin $::env(HECO_SLEW_MARGIN) done"
+}
 pd_scene_summary before
 set k 0; set chosen [dict create]; set stuck [dict create]
 for {set r 1} {$r <= $rounds} {incr r} {
@@ -92,11 +101,11 @@ for {set r 1} {$r <= $rounds} {incr r} {
     if {![dict exists $want $pin] || $n > [dict get $want $pin]} { dict set want $pin $n }
   }
   if {[dict size $want] == 0} { puts "hold_eco: round $r, no pin to buffer"; break }
+  # Setup room was checked when each pin was chosen, on this round's timing. It is not
+  # checked again per insertion: each check after an insertion re-times the design,
+  # and with thousands of pins (HECO_MARGIN_PS=20) that took hours. The next round
+  # and the STA after this step see any setup a chain took.
   dict for {pin n} $want {
-    set su [he_setup $pin]
-    if {$su < $n * $d_setup + $margin} {
-      puts [format "hold_eco: %s setup %.1f too small for %d buffers, skipped" $pin $su $n]; continue
-    }
     for {set j 0} {$j < $n} {incr j} {
       set net [get_nets -of_objects [get_pins $pin]]
       set inst [sta::sta_to_db_inst [get_cells -of_objects [get_pins $pin]]]
