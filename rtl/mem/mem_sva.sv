@@ -34,7 +34,9 @@ module mem_sva #(
     input wire        dp_valid, dp_write, dp_err,
     input wire [AW-1:0] dp_word,
     input wire [3:0]  dp_be,
-    input wire        wb_v, park_wr, commit_wb, rd_dp, byp
+    input wire        wb_v, park_wr, commit_wb, rd_dp, byp,
+    input wire [3:0]  arr_be_o, wb_be,
+    input wire [31:0] arr_wdata_o, wb_data
 );
     wire wr_done = dp_valid && dp_write && !dp_err && hready_i;
     // what the spec says, computed here from HADDR and HSIZE, not taken from the RTL
@@ -92,6 +94,13 @@ module mem_sva #(
     a_wbuf_empty_in_write_dp: assert property (@(posedge hclk) disable iff (!hreset_n)
         (dp_valid && dp_write && !dp_err) |-> !wb_v )
         else $error("[SVA-FAIL] a_wbuf_empty_in_write_dp: a write data phase with a parked write");
+    // the array write carries the bytes of the write being done: the parked write when it
+    // commits, otherwise the write in its data phase (lanes from the address phase, data from
+    // HWDATA). Written against commit_wb, which the RTL no longer uses for this select (D).
+    a_write_value: assert property (@(posedge hclk) disable iff (!hreset_n)
+        arr_we_o |-> (commit_wb ? (arr_be_o == wb_be && arr_wdata_o == wb_data)
+                                : (arr_be_o == exp_be && arr_wdata_o == hwdata_i)) )
+        else $error("[SVA-FAIL] a_write_value: the array is written with other bytes or data than the write being done");
     // read data is zero outside a read data phase
     a_rdata_quiet: assert property (@(posedge hclk) disable iff (!hreset_n)
         !rd_dp |-> hrdata_o == 32'd0 )
@@ -155,6 +164,7 @@ bind ahb_mem_slave_if mem_sva #(.AW(ADDR_W), .WRITABLE(WRITABLE)) u_mem_sva (
     .accept(accept), .misaligned(misaligned), .ro_write(ro_write), .lock_write(lock_write),
     .rd_now(rd_now), .dp_valid(dp_valid), .dp_write(dp_write), .dp_err(dp_err),
     .dp_word(dp_word), .dp_be(dp_be), .wb_v(wb_v), .park_wr(park_wr), .commit_wb(commit_wb),
-    .rd_dp(rd_dp), .byp(byp));
+    .rd_dp(rd_dp), .byp(byp), .arr_be_o(arr_be_o), .wb_be(wb_be),
+    .arr_wdata_o(arr_wdata_o), .wb_data(wb_data));
 `endif
 `endif
