@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # =============================================================================
 # run_pnr.sh <variant> [--from <variant>] [--cores N] [--fallback-cores M]
-#            [--no-mmhold] [--no-macro-skew] [--aon-hold] [--to-cts] [--dry-run]
+#            [--no-mmhold] [--no-macro-skew] [--aon-hold] [--no-hold-eco] [--to-cts]
+#            [--route-only] [--dry-run]
 #
 # One GARUDA ASAP7 run, synthesis to GDS, in the order the B3 runs settled on:
 #
@@ -10,7 +11,10 @@
 #   1c. run_aon_hold.sh                aon_clk -> hclk/pclk hold on the aon branch (--aon-hold; only for RTL
 #                                      before hclk500 B: since B those crossings are synchronisers, no hold check)
 #   2. run_mm_hold.sh                  multi-mode hold repair (PD-9)
+#   2b. run_hold_eco.sh                with PD_CORNERS: hold left after step 2, buffered on the
+#                                      short branch only (hclk500 SRAM pins; --no-hold-eco skips)
 #      --to-cts stops after step 2 and its STA: no route.
+#      --route-only starts at step 3 on the variant's own CTS database (after a --to-cts run).
 #   3. ORFS finish                     global route, detailed route, fill, GDS
 #      under a memory guard: if available memory falls below GUARD_AVAIL_MIB
 #      while swap use is above GUARD_SWAP_MIB, the route is stopped and
@@ -37,7 +41,7 @@
 set -uo pipefail
 usage() { sed -n '3,4p' "$0" | sed 's/^# //'; exit 2; }
 
-V=""; FROM=""; CORES=8; FALLBACK=6; MMHOLD=1; MSKEW=1; AONH=0; TOCTS=0; DRY=0
+V=""; FROM=""; CORES=8; FALLBACK=6; MMHOLD=1; MSKEW=1; AONH=0; HECO=1; TOCTS=0; ROUTEONLY=0; DRY=0
 while [ $# -gt 0 ]; do
     case $1 in
         --from)            FROM=${2:?}; shift 2 ;;
@@ -47,7 +51,9 @@ while [ $# -gt 0 ]; do
         --no-macro-skew)   MSKEW=0; shift ;;
         --aon-hold)        AONH=1; shift ;;
         --no-aon-hold)     AONH=0; shift ;;
+        --no-hold-eco)     HECO=0; shift ;;
         --to-cts)          TOCTS=1; shift ;;
+        --route-only)      ROUTEONLY=1; shift ;;
         --dry-run)         DRY=1; shift ;;
         -h|--help)         usage ;;
         -*)                echo "run_pnr: unknown option $1"; usage ;;
@@ -100,11 +106,16 @@ copy_from() {   # every garuda* design (the core and its hardened memories)
         done
     done
 }
-if [ -n "$FROM" ]; then
+if [ $ROUTEONLY -eq 1 ]; then
+    [ -s "$PD_RESULTS/4_cts.odb" ] || { say "--route-only: no $PD_RESULTS/4_cts.odb"; exit 1; }
+    say "--route-only: steps 1-2 skipped, routing $PD_RESULTS/4_cts.odb"
+elif [ -n "$FROM" ]; then
     [ -d "$PD_WORK/results/asap7/garuda/$FROM" ] || { say "no run $FROM"; exit 1; }
     step "copy $FROM up to CTS" copy_from || exit 1
     # A copied CTS result that went through mm_hold keeps the DIV2-only
     # original next to it; start from that, so the repair is not stacked.
+    # (the hold ECO's input is dropped: it is redone from the new mm_hold result)
+    [ $DRY -eq 0 ] && rm -f "$PD_RESULTS/4_cts_noeco.odb"
     if [ $DRY -eq 0 ] && [ -s "$PD_RESULTS/4_cts_div2only.odb" ]; then
         mv -f "$PD_RESULTS/4_cts_div2only.odb" "$PD_RESULTS/4_cts.odb"
     fi
@@ -125,12 +136,13 @@ fi
 
 # ---- 2. multi-mode (and multi-corner) hold repair ------------------------------
 PD_CORNERS=${PD_CORNERS:-}
+[ $ROUTEONLY -eq 1 ] && { MMHOLD=0; MSKEW=0; AONH=0; }
 PD_MM_SCENES=${PD_MM_SCENES:-"div1_WC div16_WC div1_BC div2_BC div16_BC"}   # div1 = FAST (hclk500); 5 scenes fit in 12 GB
 MMHOLD_MAX_ITER=${MMHOLD_MAX_ITER:-1500}
 export MMHOLD_MAX_ITER
 MMHOLD_MARGIN=${MMHOLD_MARGIN:-10}
 export MMHOLD_MARGIN
-if [ -n "$PD_CORNERS" ]; then
+if [ -n "$PD_CORNERS" ] && [ $ROUTEONLY -eq 0 ]; then
     step "memory block models per corner ($PD_CORNERS)" "$here/run_block_libs.sh" "$V" "$PD_CORNERS" \
         || { say "run_block_libs failed"; exit 1; }
 fi
@@ -148,6 +160,10 @@ if [ $MMHOLD -eq 1 ]; then
         step "hold repair over $PD_MM_SCENES (margin $MMHOLD_MARGIN ps)" \
             env PD_CORNERS="$mmc" PD_SCENES="$PD_MM_SCENES" "$here/run_mm_hold.sh" "$V" \
             || { say "mm_hold failed"; exit 1; }
+        if [ $HECO -eq 1 ]; then
+            step "hold ECO on the short branches" "$here/run_hold_eco.sh" "$V" \
+                || { say "hold_eco failed"; exit 1; }
+        fi
         step "STA after CTS, every mode and corner" env PD_CORNERS="$PD_CORNERS" "$here/run_sta.sh" "$V" cts \
             || say "STA after CTS reported a failed scene"
     else
