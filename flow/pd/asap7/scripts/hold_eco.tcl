@@ -3,7 +3,8 @@
 # (hclk500, 2026-12-27). env (run_hold_eco.sh): ODB_IN, ODB_OUT, PD_SCENES,
 # PD_MODES, PD_CORNERS, PD_SCRIPTS, DONT_USE_CELLS; HECO_MARGIN_PS (target hold
 # slack, default 10), HECO_BUF (default BUFx2_ASAP7_75t_R), HECO_ROUNDS (40),
-# HECO_SLEW_MARGIN (percent; unset = no slew repair).
+# HECO_SLEW_MARGIN (percent; unset = no slew repair), HECO_SETUP_MARGIN (ps; unset = none),
+# HECO_MAX_FANOUT, HECO_MAX_WIRE_UM (with HECO_SLEW_MARGIN). Order: slew, setup, hold.
 #
 # Why: on the SRAM pins (addr, ce, we, be, wdata) a short path (a write-buffer
 # or data-phase flop -> mux -> macro) and a long path (the AHB address phase from
@@ -58,12 +59,30 @@ proc he_setup {pin} {
   return $w
 }
 # HECO_SLEW_MARGIN (percent, optional): repair_design with that slew margin before the
-# ECO, so routing does not take a net over the limit (pnr_r13h: 13 pins up to 20 ps
+# setup pass and the ECO, so routing does not take a net over the limit (pnr_r13h: 13 pins up to 20 ps
 # over 320 ps at SS after route)
 if {[info exists ::env(HECO_SLEW_MARGIN)] && $::env(HECO_SLEW_MARGIN) ne ""} {
   estimate_parasitics -placement
-  repair_design -slew_margin $::env(HECO_SLEW_MARGIN) -verbose
+  # HECO_MAX_FANOUT / HECO_MAX_WIRE_UM (optional): also split high-fanout nets and long
+  # wires (pnr_r13j: a BUFx6f with 49 loads and an SRAM rdata wire went over 320 ps after route)
+  if {[info exists ::env(HECO_MAX_FANOUT)] && $::env(HECO_MAX_FANOUT) ne ""} {
+    set_max_fanout $::env(HECO_MAX_FANOUT) [current_design]
+  }
+  set rd_args [list -slew_margin $::env(HECO_SLEW_MARGIN)]
+  if {[info exists ::env(HECO_MAX_WIRE_UM)] && $::env(HECO_MAX_WIRE_UM) ne ""} {
+    lappend rd_args -max_wire_length $::env(HECO_MAX_WIRE_UM)
+  }
+  repair_design {*}$rd_args -verbose
   puts "hold_eco: repair_design -slew_margin $::env(HECO_SLEW_MARGIN) done"
+}
+# HECO_SETUP_MARGIN (ps, optional): repair setup to that margin over every scene first,
+# so routing has room (pnr_r13i: +5.1 ps at CTS, -0.12 ps after route)
+if {[info exists ::env(HECO_SETUP_MARGIN)] && $::env(HECO_SETUP_MARGIN) ne ""} {
+  # upsizing and Vt swap only, as mm_hold.tcl: repair_timing -setup does not check hold
+  repair_timing -setup -setup_margin $::env(HECO_SETUP_MARGIN) -skip_pin_swap -skip_gate_cloning \
+      -skip_buffer_removal -skip_buffering -skip_buffer_to_inverters -skip_size_down -verbose
+  puts "hold_eco: repair_timing -setup -setup_margin $::env(HECO_SETUP_MARGIN) done"
+  estimate_parasitics -placement
 }
 pd_scene_summary before
 set k 0; set chosen [dict create]; set stuck [dict create]
