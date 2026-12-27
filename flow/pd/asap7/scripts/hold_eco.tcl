@@ -1,0 +1,119 @@
+# =============================================================================
+# hold_eco.tcl -- hold left after mm_hold, buffered on the short branch only
+# (hclk500, 2026-12-27). env (run_hold_eco.sh): ODB_IN, ODB_OUT, PD_SCENES,
+# PD_MODES, PD_CORNERS, PD_SCRIPTS, DONT_USE_CELLS; HECO_MARGIN_PS (target hold
+# slack, default 10), HECO_BUF (default BUFx2_ASAP7_75t_R), HECO_ROUNDS (40).
+#
+# Why: on the SRAM pins (addr, ce, we, be, wdata) a short path (a write-buffer
+# or data-phase flop -> mux -> macro) and a long path (the AHB address phase from
+# the core -> mux -> macro) meet at the same mux. At FF the macro clock is late
+# (sec. 5.20 of HCLK500_LOG_2026-12-15: 378 ps at the macro, 263 at the flop), so
+# the short path fails hold; at SS the long path has only a few ps of setup.
+# repair_timing -hold buffers at the endpoint's driver, which delays both, so it
+# stops with hold still failing (pnr_r13g: -35.0 ps, 45 endpoints at BC).
+#
+# What: as aon_hold.tcl, for every clock: each endpoint under HECO_MARGIN_PS gets
+# a buffer chain on the first pin after its start flop (walking towards the
+# endpoint) whose setup slack, worst over every scene, has room for the chain;
+# endpoints sharing that pin share one chain. Setup room is checked again before
+# every insertion. Repeated until every endpoint has the margin or no pin has
+# room. No constraint is changed.
+# =============================================================================
+source $::env(PD_SCRIPTS)/pd_common.tcl
+pd_read_libs
+read_db $::env(ODB_IN)
+pd_define_scenes
+pd_rc
+set_dont_use $::env(DONT_USE_CELLS)
+estimate_parasitics -placement
+set margin [expr {[info exists ::env(HECO_MARGIN_PS)] ? $::env(HECO_MARGIN_PS) : 10}]
+set rounds [expr {[info exists ::env(HECO_ROUNDS)] ? $::env(HECO_ROUNDS) : 40}]
+set bufname [expr {[info exists ::env(HECO_BUF)] ? $::env(HECO_BUF) : "BUFx2_ASAP7_75t_R"}]
+set buf [lindex [get_lib_cells -quiet */$bufname] 0]
+if {$buf eq ""} { error "hold_eco: no library cell $bufname" }
+# per buffer: hold delay assumed at the fast corner, setup cost charged at the slow
+# corner (BUFx2 on a short net: ~11 ps FF, ~25 ps SS in pnr_r13f/g)
+set d_hold 10.0
+set d_setup 30.0
+
+# worst path of every endpoint under the margin: endpoint -> {slack pins}
+proc he_viol {} {
+  global margin
+  set w [dict create]
+  foreach pe [find_timing_paths -path_delay min -group_path_count 5000 -endpoint_path_count 1 -slack_max $margin] {
+    set pins {}
+    foreach p [[$pe path] pins] { lappend pins [get_full_name $p] }
+    set e [lindex $pins 0]
+    set s [expr {[$pe slack]*1e12}]
+    if {![dict exists $w $e] || $s < [lindex [dict get $w $e] 0]} { dict set w $e [list $s $pins] }
+  }
+  return $w
+}
+proc he_setup {pin} {
+  set ps [find_timing_paths -path_delay max -through [get_pins $pin] -group_path_count 1]
+  if {[llength $ps] == 0} { return 1e9 }
+  set w 1e9
+  foreach pe $ps { set s [expr {[$pe slack]*1e12}]; if {$s < $w} {set w $s} }
+  return $w
+}
+pd_scene_summary before
+set k 0; set chosen [dict create]; set stuck [dict create]
+for {set r 1} {$r <= $rounds} {incr r} {
+  set v [he_viol]
+  foreach e [dict keys $stuck] { dict unset v $e }
+  if {[dict size $v] == 0} { puts "hold_eco: round $r, nothing left to do"; break }
+  puts "hold_eco: round $r, [dict size $v] endpoints, worst [format %.1f [tcl::mathfunc::min {*}[lmap x [dict values $v] {lindex $x 0}]]] ps"
+  set want [dict create]
+  dict for {e sv} $v {
+    lassign $sv s pins
+    set need [expr {$margin - $s}]
+    set n [expr {max(1, int(ceil($need / $d_hold)))}]
+    set pin ""
+    if {[dict exists $chosen $e] && [lsearch -exact $pins [dict get $chosen $e]] >= 0
+        && [he_setup [dict get $chosen $e]] >= $n * $d_setup + $margin} {
+      set pin [dict get $chosen $e]
+    } else {
+      # the start flop's clock pin is the first */CLK (or macro clk) after the endpoint
+      set ci [lsearch -regexp $pins {/(CLK|clk)$}]
+      if {$ci < 1} { set ci [llength $pins] }
+      set data [lrange $pins 0 [expr {$ci - 1}]]
+      foreach p [lreverse $data] {
+        if {[get_property [get_pins $p] direction] ne "input"} continue
+        set su [he_setup $p]
+        if {$su >= $n * $d_setup + $margin} { set pin $p; break }
+      }
+      if {$pin eq ""} {
+        puts [format "hold_eco: %s hold %.1f, needs %d buffers, no pin with setup room" $e $s $n]
+        dict set stuck $e 1; continue
+      }
+      dict set chosen $e $pin
+      puts [format "hold_eco: %s hold %.1f -> %d at %s (setup %.1f)" $e $s $n $pin $su]
+    }
+    if {![dict exists $want $pin] || $n > [dict get $want $pin]} { dict set want $pin $n }
+  }
+  if {[dict size $want] == 0} { puts "hold_eco: round $r, no pin to buffer"; break }
+  dict for {pin n} $want {
+    set su [he_setup $pin]
+    if {$su < $n * $d_setup + $margin} {
+      puts [format "hold_eco: %s setup %.1f too small for %d buffers, skipped" $pin $su $n]; continue
+    }
+    for {set j 0} {$j < $n} {incr j} {
+      set net [get_nets -of_objects [get_pins $pin]]
+      set inst [sta::sta_to_db_inst [get_cells -of_objects [get_pins $pin]]]
+      set xy [[$inst findITerm [file tail $pin]] getAvgXY]
+      insert_buffer -buffer_cell $buf -load_pins [get_pins $pin] \
+          -location [list [ord::dbu_to_microns [lindex $xy 1]] [ord::dbu_to_microns [lindex $xy 2]]] -buffer_name hold_eco_$k
+      incr k
+    }
+  }
+  estimate_parasitics -placement
+}
+detailed_placement
+check_placement -verbose
+estimate_parasitics -placement
+pd_scene_summary after
+puts "hold_eco: [dict size $stuck] endpoints without a pin with setup room: [dict keys $stuck]"
+report_checks -path_delay min -group_path_count 10 -format end -sort_by_slack
+report_checks -path_delay max -group_path_count 5 -format end -sort_by_slack
+write_db $::env(ODB_OUT)
+puts "=== HOLD_ECO DONE $k buffers"
