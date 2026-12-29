@@ -4,7 +4,8 @@
 # PD_MODES, PD_CORNERS, PD_SCRIPTS, DONT_USE_CELLS; HECO_MARGIN_PS (target hold
 # slack, default 10), HECO_BUF (default BUFx2_ASAP7_75t_R), HECO_ROUNDS (40),
 # HECO_SLEW_MARGIN (percent; unset = no slew repair), HECO_SETUP_MARGIN (ps; unset = none),
-# HECO_MAX_FANOUT, HECO_MAX_WIRE_UM (with HECO_SLEW_MARGIN). Order: slew, setup, hold.
+# HECO_MAX_FANOUT, HECO_MAX_WIRE_UM (with HECO_SLEW_MARGIN), HECO_PCLK_MARGIN_PS (hold target
+# for pclk endpoints). Order: slew, setup, hold.
 #
 # Why: on the SRAM pins (addr, ce, we, be, wdata) a short path (a write-buffer
 # or data-phase flop -> mux -> macro) and a long path (the AHB address phase from
@@ -29,6 +30,7 @@ pd_rc
 set_dont_use $::env(DONT_USE_CELLS)
 estimate_parasitics -placement
 set margin [expr {[info exists ::env(HECO_MARGIN_PS)] ? $::env(HECO_MARGIN_PS) : 10}]
+set pmargin [expr {[info exists ::env(HECO_PCLK_MARGIN_PS)] && $::env(HECO_PCLK_MARGIN_PS) ne "" ? $::env(HECO_PCLK_MARGIN_PS) : 0}]
 set rounds [expr {[info exists ::env(HECO_ROUNDS)] ? $::env(HECO_ROUNDS) : 40}]
 set bufname [expr {[info exists ::env(HECO_BUF)] ? $::env(HECO_BUF) : "BUFx2_ASAP7_75t_R"}]
 set buf [lindex [get_lib_cells -quiet */$bufname] 0]
@@ -48,6 +50,19 @@ proc he_viol {} {
     set e [lindex $pins 0]
     set s [expr {[$pe slack]*1e12}]
     if {![dict exists $w $e] || $s < [lindex [dict get $w $e] 0]} { dict set w $e [list $s $pins] }
+  }
+  # HECO_PCLK_MARGIN_PS (optional): a larger target for endpoints captured by pclk. The pclk
+  # tree (from the ICG) moves more in routing than hclk: pnr_r13h/k lost ~27 ps of FF hold on
+  # pclk APB read-data flops between CTS and route. Kept as slack relative to HECO_MARGIN_PS.
+  global pmargin
+  if {$pmargin > $margin} {
+    foreach pe [find_timing_paths -path_delay min -path_group pclk -group_path_count 5000 -endpoint_path_count 1 -slack_max $pmargin] {
+      set pins {}
+      foreach p [[$pe path] pins] { lappend pins [get_full_name $p] }
+      set e [lindex $pins 0]
+      set s [expr {[$pe slack]*1e12 - ($pmargin - $margin)}]
+      if {![dict exists $w $e] || $s < [lindex [dict get $w $e] 0]} { dict set w $e [list $s $pins] }
+    }
   }
   return $w
 }
