@@ -20,6 +20,7 @@
 | 1.1 | Frequency raised to 250 MHz | — |
 | 2.0 | Reset combining rewritten: stretch counter, source-outside-own-domain rule, DM carved out of `ndm_rst_n`. `pclk` moved into this document as a real 125 MHz toggle-flop divide. Divider placement fixed at the pad. Analog POR dependency removed. | ADR-0001, 0002, 0003, 0018, 0019 |
 | 2.1 (branch `hclk500`) | Ratio 1 added: `RSTCTL.FAST` selects `hclk` = `refclk` (500 MHz), `pclk` = 250 MHz. `CLKSTAT.FASTACT` added. R-10 and [N-7.19] amended. [N-7.22] added. The reset value stays DIV2. | hclk500 track R1, `Docs/logs/hclk500/HCLK500_LOG_2026-12-15.md` |
+| 2.2 (branch `hclk500`, 2026-12-30) | The RTL of hclk500 A and B written down: [N-6.5] covers `FAST`; [N-6.5a] no longer depends on timing; [N-6.5c] `DIVBUSY` timing; [N-6.5d] reset request latency; [N-6.5e] firmware rules (Boot ROM SPI clock, FW-A1); [N-7.25] `pclk` 25 % duty. No register changes. | hclk500 A, B, FW-A1 |
 
 ## 0.3 Normative references
 
@@ -225,15 +226,40 @@ cause was rewritten in every cycle a request was up, and that case read `NDM`.)*
 divider transitions glitch-free (§7.5). Changing `DIVSEL` changes `hclk` and therefore all
 peripheral baud rates and both timer rates. Firmware is responsible for reconfiguring them.
 
-**[N-6.5]** `DIVSEL` is not reset by `SWRST`, so a software reset does not silently restore
-250 MHz after firmware has stepped down to a lower frequency.
+**[N-6.5]** `DIVSEL` and `FAST` are not reset by `SWRST`, the watchdog or a debugger
+`ndmreset`; only the external reset pin resets them. So a software reset does not silently
+restore 250 MHz after firmware has stepped down, and does not leave 500 MHz either: the Boot
+ROM of the next boot runs at the kept ratio (see [N-6.5e]).
 
 **[N-6.5a]** A `RSTCTL` write that sets `SWRST` does not complete on the bus: the reset it
 causes reaches the bridge before the end of the access. Of that write, `SWRST` is taken and
 `BOOTFAIL` (bit 4, [N-6.5b]) is taken; its `DIVSEL` bits are **not**. So
 `RSTCTL = (ratio << 8) | 1` does not change the ratio. To change the ratio and then reset,
 write `DIVSEL` first, wait for `CLKSTAT.DIVBUSY` to clear, then write `SWRST`.
-*(Added 2026-10-14, finding CRG-3 item 2.)*
+*(Added 2026-10-14, finding CRG-3 item 2.)* *Rev 2.2:* since hclk500 B the reset request
+crosses into `aon_clk` through a synchroniser, so the write would now complete; the RTL
+ignores the `DIVSEL` and `FAST` bits of any write with `SWRST` = 1, which keeps the rule
+above independent of timing. `FAST` follows the same rule as `DIVSEL`.
+
+**[N-6.5c]** *(Rev 2.2.)* A `RSTCTL` write that changes `DIVSEL` or `FAST` sets
+`CLKSTAT.DIVBUSY` in the next `pclk` cycle and holds it for at least 15 `pclk` cycles, and
+then until `DIVACT` and `FASTACT`, synchronised from `aon_clk`/`refclk`, equal the written
+ratio. The 15 cycles cover the round trip of the request (at most 5 edges to the divider, at
+most 4 back). A write that leaves the ratio unchanged does not set `DIVBUSY`. Firmware shall
+poll `DIVBUSY` = 0 (or `FASTACT`) after each ratio write before it depends on the new
+frequency (baud rates, timers, the SPI clock) or writes `SWRST`.
+
+**[N-6.5d]** *(Rev 2.2.)* A `SWRST` write starts the reset two or three `aon_clk` cycles
+later (the request synchroniser of hclk500 B). The core can retire a few more instructions in
+that time; firmware shall follow the write with a loop (`for (;;) ;`), not with code that
+must not run.
+
+**[N-6.5e]** *(Rev 2.2.)* Code that runs after a reset and drives a clock derived from
+`pclk` shall read the kept ratio, not assume DIV2. The Boot ROM sets the SPI master to
+`CLKDIV` 7 (15.6 MHz at `pclk` 250 MHz) when `RSTCTL.FAST` or `CLKSTAT.FASTACT` is 1, and
+3 otherwise; a ROM write of `BOOTFAIL` keeps `DIVSEL` and `FAST`. Before FW-A1
+(2026-12-30) it used 3 always, which drove the 20 MHz flash at 31 MHz after a software,
+watchdog or debugger reset from a FAST program (`t_chip_flash`, FAST build, run 2).
 
 **[N-6.5b]** `RSTCTL` bit 4, written 1, sets `RSTREASON.BOOTFAIL`. A write to `CLKSTAT`,
 which is read-only, is ignored without an error (the one rule of the chip, AUD-13).
@@ -431,7 +457,15 @@ for the other ratios. Physical design must then give the `hclk` tree its own ins
 budget, constrain the `refclk` duty cycle (the FAST select uses the falling edge), and check the
 clock-gating condition on the output mux select.
 The hclk→`aon_clk` paths at ratio 1 see one `refclk` period; a one-`hclk`-cycle pulse into
-the `aon_clk` domain can be missed (hclk500 R2).
+the `aon_clk` domain can be missed (hclk500 R2). *Rev 2.2:* since hclk500 B the crossings
+between {`refclk`, `aon_clk`} and {`hclk`, `pclk`} are asynchronous, through the
+synchronisers of [N-6.5c] and [N-6.5d].
+
+**[N-7.25]** *(Rev 2.2, hclk500 A.)* `pclk` is `hclk` through a latch-based clock gate
+enabled every other `hclk` cycle, so it is one `hclk` high phase in two `hclk` periods:
+25 % duty, its rising edge aligned to an `hclk` rising edge. Logic on `pclk` shall use the
+rising edge only. A falling-edge `pclk` flop sees half a `hclk` period, not half a `pclk`
+period.
 
 ---
 
