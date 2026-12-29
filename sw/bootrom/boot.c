@@ -33,6 +33,7 @@
 #define MEMCTL          REG(RST_BASE + 0x20)
 #define CLKSTAT_BOOTSEL (1u << 8)
 #define RSTCTL_DIVSEL   (3u << 8)
+#define RSTCTL_FAST     (1u << 10)
 #define RSTCTL_BOOTFAIL (1u << 4)
 
 #define IMG_MAGIC       0x47415244u         /* "GARD" */
@@ -76,7 +77,9 @@ static uint32_t crc32_words(const volatile uint32_t *p, uint32_t nbytes)
 static void boot_fail(void) __attribute__((noreturn));
 static void boot_fail(void)
 {
-    RSTCTL = (RSTCTL & RSTCTL_DIVSEL) | RSTCTL_BOOTFAIL;   /* keep DIVSEL */
+    /* keep DIVSEL and FAST: writing the ratio fields back unchanged moves no clock
+     * (FW-1: the old mask cleared FAST, switching a FAST chip to DIVSEL here) */
+    RSTCTL = (RSTCTL & (RSTCTL_DIVSEL | RSTCTL_FAST)) | RSTCTL_BOOTFAIL;
     boot_recovery();
 }
 
