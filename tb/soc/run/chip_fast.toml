@@ -46,7 +46,7 @@ name = "t_chip_wdt"
 plusargs = ["+MODE=watchdog", "+TEST=sw/build/fast/t_chip_wdt.hex"]
 [[test]]
 name = "t_chip_flash"
-plusargs = ["+MODE=flash", "+TEST=sw/build/fast/flash.hex", "+MAXUS=3000"]
+plusargs = ["+MODE=flash", "+TEST=sw/build/fast/flash.hex", "+MAXUS=6000"]   # two flash boots
 [[test]]
 name = "t_chip_uart"
 plusargs = ["+MODE=basic", "+TEST=sw/build/fast/t_chip_uart.hex"]

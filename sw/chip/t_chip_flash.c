@@ -38,12 +38,30 @@ uint32_t trap_handler(uint32_t mcause, uint32_t mepc)
     return (mcause & MCAUSE_INT) ? mepc : mepc + 4;
 }
 
+#ifdef CHIP_FAST
+/* FAST build: a second boot from flash after a software reset (2026-12-30). FAST is reset
+ * only by the external pin, so the Boot ROM of the second boot runs at pclk 250 MHz and
+ * must set the SPI clock for it; the flash model fails any SCLK above 20 MHz. */
+#define RUN2_MARK 0x46415354u               /* "FAST" */
+__attribute__((section(".noinit"))) volatile uint32_t run_mark;
+#endif
+
 int main(void)
 {
-    /* 1: this is a cold flash boot, not the recovery path */
+    uint32_t why = RSTREASON & 0x1Fu;
+#ifdef CHIP_FAST
+    int run2 = (why == 0x8u && run_mark == RUN2_MARK);
+#else
+    const int run2 = 0;
+#endif
+    /* 1: a flash boot, not the recovery path: cold (EXT), or in the FAST build the second
+     *    boot after a software reset, with FAST still active */
     if (CLKSTAT & (1u << 8))                        return 1;   /* boot_sel low */
-    if ((RSTREASON & 0x1F) != 0x1)                  return 1;   /* EXT only */
+    if (!run2 && why != 0x1u)                       return 1;   /* EXT only */
     if (RSTCTL & (1u << 4))                         return 1;   /* no BOOTFAIL */
+#ifdef CHIP_FAST
+    if (!(CLKSTAT & (1u << 3)))                     return 1;   /* FASTACT */
+#endif
 
     /* 2: running from ISRAM, out of the copy the ROM made */
     if ((uintptr_t)&main >= GARUDA_ISRAM_BASE + (64u << 10)) return 2;
@@ -80,5 +98,15 @@ int main(void)
     /* 7: and nothing trapped on the way through */
     if (exc_count != 0u)                            return 7;
 
+#ifdef CHIP_FAST
+    /* 8: first boot: software reset with FAST set; the ROM boots this image again */
+    if (!run2) {
+        RSTREASON = 0x1Fu;                          /* W1C, so run 2 sees SW alone */
+        run_mark = RUN2_MARK;
+        RSTCTL = RSTCTL | 1u;                       /* SWRST; DIVSEL and FAST are kept */
+        for (;;) ;
+    }
+    run_mark = 0u;
+#endif
     return 0;
 }
