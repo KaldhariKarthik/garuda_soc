@@ -73,8 +73,14 @@ module reset_ctrl_apb
     localparam int unsigned SYNC_W = 32'd2;
     localparam int unsigned ACT_W = 32'd3;  // {FASTACT, DIVACT}
     localparam int unsigned HOLD_W = 32'd4;
-    // forward (pclk -> aon, clk_div): <= 5 aon edges = <= 5 pclk edges (pclk is
-    // never faster than aon_clk); back (aon -> act_q): <= 4 pclk edges. 15 > 9.
+    // DIVBUSY is also 1 while act_q differs from the written ratio, so after one write
+    // it stays up until the new ratio is reported; the hold only matters when a second
+    // write returns the ratio to the value act_q still shows. The round trip is the
+    // forward synchroniser (4 aon_clk edges), the wait for the t2..t4 all-low point
+    // (up to 8 aon_clk cycles) and the return synchroniser (4 pclk edges). Outside
+    // FAST, pclk is at most aon_clk / 2, so 15 pclk cycles are 30 or more aon_clk
+    // cycles. (Comment corrected 2026-12-30: it gave the forward trip as 5 aon edges,
+    // without the all-low wait.)
     localparam [HOLD_W-1:0] BUSY_HOLD = 4'd15;
 
     localparam [11:0] A_RSTREASON = 12'h000,

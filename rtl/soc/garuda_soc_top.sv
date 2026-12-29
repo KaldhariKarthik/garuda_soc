@@ -375,8 +375,8 @@ module garuda_soc_top
 
     // IRQ-IN (hclk500, 2026-12-16): the sources are registered on hclk before
     // the CLIC. Most of them are launched on pclk (peripheral IRQSTAT & IRQEN),
-    // and pclk is made by a flop on hclk, so its clock tree arrives about 580 ps
-    // after hclk's. With the CLIC selection in the same hclk cycle this was the
+    // and pclk was then made by a flop on hclk, so its clock tree arrived about
+    // 580 ps after hclk's (since hclk500 A pclk is a clock gate on hclk). With the CLIC selection in the same hclk cycle this was the
     // worst SS path at FAST (-486 ps, cts_r16). Every source is a level held by
     // a status flop until software clears it (peripheral IRQSTAT, DMA
     // comp_q/err_q, watchdog warn compare), so one register cannot lose an
