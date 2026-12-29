@@ -5,7 +5,8 @@
 # slack, default 10), HECO_BUF (default BUFx2_ASAP7_75t_R), HECO_ROUNDS (40),
 # HECO_SLEW_MARGIN (percent; unset = no slew repair), HECO_SETUP_MARGIN (ps; unset = none),
 # HECO_MAX_FANOUT, HECO_MAX_WIRE_UM (with HECO_SLEW_MARGIN), HECO_PCLK_MARGIN_PS (hold target
-# for pclk endpoints). Order: slew, setup, hold.
+# for pclk endpoints), HECO_D_SETUP (ps of SS setup reserved per buffer, default 30; pnr_r13l
+# needed more on a pclk read path). Order: slew, setup, hold.
 #
 # Why: on the SRAM pins (addr, ce, we, be, wdata) a short path (a write-buffer
 # or data-phase flop -> mux -> macro) and a long path (the AHB address phase from
@@ -38,7 +39,7 @@ if {$buf eq ""} { error "hold_eco: no library cell $bufname" }
 # per buffer: hold delay assumed at the fast corner, setup cost charged at the slow
 # corner (BUFx2 on a short net: ~11 ps FF, ~25 ps SS in pnr_r13f/g)
 set d_hold 10.0
-set d_setup 30.0
+set d_setup [expr {[info exists ::env(HECO_D_SETUP)] && $::env(HECO_D_SETUP) ne "" ? $::env(HECO_D_SETUP) : 30.0}]
 
 # worst path of every endpoint under the margin: endpoint -> {slack pins}
 proc he_viol {} {
