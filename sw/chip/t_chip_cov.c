@@ -49,7 +49,6 @@
 #define M3 0xC0F10003u
 
 #define DIVSEL(r)   (((r) >> 8) & 3u)
-#define DIVBUSY     (1u << 2)
 #define BOOTSEL     (1u << 8)
 
 __attribute__((section(".noinit"))) volatile uint32_t phase_mark;
@@ -150,19 +149,25 @@ static int regs(void)
     return 0;
 }
 
-/* CLKSTAT: DIVBUSY while the divider moves, then DIVACT = DIVSEL */
+/* CLKSTAT: DIVBUSY while the divider moves, then DIVACT = DIVSEL. The write keeps FAST
+ * (the FAST build stays at 500 MHz: DIVSEL changes under FAST and applies when FAST is
+ * cleared, [N-7.22]). DIVBUSY must be seen: it holds for at least 15 pclk cycles after a
+ * write that changes the ratio ([N-6.5c]), far longer than this loop takes to read it. */
 static int ratio(uint32_t sel)
 {
     uint32_t n = 100000u, seen_busy = 0;
-    RSTCTL = sel << 8;
+    uint32_t fast = RSTCTL & RSTCTL_FAST;
+    RSTCTL = fast | (sel << 8);
     while (1) {
         uint32_t s = CLKSTAT;
-        if (s & DIVBUSY) seen_busy = 1;
+        if (s & CLKSTAT_DIVBUSY) seen_busy = 1;
         else if ((s & 3u) == sel) break;
         if (--n == 0u) return 1;
     }
-    if (DIVSEL(RSTCTL) != sel) return 1;
-    (void)seen_busy;               /* DIVBUSY may fall before the first read at /2 */
+    if (!seen_busy)                                     return 1;
+    if (DIVSEL(RSTCTL) != sel)                          return 1;
+    if ((RSTCTL & RSTCTL_FAST) != fast)                 return 1;
+    if (!(CLKSTAT & CLKSTAT_FASTACT) != !fast)          return 1;
     return 0;
 }
 
@@ -175,7 +180,7 @@ static int clocks(void)
 static int bootfail(void)
 {
     RSTREASON = 0x1Fu;
-    RSTCTL = 1u << 4;                              /* BOOTFAIL_SET, DIVSEL /2 */
+    RSTCTL = (RSTCTL & (RSTCTL_DIVSEL_M | RSTCTL_FAST)) | RSTCTL_BOOTFAIL;   /* ratio kept */
     if ((RSTREASON & 0x1Fu) != 0x10u) return 131;
     RSTREASON = 0x10u;                             /* W1C */
     if (RSTREASON & 0x1Fu)            return 131;
