@@ -73,6 +73,24 @@ test_chip_regs:  ; $(call run_blk,$(CHIP_FL),tb_chip,chip_regs,+MODE=basic +TEST
 test_chip_mem:   ; $(call run_blk,$(CHIP_FL),tb_chip,chip_mem,+MODE=basic +TEST=sw/build/t_chip_mem.hex +MAXUS=20000)   # 1-TOPS 6.12
 test_chip: sw test_chip_basic test_chip_irq test_chip_wdt test_chip_flash test_chip_uart test_chip_periph test_chip_integ test_chip_jtag test_chip_swirq test_chip_cov test_chip_irqprio test_chip_regs test_chip_mem
 
+# hclk500 V1 on Xcelium: the 13 chip programs built with -DCHIP_FAST (RSTCTL.FAST before main,
+# hclk 500 MHz, pclk 250 MHz), the same plusargs as tb/soc/run/chip_fast.toml (2026-12-30).
+sw_fast: ; $(MAKE) -C sw chip_fast
+test_chip_fast_basic: ; $(call run_blk,$(CHIP_FL),tb_chip,chip_fast_basic,+MODE=basic +TEST=sw/build/fast/t_chip_basic.hex)
+test_chip_fast_irq: ; $(call run_blk,$(CHIP_FL),tb_chip,chip_fast_irq,+MODE=irq +TEST=sw/build/fast/t_chip_irq.hex)
+test_chip_fast_wdt: ; $(call run_blk,$(CHIP_FL),tb_chip,chip_fast_wdt,+MODE=watchdog +TEST=sw/build/fast/t_chip_wdt.hex)
+test_chip_fast_flash: ; $(call run_blk,$(CHIP_FL),tb_chip,chip_fast_flash,+MODE=flash +TEST=sw/build/fast/flash.hex +MAXUS=6000)
+test_chip_fast_uart: ; $(call run_blk,$(CHIP_FL),tb_chip,chip_fast_uart,+MODE=basic +TEST=sw/build/fast/t_chip_uart.hex)
+test_chip_fast_periph: ; $(call run_blk,$(CHIP_FL),tb_chip,chip_fast_periph,+MODE=basic +TEST=sw/build/fast/t_chip_periph.hex +MAXUS=1200)
+test_chip_fast_integ: ; $(call run_blk,$(CHIP_FL),tb_chip,chip_fast_integ,+MODE=basic +TEST=sw/build/fast/t_chip_integ.hex +MAXUS=4000)
+test_chip_fast_jtag: ; $(call run_blk,$(CHIP_FL),tb_chip,chip_fast_jtag,+MODE=jtag +TEST=sw/build/fast/t_chip_jtag.hex +MAXUS=60000)
+test_chip_fast_swirq: ; $(call run_blk,$(CHIP_FL),tb_chip,chip_fast_swirq,+MODE=basic +TEST=sw/build/fast/t_chip_swirq.hex)
+test_chip_fast_cov: ; $(call run_blk,$(CHIP_FL),tb_chip,chip_fast_cov,+MODE=cov +TEST=sw/build/fast/t_chip_cov.hex +MAXUS=6000)
+test_chip_fast_irqprio: ; $(call run_blk,$(CHIP_FL),tb_chip,chip_fast_irqprio,+MODE=basic +TEST=sw/build/fast/t_chip_irqprio.hex +MAXUS=3000)
+test_chip_fast_regs: ; $(call run_blk,$(CHIP_FL),tb_chip,chip_fast_regs,+MODE=basic +TEST=sw/build/fast/t_chip_regs.hex +MAXUS=3000)
+test_chip_fast_mem: ; $(call run_blk,$(CHIP_FL),tb_chip,chip_fast_mem,+MODE=basic +TEST=sw/build/fast/t_chip_mem.hex +MAXUS=20000)
+test_chip_fast: sw sw_fast test_chip_fast_basic test_chip_fast_irq test_chip_fast_wdt test_chip_fast_flash test_chip_fast_uart test_chip_fast_periph test_chip_fast_integ test_chip_fast_jtag test_chip_fast_swirq test_chip_fast_cov test_chip_fast_irqprio test_chip_fast_regs test_chip_fast_mem
+
 elab_chip:                                       ## whole-chip elaboration
 	$(call run_blk,rtl/soc/filelist_chip.f,garuda_chip_top,elab_chip,-elaborate,-)
 
