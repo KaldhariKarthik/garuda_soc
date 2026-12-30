@@ -185,7 +185,11 @@ finish() {   # finish <cores>: 0 = done, 1 = failed, 3 = stopped by the guard
     # openroad under it with one signal. A shell function cannot be exec'd,
     # hence bash -c with orfs_make exported.
     export -f orfs_make
-    setsid bash -c 'orfs_make "$@"' _ NUM_CORES="$nc" finish \
+    # make -o on every result up to CTS: never remade, whatever make thinks of its
+    # prerequisites' dates (pnr_r15: finish redid 2_floorplan..4_cts after the hold ECO)
+    local keep=() f
+    for f in "$PD_RESULTS"/[1-4]_*; do [ -f "$f" ] && keep+=(-o "$f"); done
+    setsid bash -c 'orfs_make "$@"' _ "${keep[@]}" NUM_CORES="$nc" finish \
         > "$PD_LOGS/run_pnr_finish_nc$nc.log" 2>&1 &
     p=$!
     while kill -0 "$p" 2> /dev/null; do
