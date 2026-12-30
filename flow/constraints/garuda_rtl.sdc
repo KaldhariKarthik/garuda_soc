@@ -20,9 +20,10 @@
 #   tck  = the debugger's clock, unrelated to all of the above
 #
 # The select of hclk is a mode of the chip, not a path: one ratio is analysed at
-# a time, set here by GARUDA_DIV (2, 4, 8 or 16). The default, 2, is the fastest
-# and the one the chip resets to; it is the mode timing is closed in. The others
-# are run to check hold and the paths between aon_clk and a slower hclk.
+# a time, set here by GARUDA_DIV (1, 2, 4, 8 or 16). 2 is the ratio the chip resets
+# to; 1 is RSTCTL.FAST (hclk500 R1: hclk = refclk, 500 MHz, pclk 250 MHz), the
+# fastest. The others are run to check hold and the paths between aon_clk and a
+# slower hclk.
 #
 #   read_sdc flow/constraints/garuda_rtl.sdc                 hclk = refclk / 2
 #   set GARUDA_DIV 8; read_sdc flow/constraints/garuda_rtl.sdc
@@ -41,7 +42,9 @@ create_clock -name refclk -period $T_REF [get_ports refclk]
 create_clock -name tck    -period $T_TCK [get_ports tck]
 
 # The ripple chain: each flop divides the output of the one before it by two.
-set T1 [get_pins -of_objects [get_cells u_core/u_clk_div/t1_q_reg] -filter {direction == out}]
+# t1 is the flop aon_clk (named t1_q until the F4 renames of 2026-11-16; this line
+# still named t1_q_reg until 2026-12-30, so the file did not load after F4).
+set T1 [get_pins -of_objects [get_cells u_core/u_clk_div/aon_clk_reg] -filter {direction == out}]
 set T2 [get_pins -of_objects [get_cells u_core/u_clk_div/t2_q_reg] -filter {direction == out}]
 set T3 [get_pins -of_objects [get_cells u_core/u_clk_div/t3_q_reg] -filter {direction == out}]
 set T4 [get_pins -of_objects [get_cells u_core/u_clk_div/t4_q_reg] -filter {direction == out}]
@@ -51,7 +54,12 @@ create_generated_clock -name clk_t3  -source $T2 -divide_by 2 $T3
 create_generated_clock -name clk_t4  -source $T3 -divide_by 2 $T4
 
 # The mode: the active select of the hclk multiplexer (exception E1).
-set SEL [expr {$GARUDA_DIV == 2 ? 0 : $GARUDA_DIV == 4 ? 1 : $GARUDA_DIV == 8 ? 2 : 3}]
+set SEL [expr {$GARUDA_DIV <= 2 ? 0 : $GARUDA_DIV == 4 ? 1 : $GARUDA_DIV == 8 ? 2 : 3}]
+# FAST (hclk500 R1): the FAST select flop picks refclk over the DIVSEL ratio. It is a
+# mode as well: 1 at GARUDA_DIV 1, else 0 (DIVSEL is then 0 at FAST; any value gives
+# the same hclk).
+set FAST [expr {$GARUDA_DIV == 1}]
+set_case_analysis $FAST [get_pins -of_objects [get_cells u_core/u_clk_div/fast_act_q_reg] -filter {direction == out}]
 set_case_analysis [expr {$SEL & 1}]        [get_pins -of_objects [get_cells u_core/u_clk_div/sel_act_q_reg[0]] -filter {direction == out}]
 set_case_analysis [expr {($SEL >> 1) & 1}] [get_pins -of_objects [get_cells u_core/u_clk_div/sel_act_q_reg[1]] -filter {direction == out}]
 
@@ -60,7 +68,7 @@ set_case_analysis [expr {($SEL >> 1) & 1}] [get_pins -of_objects [get_cells u_co
 # pclk is every second hclk pulse through the clock gate u_pclk_gate (hclk500 A,
 # 2026-12-17; was a divide-by-two flop): rises with hclk, high for one hclk high
 # phase, period 2 x hclk.
-set HSRC [lindex [list $T1 $T2 $T3 $T4] $SEL]
+if {$FAST} { set HSRC [get_ports refclk] } else { set HSRC [lindex [list $T1 $T2 $T3 $T4] $SEL] }
 create_generated_clock -name pclk -source $HSRC -edges {1 2 5} \
     [get_pins u_core/u_clk_div/u_pclk_gate/gclk_o]
 

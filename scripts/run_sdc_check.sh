@@ -5,6 +5,7 @@
 #
 #   source scripts/setup_env.sh
 #   ./scripts/run_sdc_check.sh          hclk = refclk / 2 (the default mode)
+#   ./scripts/run_sdc_check.sh 1        hclk = refclk (RSTCTL.FAST, hclk500)
 #   ./scripts/run_sdc_check.sh 8        hclk = refclk / 8
 #
 # Elaborates garuda_chip_top, reads the file, and fails on an error or warning of the
@@ -61,7 +62,7 @@ if [ -s "$OUT/check_timing_intent.rpt" ]; then
     python3 - "$OUT/check_timing_intent.rpt" > "$OUT/intent_findings.txt" <<'PY'
 import re, sys
 ok = {"Sequential data pins driven by a clock signal":
-          r"^pin:garuda_chip_top/u_core/u_clk_div/((t[234]_q|pclk_q)_reg/d|sel_act_q_reg\[[01]\]/sena)$",
+          r"^pin:garuda_chip_top/u_core/u_clk_div/(t[234]_q_reg/d|(sel_act_q_reg\[[01]\]|fast_act_q_reg)/(sena|d))$",  # hclk500: pclk_q gone (A); fast_act_q's enable is made of t2..t4 like sel_act_q's
       "Timing exceptions with no effect": r"^exception:garuda_chip_top/clk_t[234]$"}
 sec, prev = None, ""
 for l in open(sys.argv[1]):
