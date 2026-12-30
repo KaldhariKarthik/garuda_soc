@@ -11,9 +11,10 @@
 # no clock loops. Object names below are RTL-level (Genus-style `_reg`) and must
 # be re-matched on the 28 nm netlist (TBD D7).
 #
-# Four timing scenarios, one per DIVSEL value (section 3): DIV2 is the primary
-# target, and DIV4/8/16 are separate modes. Select one with
-#   set GARUDA_DIV 2   (or 4, 8, 16)   before sourcing this file.
+# Five timing scenarios (section 3): DIV2 is the reset ratio, DIV4/8/16 are separate
+# modes, and on branch hclk500 DIV1 is RSTCTL.FAST (hclk = refclk, 500 MHz, pclk
+# 250 MHz), the primary target there. Select one with
+#   set GARUDA_DIV 2   (or 1, 4, 8, 16)   before sourcing this file.
 #
 # Values: only refclk 500 MHz (ADR-0001, CLKRST R-1), its 0.10 ns transition
 # and 0.15 ns setup uncertainty (PHYS 5.2), and tck <= 20 MHz (yaml) come from
@@ -28,12 +29,13 @@ set TCK_NS    50.000
 set IO_PCT    0.30          ;# PROVISIONAL I/O budget fraction (section 7)
 
 # ---- object names (TBD D7: confirm on the 28 nm netlist) --------------------
-set T1   u_clk_div/t1_q_reg
+set T1   u_clk_div/aon_clk_reg    ;# t1; named t1_q_reg until 2026-12-30, but the F4 renames (2026-11-16) made the flop aon_clk (TOOL-A39)
 set T2   u_clk_div/t2_q_reg
 set T3   u_clk_div/t3_q_reg
 set T4   u_clk_div/t4_q_reg
 set SEL0 u_clk_div/sel_act_q_reg[0]
 set SEL1 u_clk_div/sel_act_q_reg[1]
+set FSEL u_clk_div/fast_act_q_reg      ;# hclk500 R1: the FAST select (refclk falling edge)
 set PCLK [get_pins u_clk_div/u_pclk_gate/gclk_o]   ;# the gate output (not net pclk: synthesis renames it, PD-19)
 set HMUX [get_pins -of_objects [get_nets u_clk_div/hclk_mux] -filter "direction == output"]
 
@@ -56,9 +58,12 @@ create_generated_clock -name clk_t3 -source [get_ports refclk] -edges {1 9 17}  
 create_generated_clock -name clk_t4 -source [get_ports refclk] -edges {1 17 33} [get_pins $T4/Q]
 
 # 3. hclk = DIVSEL mux, fixed per scenario by case analysis on sel_act_q
-array set SELV {2 {0 0} 4 {1 0} 8 {0 1} 16 {1 1}}
+#    and on the FAST select (1 only at DIV1, where DIVSEL is taken as 0: with FAST
+#    any DIVSEL gives the same hclk). The hclk and pclk edges below follow from D.
+array set SELV {1 {0 0} 2 {0 0} 4 {1 0} 8 {0 1} 16 {1 1}}
 set_case_analysis [lindex $SELV($GARUDA_DIV) 0] [get_pins $SEL0/Q]
 set_case_analysis [lindex $SELV($GARUDA_DIV) 1] [get_pins $SEL1/Q]
+set_case_analysis [expr {$GARUDA_DIV == 1}] [get_pins $FSEL/Q]
 set D $GARUDA_DIV
 create_generated_clock -name hclk -source [get_ports refclk] \
     -edges [list 1 [expr {1 + $D}] [expr {1 + 2*$D}]] $HMUX
