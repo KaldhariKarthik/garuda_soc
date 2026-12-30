@@ -5,7 +5,7 @@
 # slack, default 10), HECO_BUF (default BUFx2_ASAP7_75t_R), HECO_ROUNDS (40),
 # HECO_SLEW_MARGIN (percent; unset = no slew repair), HECO_SETUP_MARGIN (ps; unset = none),
 # HECO_MAX_FANOUT, HECO_MAX_WIRE_UM (with HECO_SLEW_MARGIN), HECO_PCLK_MARGIN_PS (hold target
-# for pclk endpoints), HECO_D_SETUP (ps of SS setup reserved per buffer, default 30; pnr_r13l
+# for pclk endpoints), HECO_SETUP_RESERVE (ps, default 0), HECO_D_SETUP (ps of SS setup reserved per buffer, default 30; pnr_r13l
 # needed more on a pclk read path). Order: slew, setup, hold.
 #
 # Why: on the SRAM pins (addr, ce, we, be, wdata) a short path (a write-buffer
@@ -40,6 +40,11 @@ if {$buf eq ""} { error "hold_eco: no library cell $bufname" }
 # corner (BUFx2 on a short net: ~11 ps FF, ~25 ps SS in pnr_r13f/g)
 set d_hold 10.0
 set d_setup [expr {[info exists ::env(HECO_D_SETUP)] && $::env(HECO_D_SETUP) ne "" ? $::env(HECO_D_SETUP) : 30.0}]
+# HECO_SETUP_RESERVE (ps, default 0): SS setup left over after the chain, on top of the
+# hold margin. Room is checked once per round against that round's timing, so two pins of
+# one path can both spend it; routing then takes the rest (pnr_r14: mcause_r[1] +17.9 ps
+# at CTS, -0.83 ps after route, two chains on one path).
+set s_res [expr {[info exists ::env(HECO_SETUP_RESERVE)] && $::env(HECO_SETUP_RESERVE) ne "" ? $::env(HECO_SETUP_RESERVE) : 0.0}]
 
 # worst path of every endpoint under the margin: endpoint -> {slack pins}
 proc he_viol {} {
@@ -114,7 +119,7 @@ for {set r 1} {$r <= $rounds} {incr r} {
     set n [expr {max(1, int(ceil($need / $d_hold)))}]
     set pin ""
     if {[dict exists $chosen $e] && [lsearch -exact $pins [dict get $chosen $e]] >= 0
-        && [he_setup [dict get $chosen $e]] >= $n * $d_setup + $margin} {
+        && [he_setup [dict get $chosen $e]] >= $n * $d_setup + $margin + $s_res} {
       set pin [dict get $chosen $e]
     } else {
       # the start flop's clock pin is the first */CLK (or macro clk) after the endpoint
@@ -124,7 +129,7 @@ for {set r 1} {$r <= $rounds} {incr r} {
       foreach p [lreverse $data] {
         if {[get_property [get_pins $p] direction] ne "input"} continue
         set su [he_setup $p]
-        if {$su >= $n * $d_setup + $margin} { set pin $p; break }
+        if {$su >= $n * $d_setup + $margin + $s_res} { set pin $p; break }
       }
       if {$pin eq ""} {
         puts [format "hold_eco: %s hold %.1f, needs %d buffers, no pin with setup room" $e $s $n]
