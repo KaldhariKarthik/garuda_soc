@@ -37,6 +37,14 @@ set mmh_args {}
 if {[info exists ::env(MMHOLD_MARGIN)] && $::env(MMHOLD_MARGIN) ne ""} {
     lappend mmh_args -hold_margin $::env(MMHOLD_MARGIN)
 }
+# MMHOLD_SETUP_MARGIN (ps, optional): -setup_margin. repair_timing -hold buffers a path
+# only while its setup slack stays above this (RepairHold.cc); OpenROAD's default is 0.
+# pnr_r17 (PD-23): with 0 it put 17 buffers (~500 ps) on the DSRAM rdata -> u_memwb
+# read path, left at ~0 on the placement estimate and -5.8 ps after CTS at div1_WC.
+# Hold it leaves goes to the hold ECO, which buffers the short leg instead.
+if {[info exists ::env(MMHOLD_SETUP_MARGIN)] && $::env(MMHOLD_SETUP_MARGIN) ne ""} {
+    lappend mmh_args -setup_margin $::env(MMHOLD_SETUP_MARGIN)
+}
 if {[info exists ::env(MMHOLD_MAX_ITER)] && $::env(MMHOLD_MAX_ITER) ne ""} {
     lappend mmh_args -max_iterations $::env(MMHOLD_MAX_ITER)
 }

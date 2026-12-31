@@ -11,6 +11,9 @@
 #                40 ps of SS setup reserved per buffer (pnr_r13l: 30 was too little on a pclk
 #                read path; pnr_r13m removed two buffers there by hand), and 25 ps of SS setup
 #                left after every chain (pnr_r14: two chains on one path, -0.83 ps after route)
+#   mm hold:     buffers a path only while 40 ps of setup is left (-setup_margin; pnr_r17:
+#                the default 0 put ~500 ps of hold buffers on the DSRAM -> u_memwb read path,
+#                -5.8 ps at div1_WC after CTS, PD-23); what it leaves goes to the hold ECO
 # Any variable can be overridden from the environment.
 # =============================================================================
 set -uo pipefail
@@ -24,4 +27,5 @@ export HECO_MAX_WIRE_UM=${HECO_MAX_WIRE_UM:-120}
 export HECO_SETUP_MARGIN=${HECO_SETUP_MARGIN:-40}
 export HECO_SETUP_RESERVE=${HECO_SETUP_RESERVE:-25}
 export HECO_D_SETUP=${HECO_D_SETUP:-40}
+export MMHOLD_SETUP_MARGIN=${MMHOLD_SETUP_MARGIN:-40}
 exec "$here/run_pnr.sh" "$@"
