@@ -39,7 +39,7 @@ module tb_host;
     always @(posedge dut.u_chip.u_core.aon_clk) begin
         hr_q <= dut.u_chip.u_core.hreset_n;
         if ($test$plusargs("PCTRACE") && hr_q != dut.u_chip.u_core.hreset_n)
-            $display("[pc] %0t hreset edge -> %b  reason=%b", $time, dut.u_chip.u_core.hreset_n, dut.u_chip.u_core.u_reset_ctrl.reason_q);
+            $display("[pc] %0t hreset edge -> %b  reason=%b", $time, dut.u_chip.u_core.hreset_n, dut.u_chip.u_core.u_reset_ctrl.u_apb.reason_q);  // in reset_ctrl_apb since hclk500 B
     end
     // +PCTRACE: EX-stage PC and reset state every 50 us (debug only)
     initial if ($test$plusargs("PCTRACE")) forever begin
