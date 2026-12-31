@@ -1,0 +1,55 @@
+make riscv_dv (10 tests x 5 seeds), Xcelium 22.09 in lockstep with Spike, 2026-12-24, tree d9d3f4b plus that day's uncommitted edits.
+872787 instructions compared.
+
+PROGRAM                RTL       LOCKSTEP  NOTE
+arith_s1               PASS      MATCH     5859 instructions identical; 64 stores, 1 traps, 10 CSR instructions (5 with a value) identical
+arith_s2               PASS      MATCH     5918 instructions identical; 64 stores, 1 traps, 10 CSR instructions (5 with a value) identical
+arith_s3               PASS      MATCH     5839 instructions identical; 64 stores, 1 traps, 10 CSR instructions (5 with a value) identical
+arith_s4               PASS      MATCH     5865 instructions identical; 64 stores, 1 traps, 10 CSR instructions (5 with a value) identical
+arith_s5               PASS      MATCH     5884 instructions identical; 64 stores, 1 traps, 10 CSR instructions (5 with a value) identical
+rand_instr_s1          PASS      MATCH     5277 instructions identical; 473 stores, 1 traps, 530 CSR instructions (347 with a value) identical
+rand_instr_s2          PASS      MATCH     7192 instructions identical; 643 stores, 1 traps, 678 CSR instructions (440 with a value) identical
+rand_instr_s3          PASS      MATCH     5771 instructions identical; 560 stores, 1 traps, 572 CSR instructions (382 with a value) identical
+rand_instr_s4          PASS      MATCH     2173 instructions identical; 227 stores, 1 traps, 184 CSR instructions (116 with a value) identical
+rand_instr_s5          PASS      MATCH     495 instructions identical; 97 stores, 1 traps, 37 CSR instructions (24 with a value) identical
+jump_stress_s1         PASS      MATCH     4583 instructions identical; 70 stores, 1 traps, 404 CSR instructions (263 with a value) identical
+jump_stress_s2         PASS      MATCH     7224 instructions identical; 75 stores, 1 traps, 710 CSR instructions (417 with a value) identical
+jump_stress_s3         PASS      MATCH     3047 instructions identical; 68 stores, 1 traps, 291 CSR instructions (192 with a value) identical
+jump_stress_s4         PASS      MATCH     3248 instructions identical; 69 stores, 1 traps, 290 CSR instructions (190 with a value) identical
+jump_stress_s5         PASS      MATCH     291 instructions identical; 64 stores, 1 traps, 25 CSR instructions (17 with a value) identical
+loop_s1                PASS      MATCH     7203 instructions identical; 67 stores, 1 traps, 901 CSR instructions (638 with a value) identical
+loop_s2                PASS      MATCH     6234 instructions identical; 67 stores, 1 traps, 762 CSR instructions (502 with a value) identical
+loop_s3                PASS      MATCH     24257 instructions identical; 78 stores, 1 traps, 3135 CSR instructions (1977 with a value) identical
+loop_s4                PASS      MATCH     205 instructions identical; 64 stores, 1 traps, 14 CSR instructions (8 with a value) identical
+loop_s5                PASS      MATCH     14379 instructions identical; 73 stores, 1 traps, 1715 CSR instructions (1182 with a value) identical
+rand_jump_s1           PASS      MATCH     4940 instructions identical; 307 stores, 1 traps, 631 CSR instructions (423 with a value) identical
+rand_jump_s2           PASS      MATCH     3487 instructions identical; 252 stores, 1 traps, 443 CSR instructions (309 with a value) identical
+rand_jump_s3           PASS      MATCH     4807 instructions identical; 292 stores, 1 traps, 574 CSR instructions (372 with a value) identical
+rand_jump_s4           PASS      MATCH     1357 instructions identical; 125 stores, 1 traps, 159 CSR instructions (101 with a value) identical
+rand_jump_s5           PASS      MATCH     217 instructions identical; 69 stores, 1 traps, 20 CSR instructions (11 with a value) identical
+mmu_stress_s1          PASS      MATCH     10816 instructions identical; 1997 stores, 1 traps, 747 CSR instructions (487 with a value) identical
+mmu_stress_s2          PASS      MATCH     17597 instructions identical; 3052 stores, 1 traps, 1208 CSR instructions (769 with a value) identical
+mmu_stress_s3          PASS      MATCH     60175 instructions identical; 10473 stores, 1 traps, 4353 CSR instructions (2876 with a value) identical
+mmu_stress_s4          PASS      MATCH     22808 instructions identical; 3846 stores, 1 traps, 1587 CSR instructions (1051 with a value) identical
+mmu_stress_s5          PASS      MATCH     22489 instructions identical; 3756 stores, 1 traps, 1630 CSR instructions (1083 with a value) identical
+no_fence_s1            PASS      MATCH     24948 instructions identical; 2371 stores, 1 traps, 2491 CSR instructions (1725 with a value) identical
+no_fence_s2            PASS      MATCH     7857 instructions identical; 758 stores, 1 traps, 800 CSR instructions (534 with a value) identical
+no_fence_s3            PASS      MATCH     73851 instructions identical; 6675 stores, 1 traps, 7338 CSR instructions (4967 with a value) identical
+no_fence_s4            PASS      MATCH     13330 instructions identical; 1265 stores, 1 traps, 1391 CSR instructions (924 with a value) identical
+no_fence_s5            PASS      MATCH     14192 instructions identical; 1285 stores, 1 traps, 1377 CSR instructions (903 with a value) identical
+illegal_s1             PASS      MATCH     31979 instructions identical; 4215 stores, 56 traps, 2770 CSR instructions (1689 with a value) identical
+illegal_s2             PASS      MATCH     15896 instructions identical; 2039 stores, 26 traps, 1440 CSR instructions (866 with a value) identical
+illegal_s3             PASS      MATCH     98168 instructions identical; 12515 stores, 179 traps, 8607 CSR instructions (5361 with a value) identical
+illegal_s4             PASS      MATCH     16180 instructions identical; 2177 stores, 31 traps, 1472 CSR instructions (905 with a value) identical
+illegal_s5             PASS      MATCH     5034 instructions identical; 696 stores, 11 traps, 413 CSR instructions (239 with a value) identical
+ebreak_s1              PASS      MATCH     54199 instructions identical; 13615 stores, 350 traps, 4293 CSR instructions (1827 with a value) identical
+ebreak_s2              PASS      MATCH     19052 instructions identical; 4983 stores, 133 traps, 1568 CSR instructions (650 with a value) identical
+ebreak_s3              PASS      MATCH     169767 instructions identical; 43773 stores, 1165 traps, 13393 CSR instructions (5414 with a value) identical
+ebreak_s4              PASS      MATCH     27565 instructions identical; 6788 stores, 175 traps, 2302 CSR instructions (1005 with a value) identical
+ebreak_s5              PASS      MATCH     29939 instructions identical; 7628 stores, 203 traps, 2444 CSR instructions (1019 with a value) identical
+unaligned_s1           PASS      MATCH     241 instructions identical; 98 stores, 2 traps, 17 CSR instructions (7 with a value) identical
+unaligned_s2           PASS      MATCH     235 instructions identical; 96 stores, 2 traps, 15 CSR instructions (5 with a value) identical
+unaligned_s3           PASS      MATCH     233 instructions identical; 96 stores, 2 traps, 15 CSR instructions (5 with a value) identical
+unaligned_s4           PASS      MATCH     250 instructions identical; 97 stores, 2 traps, 16 CSR instructions (5 with a value) identical
+unaligned_s5           PASS      MATCH     234 instructions identical; 97 stores, 2 traps, 15 CSR instructions (5 with a value) identical
+riscv_dv: all programs PASSED and MATCH Spike

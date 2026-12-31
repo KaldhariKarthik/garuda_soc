@@ -4,5 +4,8 @@
 select_coverage -all -module ahb2apb_apb_fsm
 select_coverage -all -module ahb2apb_bridge
 select_coverage -all -module ahb2apb_fabric
+select_coverage -all -module apb_phase_fsm
+select_coverage -all -module brg_ahb_fsm
 set_expr_coverable_operators -all
 set_expr_coverable_statements -all
+set_toggle_scoring -sv_mda 16 -sv_enum

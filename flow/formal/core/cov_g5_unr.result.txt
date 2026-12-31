@@ -2,6 +2,7 @@ script: flow/formal/core/cov_g5_unr.tcl (whole core garuda_core_top, file list r
         AHB-Lite slave environment flow/formal/core/ahb_slave_env.sv)
 tool:   JasperGold Apps 2022.09p002, 2026-11-15
 purpose: three bins of the core functional covergroups (1-TOPS G5 5.8, flow/4_core/core_g5.md section 4)
+rerun:  2026-12-24 on the tree of d9d3f4b plus that day's edits: the same, 3/3 proven, 5/5 covers covered
 
 assert     proven         a_wake_needs_cond_cg   $fell(quiescent) |-> (clic_wake_cond | csr_mti_pending | mgarudactl.CG_DIS)
 assert     proven         a_no_exmem_fwd_stall   mem_stall |-> fwd_a_sel != EX/MEM

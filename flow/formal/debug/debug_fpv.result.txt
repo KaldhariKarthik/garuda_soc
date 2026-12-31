@@ -2,7 +2,10 @@ top: debug_top
 children: jtag_tap debug_dtm dmi_cdc debug_module sba_master
 script: flow/formal/debug/debug_fpv.tcl
 proved: 26/26
-tool: JasperGold Apps 2022.09p002, 2026-11-21
+tool: JasperGold Apps 2022.09p002, 2026-12-24
+
+Rerun 2026-12-24 on the tree of d9d3f4b plus that day's edits: the same result, 26/26 assertions proven, 0 cex, 39/39 covers covered.
+The property list at the end is this run's.
 
 Rerun 2026-11-21 on c688056 (TOOL-A34: the script had not run since the port renames; clock and
 reset names fixed, nothing else). JasperGold Apps 2022.09p002, script flow/formal/debug/debug_fpv.tcl.

@@ -142,7 +142,7 @@ riscv_dv:                                        ## random programs in lockstep 
 	 $(XRUN) $(PKG_SRCS) -64bit -access +rwc -f $(RISCV_DV_ROOT)/files.f +incdir+tb/core/riscv_dv/target +incdir+$(RISCV_DV_ROOT)/user_extension \
 	    -q -sv -uvm -uvmhome CDNS-1.2 -vlog_ext +.vh -elaborate -xmlibdirpath $$D -l $$D/compile.log > /dev/null 2>&1; \
 	 if grep -qE '\*[EF],' $$D/compile.log; then echo "riscv_dv: generator did not compile, see $$D/compile.log"; exit 1; fi; \
-	 $(XRUN) $(PKG_SRCS) -f tb/soc/filelist_boot.f -top tb_boot -xmlibdirname $$D/rtl.d -snapshot garuda_boot -elaborate -l $$D/elab.log > /dev/null 2>&1; \
+	 rm -rf $$D/rtl.d; $(XRUN) $(PKG_SRCS) -f tb/soc/filelist_boot.f -top tb_boot -xmlibdirname $$D/rtl.d -snapshot garuda_boot -elaborate -l $$D/elab.log > /dev/null 2>&1; \
 	 if grep -qE '^(xrun|xmelab|xmvlog): \*[EF]' $$D/elab.log; then echo "riscv_dv: RTL did not elaborate, see $$D/elab.log"; exit 1; fi; \
 	 printf "%-22s %-9s %-9s %s\n" PROGRAM RTL LOCKSTEP NOTE; \
 	 grep -vE '^ *(#|$$)' tb/core/riscv_dv/testlist | while read name gen opts; do \
@@ -180,7 +180,7 @@ archtest_xrun:                                   ## riscv-arch-test on Xcelium, 
 	@D=$(SIM_DIR)/archtest_xrun; B=logs/core/raw/archtest_build; mkdir -p $$D; rm -f $$D/.fail; \
 	 RISCV_BIN=$(dir $(RISCV_GNU)) RISCV_PREFIX=$(notdir $(RISCV_GNU))- python3.12 tools/archtest/build_archtest.py > $$D/build.log 2>&1 \
 	   || { echo "archtest_xrun: build failed, see $$D/build.log"; exit 1; }; \
-	 $(XRUN) $(PKG_SRCS) -f tb/soc/filelist_boot_mem2m.f -top tb_boot -xmlibdirname $$D/rtl.d -snapshot garuda_boot -elaborate -l $$D/elab.log > /dev/null 2>&1; \
+	 rm -rf $$D/rtl.d; $(XRUN) $(PKG_SRCS) -f tb/soc/filelist_boot_mem2m.f -top tb_boot -xmlibdirname $$D/rtl.d -snapshot garuda_boot -elaborate -l $$D/elab.log > /dev/null 2>&1; \
 	 if grep -qE '^(xrun|xmelab|xmvlog): \*[EF]' $$D/elab.log; then echo "archtest_xrun: RTL did not elaborate, see $$D/elab.log"; exit 1; fi; \
 	 printf "%-30s %-6s %s\n" TEST RTL SIGNATURE; \
 	 for e in $$B/*.elf; do t=$$(basename $$e .elf); \
@@ -208,7 +208,7 @@ BENCH_ARGS ?=
 bench:                                           ## CoreMark + Dhrystone: score per MHz, lockstep with Spike
 	@D=$(SIM_DIR)/bench; S=sw/bench/build; mkdir -p $$D; rm -f $$D/.fail; \
 	 $(MAKE) --no-print-directory -C sw/bench > $$D/build.log 2>&1 || { echo "bench: build failed, see $$D/build.log"; exit 1; }; \
-	 $(XRUN) $(PKG_SRCS) -f tb/soc/filelist_boot.f -top tb_boot -xmlibdirname $$D/rtl.d -snapshot garuda_boot -elaborate -l $$D/elab.log > /dev/null 2>&1; \
+	 rm -rf $$D/rtl.d; $(XRUN) $(PKG_SRCS) -f tb/soc/filelist_boot.f -top tb_boot -xmlibdirname $$D/rtl.d -snapshot garuda_boot -elaborate -l $$D/elab.log > /dev/null 2>&1; \
 	 if grep -qE '^(xrun|xmelab|xmvlog): \*[EF]' $$D/elab.log; then echo "bench: RTL did not elaborate, see $$D/elab.log"; exit 1; fi; \
 	 for t in dhrystone coremark dhrystone_ls coremark_ls; do \
 	   th=$$($(RISCV_GNU)-nm $$S/$$t.elf | awk '$$3=="tohost"{print $$1}'); rm -f $$D/$$t.sig; \
@@ -229,7 +229,7 @@ csr_map:                                        ## CSR existence, RTL against Sp
 	 $(RISCV_GNU)-gcc -march=rv32im_zicsr -mabi=ilp32 -mno-relax -fno-pic -static -nostdlib -nostartfiles -Wa,--no-warn \
 	    -T sw/common/link.ld -no-pie -Wl,--no-warn-rwx-segments $$D/csr_sweep.S -o $$D/csr_sweep.elf 2> $$D/build.log; \
 	 $(RISCV_GNU)-objcopy -O binary $$D/csr_sweep.elf $$D/csr_sweep.bin; python3 tools/elf2hex.py $$D/csr_sweep.bin $$D/csr_sweep.hex > /dev/null; \
-	 $(XRUN) $(PKG_SRCS) -f tb/soc/filelist_boot.f -top tb_boot -xmlibdirname $$D/rtl.d -snapshot garuda_boot -l $$D/run.log \
+	 rm -rf $$D/rtl.d; $(XRUN) $(PKG_SRCS) -f tb/soc/filelist_boot.f -top tb_boot -xmlibdirname $$D/rtl.d -snapshot garuda_boot -l $$D/run.log \
 	    +HEX=$$D/csr_sweep.hex +COMMIT=$$D/commit.log +MAXCYC=400000 +QUIET > /dev/null 2>&1; \
 	 grep -q 'TOHOST=1 -> PASSED' $$D/run.log || { echo "csr_map: the sweep did not finish on the RTL, see $$D/run.log"; exit 1; }; \
 	 $(SPIKE) --isa=rv32im_zicsr_zifencei_zicntr --pmpregions=0 --triggers=0 -m0x10000000:0x40000 --disable-dtb --priv=m \

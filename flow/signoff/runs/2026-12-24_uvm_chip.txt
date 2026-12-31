@@ -1,0 +1,25 @@
+Whole-chip UVM bench (G6 6.1), make uvm_chip, Xcelium 22.09, 2026-12-24, tree d9d3f4b plus that day's edits.
+chip_uvm basic PASS
+chip_uvm uart PASS
+chip_uvm periph PASS
+chip_uvm integ PASS
+chip_uvm irq PASS
+chip_uvm swirq PASS
+chip_uvm wdt PASS
+chip_uvm jtag PASS
+chip_uvm flash PASS
+chip_uvm cov PASS
+chip_uvm dma_rearm PASS
+chip_uvm dma_subword PASS
+chip_uvm dma_traffic PASS
+chip_uvm dma_uart PASS
+chip_uvm irqprio PASS
+chip_uvm regs PASS
+chip_uvm stress_s1 PASS
+chip_uvm stress_s2 PASS
+chip_uvm stress_s3 PASS
+chip_uvm: 19 PASS, 0 FAIL
+chip_uvm plant pwm KILLED by sb_pin (the program passed)
+chip_uvm plant spis_miso KILLED by sb_miso (the program passed)
+chip_uvm plant uart_dma KILLED by sb_dma (the program passed)
+chip_uvm: 3 of 3 planted defects killed

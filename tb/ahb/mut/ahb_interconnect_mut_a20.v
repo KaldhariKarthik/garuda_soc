@@ -164,11 +164,29 @@ module ahb_interconnect
     wire [AHB_NMASTERS * HTRANS_W - 1:0] htrans_bus
         = {m_htrans_i, s_htrans_i, d_htrans_i, i_htrans_i};
 
+    // ERROR replay (ERRATUM AHB-7, ahb_master_port.sv): each master port asks
+    // for the bus while it holds an ERROR (pin), keeps it for the second replay
+    // cycle (r2), and has its HTRANS shown to the slaves as IDLE in the first
+    // (kill). Only the granted master's kill can be high.
+    wire i_pin, d_pin, s_pin, m_pin;
+    wire i_r2,  d_r2,  s_r2,  m_r2;
+    wire i_kill, d_kill, s_kill, m_kill;
+    wire [AHB_NMASTERS-1:0] pin_bus = {m_pin, s_pin, d_pin, i_pin};
+    wire [AHB_NMASTERS-1:0] r2_bus  = {m_r2,  s_r2,  d_r2,  i_r2};
+    wire kill_any = i_kill || d_kill || s_kill || m_kill;
+    wire [HTRANS_W-1:0] i_htrans_bus = i_kill ? AHB_TRANS_IDLE : i_htrans_i;
+    wire [HTRANS_W-1:0] d_htrans_bus = d_kill ? AHB_TRANS_IDLE : d_htrans_i;
+    wire [HTRANS_W-1:0] s_htrans_bus = s_kill ? AHB_TRANS_IDLE : s_htrans_i;
+    wire [HTRANS_W-1:0] m_htrans_bus = m_kill ? AHB_TRANS_IDLE : m_htrans_i;
+
     ahb_arbiter u_arb (
         .hclk       (hclk),
         .hreset_n   (hreset_n),
         .htrans_i     (htrans_bus),
         .hready_i     (hready_o),
+        .pin_i        (pin_bus),
+        .r2_i         (r2_bus),
+        .cancel_i     (kill_any),
         .grant_o      (grant),
         .seq_break_o  (seq_break),
         .dph_valid_o  (dph_valid),
@@ -183,19 +201,19 @@ module ahb_interconnect
         .dph_master_i (dph_master),
         .seq_break_i  (seq_break),
 
-        .i_haddr_i(i_haddr_i), .i_htrans_i(i_htrans_i), .i_hwrite_i(i_hwrite_i),
+        .i_haddr_i(i_haddr_i), .i_htrans_i(i_htrans_bus), .i_hwrite_i(i_hwrite_i),
         .i_hsize_i (i_hsize_i), 
         .i_hwdata_i(i_hwdata_i),
 
-        .d_haddr_i(d_haddr_i), .d_htrans_i(d_htrans_i), .d_hwrite_i(d_hwrite_i),
+        .d_haddr_i(d_haddr_i), .d_htrans_i(d_htrans_bus), .d_hwrite_i(d_hwrite_i),
         .d_hsize_i (d_hsize_i), 
         .d_hwdata_i(d_hwdata_i),
 
-        .s_haddr_i(s_haddr_i), .s_htrans_i(s_htrans_i), .s_hwrite_i(s_hwrite_i),
+        .s_haddr_i(s_haddr_i), .s_htrans_i(s_htrans_bus), .s_hwrite_i(s_hwrite_i),
         .s_hsize_i (s_hsize_i), 
         .s_hwdata_i(s_hwdata_i),
 
-        .m_haddr_i(m_haddr_i), .m_htrans_i(m_htrans_i), .m_hwrite_i(m_hwrite_i),
+        .m_haddr_i(m_haddr_i), .m_htrans_i(m_htrans_bus), .m_hwrite_i(m_hwrite_i),
         .m_hsize_i (m_hsize_i), 
         .m_hwdata_i(m_hwdata_i),
 
@@ -306,7 +324,10 @@ module ahb_interconnect
         .hresp_shared_i  (hresp_shared),
         .hready_o        (i_hready_o),
         .hrdata_o        (i_hrdata_o),
-        .hresp_o         (i_hresp_o)
+        .hresp_o         (i_hresp_o),
+        .pin_o           (i_pin),
+        .r2_o            (i_r2),
+        .kill_o          (i_kill)
     );
 
     ahb_master_port u_mp_d (
@@ -320,7 +341,10 @@ module ahb_interconnect
         .hresp_shared_i  (hresp_shared),
         .hready_o        (d_hready_o),
         .hrdata_o        (d_hrdata_o),
-        .hresp_o         (d_hresp_o)
+        .hresp_o         (d_hresp_o),
+        .pin_o           (d_pin),
+        .r2_o            (d_r2),
+        .kill_o          (d_kill)
     );
 
     ahb_master_port u_mp_s (
@@ -334,7 +358,10 @@ module ahb_interconnect
         .hresp_shared_i  (hresp_shared),
         .hready_o        (s_hready_o),
         .hrdata_o        (s_hrdata_o),
-        .hresp_o         (s_hresp_o)
+        .hresp_o         (s_hresp_o),
+        .pin_o           (s_pin),
+        .r2_o            (s_r2),
+        .kill_o          (s_kill)
     );
 
     ahb_master_port u_mp_m (
@@ -348,7 +375,10 @@ module ahb_interconnect
         .hresp_shared_i  (hresp_shared),
         .hready_o        (m_hready_o),
         .hrdata_o        (m_hrdata_o),
-        .hresp_o         (m_hresp_o)
+        .hresp_o         (m_hresp_o),
+        .pin_o           (m_pin),
+        .r2_o            (m_r2),
+        .kill_o          (m_kill)
     );
 
 endmodule

@@ -51,9 +51,15 @@
 // data"), and it defeats it silently: every transfer still completes correctly,
 // just far too late for a 1 kHz sensor loop.
 //
-// With the response hold in ahb_master_port.v, priority applies unconditionally
-// at every HREADY-high boundary and this arbiter is a plain priority encoder
-// plus the freeze above. Do not reintroduce force_owner.
+// With the response hold in ahb_master_port.v, priority applies at every
+// HREADY-high boundary and this arbiter is a plain priority encoder plus the
+// freeze above. Do not reintroduce force_owner.
+//
+// The one exception (ERRATUM AHB-7, 2026-12-24): a master holding a captured
+// ERROR asks for the bus (pin_i) and gets it at the next boundary, and keeps
+// it for the second replay cycle (r2_i). That is at most two accepted cycles
+// per ERROR, one of them an IDLE (cancel_i), so it cannot starve anyone. Why
+// the ERROR has to be replayed through the bus at all: ahb_master_port.sv.
 //
 // -----------------------------------------------------------------------------
 // 3. BURST CONTINUITY ACROSS A GRANT CHANGE  (ERRATUM AHB-3, Sec. 8.5)
@@ -88,6 +94,10 @@ module ahb_arbiter
     input wire [AHB_NMASTERS * HTRANS_W - 1:0] htrans_i,
     // Shared HREADY from the data-phase slave (ahb_slave_mux).
     input wire hready_i,
+    // ERROR replay (AHB-7, ahb_master_port.sv), one bit per master
+    input wire [AHB_NMASTERS-1:0] pin_i,     // a held ERROR waits for the bus
+    input wire [AHB_NMASTERS-1:0] r2_i,      // second replay cycle: keep the grant
+    input wire cancel_i,                     // the granted master's HTRANS is shown as IDLE
     // ---- address phase ----
     output wire [AHB_MID_W-1:0] grant_o,  // master owning the address phase
     output wire seq_break_o,  // rewrite this transfer's SEQ to NONSEQ
@@ -136,7 +146,16 @@ module ahb_arbiter
     reg [AHB_MID_W-1:0] grant_r;
     reg       hold_r;
 
-    assign grant_o = hold_r ? grant_r : winner;
+    // ERROR replay (AHB-7): the second replay cycle first, then the held
+    // ERRORs in the same fixed priority as the requests.
+    wire [WINNER_W-1:0] pinned = (|r2_i) ? (r2_i[AHB_M_DMA]   ? AHB_M_DMA   :
+                                            r2_i[AHB_M_SBA]   ? AHB_M_SBA   :
+                                            r2_i[AHB_M_DPORT] ? AHB_M_DPORT : AHB_M_IPORT) :
+                                           (pin_i[AHB_M_DMA]   ? AHB_M_DMA   :
+                                            pin_i[AHB_M_SBA]   ? AHB_M_SBA   :
+                                            pin_i[AHB_M_DPORT] ? AHB_M_DPORT : AHB_M_IPORT);
+
+    assign grant_o = hold_r ? grant_r : (|pin_i) ? pinned : winner;
 
     always_ff @(posedge hclk or negedge hreset_n) begin : p_grant
         if (!hreset_n) begin
@@ -162,7 +181,8 @@ module ahb_arbiter
     // ERRATUM AHB-1 in ahb_master_mux.v.
     // -----------------------------------------------------------------------
     // the granted master presents a transfer (HTRANS[1], F4: no product index)
-    wire granted_act = req[grant_o];
+    // (a transfer shown as IDLE for the ERROR replay is no transfer, AHB-7)
+    wire granted_act = req[grant_o] && !cancel_i;
 
     always_ff @(posedge hclk or negedge hreset_n) begin : p_dph_valid
         if (!hreset_n) begin
@@ -196,6 +216,10 @@ module ahb_arbiter
         end else if (hready_i && granted_act) begin
             last_owner_r <= grant_o;
             last_owner_v <= 1'b1;
+        end else if (hready_i && cancel_i) begin
+            // AHB-7: the IDLE of an ERROR replay ends any burst on the slave
+            // side, so the master's next transfer goes out as NONSEQ
+            last_owner_v <= 1'b0;
         end
     end
 

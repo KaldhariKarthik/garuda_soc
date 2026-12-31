@@ -1,5 +1,5 @@
-# garuda-run 1 suite=ic block=ahb date=2026-11-21T07:03:55+05:30 design=848e5e3d682318be467e7b87d27f7aaaf724a0c9 rtl_dirty=True tool=Verilator 5.052 2026-09-05 rev vUNKNOWN-built20260930-983a06a seed=1
+# garuda-run 1 suite=ic block=ahb date=2026-12-24T08:08:34+05:30 design=d9d3f4bedbfd56c6478c422dee8d143020ee39bf rtl_dirty=True tool=Verilator 5.052 2026-09-05 rev vUNKNOWN-built20260930-983a06a seed=1
 test	verdict	class	rc	marker	n_fail	n_assert	n_err	lockstep	sva_src	sva_ign	shims	seed	wall_s	rss_mb	lockstep_s	cov_dat	detail	log
 checker_selftest	PASS	OK	0	yes	0	0	0	-	0	0	-	1	0.02	18				logs/ahb/raw/ic/sim_checker_selftest_s1.log
-ic	PASS	OK	0	yes	0	0	0	-	48	0	-	1	0.02	18				logs/ahb/raw/ic/sim_ic_s1.log
-ic_wait	PASS	OK	0	yes	0	0	0	-	48	0	-	1	0.02	18				logs/ahb/raw/ic/sim_ic_wait_s1.log
+ic	PASS	OK	0	yes	0	0	0	-	50	0	-	1	0.02	18				logs/ahb/raw/ic/sim_ic_s1.log
+ic_wait	PASS	OK	0	yes	0	0	0	-	50	0	-	1	0.02	18				logs/ahb/raw/ic/sim_ic_wait_s1.log

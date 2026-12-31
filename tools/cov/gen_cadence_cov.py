@@ -105,6 +105,8 @@ def gen(blk):
             if bench and brep:
                 continue                         # a replaced bench is not the design
             key = f"{sblk}_{sname}_{top}" if bench else f"{top}_{re.sub(r'[^A-Za-z0-9]', '_', fl)}"
+            if defs:                             # a test's own defines make it a different build
+                key += "_" + re.sub(r"[^A-Za-z0-9]", "_", "_".join(defs))
             b = benches.setdefault(key, {"flist": fl, "top": top, "defines": list(defs), "tests": []})
             plus, seed = [], "1"
             for x in t.get("plusargs", []):
@@ -128,6 +130,9 @@ def gen(blk):
     # score expressions the way the open flow does (every operator, every statement),
     # not only && / || in conditions (irun's default, warning COVDCL)
     ccf += ["set_expr_coverable_operators -all", "set_expr_coverable_statements -all"]
+    # toggle on multi-dimensional arrays and enums too (irun skips both by default: COVMDD,
+    # COVNOEN), so IMC scores the same signals the open flow does
+    ccf += ["set_toggle_scoring -sv_mda 16 -sv_enum"]
     open(os.path.join(R, f"flow/cov/{blk}.ccf"), "w").write("\n".join(ccf) + "\n")
 
     # ---------------------------------------------------------------- run script

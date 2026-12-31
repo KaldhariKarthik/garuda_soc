@@ -10,6 +10,9 @@ name  = "fv_trap"
 xfail = "tb/core/run/xfail.tsv"
 
 [design]
+# Main-tree property files that yosys-slang leaves out (it defines SYNTHESIS, and their SVA
+# is beyond it): JasperGold proves them (D-45). Named so every result line says so (TOOL-A38).
+jg_only = ["rtl/core/pipe_regs_sva.sv", "rtl/core/core_units_sva.sv", "rtl/core/core_units2_sva.sv", "rtl/core/core_units3_sva.sv", "rtl/core/trap_ctrl_sva.sv", "rtl/core/decode_control_sva.sv"]
 flist   = "rtl/core/filelist_core.f"
 top     = "garuda_core_top"
 replace = { "rtl/core/core_clk_gate.sv" = "tb/core/formal/core_clk_gate_passthru.sv" }

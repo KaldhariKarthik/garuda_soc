@@ -36,11 +36,12 @@ The `.docx` files were first made by hand, with no generator. Two hand-kept copi
 That drift caused AUD-2 (`Docs/bugs/archive/BUGS_HISTORY.md` §1d): one table numbered the APB windows from 0 while
 the hardware numbers them from 1, and four specifications copied the error.
 
-## Current state (2026-10-14)
+## Current state (2026-12-24)
 
-All 20 `.md` files have a `.docx`. The exports were made again with pandoc 2.9.2.1 on
-2026-10-14 for every document that was stale, missing or edited that day. `GARUDA-ADR-001`,
-`GARUDA-AHB-SPEC-001` and `GARUDA-DSU-SPEC-001` were current and keep their earlier exports.
+All 21 `.md` files have a `.docx`. 19 exports were made again with pandoc 3.5 on 2026-12-24, and
+their heading and table counts checked against the `.md`. `GARUDA-ADR-001` and `GARUDA-MEM-SPEC-001`
+were current and keep their earlier exports. `make check_docs` reads commit dates, so it reports
+these as stale until the `.md` and `.docx` files are committed together.
 
 If nobody downstream needs Word files, delete the `.docx` files and send the `.md`. The
 `.md` renders on GitHub, shows clean diffs, and cannot drift from itself.

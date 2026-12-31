@@ -17,6 +17,9 @@ name  = "fv_dma"
 xfail = "tb/dma/run/xfail.tsv"
 
 [design]
+# Main-tree property files that yosys-slang leaves out (it defines SYNTHESIS, and their SVA
+# is beyond it): JasperGold proves them (D-45). Named so every result line says so (TOOL-A38).
+jg_only = ["rtl/dma/dma_sva.sv"]
 flist   = "rtl/dma/filelist.f"
 top     = "dma_top"
 extra   = ["tb/dma/formal/dma_fv_env.sv"]

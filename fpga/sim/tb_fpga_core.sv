@@ -18,7 +18,8 @@ module tb_fpga_core;
     reg clk = 0;
     always #10 clk = ~clk;                // 50 MHz: MMCM sim model passes it through
 
-    reg  [31:0] ctrl = 32'h0000_0030;     // uart0 loopback, boot_sel=1, rst asserted, tck=0
+    reg  [31:0] ctrl = 32'h0000_0038;     // uart0 loopback, boot_sel=1, rst asserted, tck=0
+    initial #1 ctrl[3] = 1'b0;            // ext_rst_n: high, then low before the first clock (xil_prims_sim.v)
     wire [31:0] stat;
     wire i2c_scl, i2c_sda, gpio0, gpio1, pwm0, pwm1, pwm2, pwm3, host_rxd;
 

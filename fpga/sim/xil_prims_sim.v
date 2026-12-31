@@ -18,7 +18,9 @@ module MMCME4_BASE #(
     output reg LOCKED, input PWRDWN, input RST
 );
     reg [4:0] n;
-    initial begin n = 0; LOCKED = 0; end
+    // a falling edge before the first clock, as tb_chip gives ext_rst_n: 2-state Verilator sees no
+    // edge on a reset that is low from time 0, so reset values were never loaded (2026-12-24)
+    initial begin n = 0; LOCKED = 1; #0.5 LOCKED = 0; end
     always @(posedge CLKIN1 or posedge RST)
         if (RST) begin n <= 0; LOCKED <= 0; end
         else if (n != 5'd16) n <= n + 1'b1;

@@ -80,7 +80,7 @@ module pwm_sva (
     end endgenerate
 
     // ---- F14: a counter below PERIOD stays below it while PERIOD does not change
-    // (|-> ##1, not |=>: Verilator 5.053 never fails |=> (A || B), TOOL-A38)
+    // (|-> ##1, not |=>: Verilator 5.053 never fails |=> (A || B), TOOL-A40)
     a_counter_bound: assert property (@(posedge pclk) disable iff (!preset_n)
         (preset_n && cnt_q < period_q) |-> ##1 (cnt_q < period_q || period_q != $past(period_q)))
         else $error("[SVA-FAIL] a_counter_bound: cnt=%0d period=%0d", cnt_q, period_q);

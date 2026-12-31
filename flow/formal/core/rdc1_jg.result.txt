@@ -2,6 +2,10 @@ JasperGold cross-check of RDC-1: flow/formal/core/rdc1_jg.tcl
 Tool: JasperGold Apps 2022.09p002, 2026-11-16, prove -all, 3600 s per property, no multiplier blackboxed
 Harness: tb/core/formal/rdc1_top.sv (forced-grant excuse forced_q, FV-A2)
 
+Rerun 2026-12-24 on the tree of d9d3f4b plus that day's edits (JasperGold 2022.09p002): 134/134 assertions proven,
+0 cex, 0 undetermined, 107/113 covers covered, the same 6 unreachable as listed below. Three assertions and one
+cover more than the run recorded here: properties added to the core since 2026-11-16.
+
 SUMMARY
 ==============================================================
            Properties Considered              : 243

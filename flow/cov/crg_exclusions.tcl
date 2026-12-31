@@ -68,4 +68,4 @@ exclude -inst reset_ctrl -toggle pready_o -comment "PREADY is tied high, no wait
 exclude -inst reset_ctrl.u_apb -toggle pready_o -comment "PREADY is tied high, no wait states: checked by a_pready and sb_pready"
 exclude -inst reset_ctrl.u_reset_ctrl_sva -toggle pready_o -comment "PREADY is tied high, no wait states: checked by a_pready and sb_pready"
 exclude -inst clk_div.u_clk_div_sva -expression 1.1 -comment "a guard in the checker, not design logic: the reference period is measured before hclk first moves, so the case reference-period-unknown with an hclk edge already seen does not occur"
-exclude -inst clk_div.u_clk_div_sva -expression 4.1 -comment "the same guard for pclk in the checker, not design logic"
+exclude -inst clk_div.u_clk_div_sva -expression 4.1 -comment "a guard in the checker, not design logic: the pclk check (line 62) skips time 0, and the reset is never released at time 0, so ext_rst_n high at simulation time 0 does not occur (term 4.1.2, checked in IMC 2026-12-24)"

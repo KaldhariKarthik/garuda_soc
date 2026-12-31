@@ -1,6 +1,8 @@
 // UART UVM environment (blocks 16, 17, 18). Top: tb_uart_uvm
 -incdir rtl/include
 -incdir tb/uart/uvm
+// the vendored UART files have no timescale; Xcelium needs one (2026-12-24)
+-f rtl/third_party/timescale.f
 -f rtl/uart/filelist.f
 tb/common/apb_checker.v
 tb/common/dma_req_checker.sv

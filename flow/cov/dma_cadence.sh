@@ -16,14 +16,18 @@ PASSED=()
 
 # ---- bench tb_dma_top  (tb/dma/filelist_dma_top.f, 1 tests)
 cat > $D/tb_dma_top_tb_dma_filelist_dma_top_f.f <<'EOF'
+rtl/common/garuda_pkg.sv
 rtl/dma/dma_chan.sv
 rtl/dma/dma_arbiter.sv
+rtl/dma/dma_eng_fsm.sv
 rtl/dma/dma_engine.sv
 rtl/dma/dma_apb_slave.sv
 rtl/dma/dma_top.sv
+rtl/dma/dma_sva.sv
 rtl/dma/dma_props_a.sv
 tb/ahb/ahb_lite_sram.v
 tb/ahb/ahb_lite_checker.v
+tb/dma/dma_cov.sv
 tb/dma/tb_dma_top.sv
 tb/dma/env/dma_env_cov.sv
 EOF
@@ -32,33 +36,47 @@ if [ $ONLY_COMPILE = 0 ]; then
   irun -64bit -R -nclibdirname $D/INCA_tb_dma_top_tb_dma_filelist_dma_top_f -covworkdir $D/cov_work -covdesign dma -covtest block__tb_dma_top -svseed 1  -l $D/block__tb_dma_top.log > /dev/null 2>&1; if grep -Eq '^RESULT: PASSED' $D/block__tb_dma_top.log; then v=PASS; PASSED+=("$D/cov_work/scope/block__tb_dma_top"); else v=FAIL; fi; echo -e "tb_dma_top_tb_dma_filelist_dma_top_f\tblock__tb_dma_top\t$v\t$D/block__tb_dma_top.log" >> "$D/runs.tsv"
 fi
 
-# ---- bench tb_dma_probe  (tb/dma/filelist_dma_probe.f, 2 tests)
+# ---- bench tb_dma_probe  (tb/dma/filelist_dma_probe.f, 10 tests)
 cat > $D/tb_dma_probe_tb_dma_filelist_dma_probe_f.f <<'EOF'
+rtl/common/garuda_pkg.sv
 rtl/dma/dma_chan.sv
 rtl/dma/dma_arbiter.sv
+rtl/dma/dma_eng_fsm.sv
 rtl/dma/dma_engine.sv
 rtl/dma/dma_apb_slave.sv
 rtl/dma/dma_top.sv
+rtl/dma/dma_sva.sv
 rtl/dma/dma_props_a.sv
 tb/dma/tb_dma_probe.sv
 tb/dma/env/dma_env_cov.sv
 EOF
 irun -64bit -sv -elaborate -access +r -timescale 1ns/1ps -f $D/tb_dma_probe_tb_dma_filelist_dma_probe_f.f -top tb_dma_probe -nclibdirname $D/INCA_tb_dma_probe_tb_dma_filelist_dma_probe_f $COV -l $D/tb_dma_probe_tb_dma_filelist_dma_probe_f.compile.log || { echo "COMPILE FAILED: tb_dma_probe_tb_dma_filelist_dma_probe_f (see $D/tb_dma_probe_tb_dma_filelist_dma_probe_f.compile.log)"; }
 if [ $ONLY_COMPILE = 0 ]; then
+  irun -64bit -R -nclibdirname $D/INCA_tb_dma_probe_tb_dma_filelist_dma_probe_f -covworkdir $D/cov_work -covdesign dma -covtest probe__probe_dma9 -svseed 1 +CASE=dma9 -l $D/probe__probe_dma9.log > /dev/null 2>&1; if grep -Eq '^RESULT: PASSED' $D/probe__probe_dma9.log; then v=PASS; PASSED+=("$D/cov_work/scope/probe__probe_dma9"); else v=FAIL; fi; echo -e "tb_dma_probe_tb_dma_filelist_dma_probe_f\tprobe__probe_dma9\t$v\t$D/probe__probe_dma9.log" >> "$D/runs.tsv"
+  irun -64bit -R -nclibdirname $D/INCA_tb_dma_probe_tb_dma_filelist_dma_probe_f -covworkdir $D/cov_work -covdesign dma -covtest probe__probe_dma10 -svseed 1 +CASE=dma10 -l $D/probe__probe_dma10.log > /dev/null 2>&1; if grep -Eq '^RESULT: PASSED' $D/probe__probe_dma10.log; then v=PASS; PASSED+=("$D/cov_work/scope/probe__probe_dma10"); else v=FAIL; fi; echo -e "tb_dma_probe_tb_dma_filelist_dma_probe_f\tprobe__probe_dma10\t$v\t$D/probe__probe_dma10.log" >> "$D/runs.tsv"
   irun -64bit -R -nclibdirname $D/INCA_tb_dma_probe_tb_dma_filelist_dma_probe_f -covworkdir $D/cov_work -covdesign dma -covtest probe__probe_r9_sar -svseed 1 +CASE=r9_sar -l $D/probe__probe_r9_sar.log > /dev/null 2>&1; if grep -Eq '^RESULT: PASSED' $D/probe__probe_r9_sar.log; then v=PASS; PASSED+=("$D/cov_work/scope/probe__probe_r9_sar"); else v=FAIL; fi; echo -e "tb_dma_probe_tb_dma_filelist_dma_probe_f\tprobe__probe_r9_sar\t$v\t$D/probe__probe_r9_sar.log" >> "$D/runs.tsv"
+  irun -64bit -R -nclibdirname $D/INCA_tb_dma_probe_tb_dma_filelist_dma_probe_f -covworkdir $D/cov_work -covdesign dma -covtest probe__probe_sar_hi -svseed 1 +CASE=sar_hi -l $D/probe__probe_sar_hi.log > /dev/null 2>&1; if grep -Eq '^RESULT: PASSED' $D/probe__probe_sar_hi.log; then v=PASS; PASSED+=("$D/cov_work/scope/probe__probe_sar_hi"); else v=FAIL; fi; echo -e "tb_dma_probe_tb_dma_filelist_dma_probe_f\tprobe__probe_sar_hi\t$v\t$D/probe__probe_sar_hi.log" >> "$D/runs.tsv"
+  irun -64bit -R -nclibdirname $D/INCA_tb_dma_probe_tb_dma_filelist_dma_probe_f -covworkdir $D/cov_work -covdesign dma -covtest probe__probe_dma11a -svseed 1 +CASE=dma11a -l $D/probe__probe_dma11a.log > /dev/null 2>&1; if grep -Eq '^RESULT: PASSED' $D/probe__probe_dma11a.log; then v=PASS; PASSED+=("$D/cov_work/scope/probe__probe_dma11a"); else v=FAIL; fi; echo -e "tb_dma_probe_tb_dma_filelist_dma_probe_f\tprobe__probe_dma11a\t$v\t$D/probe__probe_dma11a.log" >> "$D/runs.tsv"
+  irun -64bit -R -nclibdirname $D/INCA_tb_dma_probe_tb_dma_filelist_dma_probe_f -covworkdir $D/cov_work -covdesign dma -covtest probe__probe_dma11b -svseed 1 +CASE=dma11b -l $D/probe__probe_dma11b.log > /dev/null 2>&1; if grep -Eq '^RESULT: PASSED' $D/probe__probe_dma11b.log; then v=PASS; PASSED+=("$D/cov_work/scope/probe__probe_dma11b"); else v=FAIL; fi; echo -e "tb_dma_probe_tb_dma_filelist_dma_probe_f\tprobe__probe_dma11b\t$v\t$D/probe__probe_dma11b.log" >> "$D/runs.tsv"
+  irun -64bit -R -nclibdirname $D/INCA_tb_dma_probe_tb_dma_filelist_dma_probe_f -covworkdir $D/cov_work -covdesign dma -covtest probe__probe_unaligned -svseed 1 +CASE=unaligned -l $D/probe__probe_unaligned.log > /dev/null 2>&1; if grep -Eq '^RESULT: PASSED' $D/probe__probe_unaligned.log; then v=PASS; PASSED+=("$D/cov_work/scope/probe__probe_unaligned"); else v=FAIL; fi; echo -e "tb_dma_probe_tb_dma_filelist_dma_probe_f\tprobe__probe_unaligned\t$v\t$D/probe__probe_unaligned.log" >> "$D/runs.tsv"
+  irun -64bit -R -nclibdirname $D/INCA_tb_dma_probe_tb_dma_filelist_dma_probe_f -covworkdir $D/cov_work -covdesign dma -covtest probe__probe_stop_size -svseed 1 +CASE=stop_size -l $D/probe__probe_stop_size.log > /dev/null 2>&1; if grep -Eq '^RESULT: PASSED' $D/probe__probe_stop_size.log; then v=PASS; PASSED+=("$D/cov_work/scope/probe__probe_stop_size"); else v=FAIL; fi; echo -e "tb_dma_probe_tb_dma_filelist_dma_probe_f\tprobe__probe_stop_size\t$v\t$D/probe__probe_stop_size.log" >> "$D/runs.tsv"
+  irun -64bit -R -nclibdirname $D/INCA_tb_dma_probe_tb_dma_filelist_dma_probe_f -covworkdir $D/cov_work -covdesign dma -covtest probe__probe_m2m_ack -svseed 1 +CASE=m2m_ack -l $D/probe__probe_m2m_ack.log > /dev/null 2>&1; if grep -Eq '^RESULT: PASSED' $D/probe__probe_m2m_ack.log; then v=PASS; PASSED+=("$D/cov_work/scope/probe__probe_m2m_ack"); else v=FAIL; fi; echo -e "tb_dma_probe_tb_dma_filelist_dma_probe_f\tprobe__probe_m2m_ack\t$v\t$D/probe__probe_m2m_ack.log" >> "$D/runs.tsv"
   irun -64bit -R -nclibdirname $D/INCA_tb_dma_probe_tb_dma_filelist_dma_probe_f -covworkdir $D/cov_work -covdesign dma -covtest probe__probe_ack -svseed 1 +CASE=ack -l $D/probe__probe_ack.log > /dev/null 2>&1; if grep -Eq '^RESULT: PASSED' $D/probe__probe_ack.log; then v=PASS; PASSED+=("$D/cov_work/scope/probe__probe_ack"); else v=FAIL; fi; echo -e "tb_dma_probe_tb_dma_filelist_dma_probe_f\tprobe__probe_ack\t$v\t$D/probe__probe_ack.log" >> "$D/runs.tsv"
 fi
 
-# ---- bench tb_dma_env  (tb/dma/env/filelist_dma_env.f, 11 tests)
+# ---- bench tb_dma_env  (tb/dma/env/filelist_dma_env.f, 14 tests)
 cat > $D/tb_dma_env_tb_dma_env_filelist_dma_env_f.f <<'EOF'
+rtl/common/garuda_pkg.sv
 tb/ahb/agent/ahb_agent_pkg.sv
 tb/dma/env/dma_regs_pkg.sv
 tb/dma/env/dma_env_pkg.sv
 rtl/dma/dma_chan.sv
 rtl/dma/dma_arbiter.sv
+rtl/dma/dma_eng_fsm.sv
 rtl/dma/dma_engine.sv
 rtl/dma/dma_apb_slave.sv
 rtl/dma/dma_top.sv
+rtl/dma/dma_sva.sv
 rtl/dma/dma_props_a.sv
 tb/ahb/ahb_lite_checker.v
 tb/common/dma_req_checker.sv
@@ -81,16 +99,22 @@ if [ $ONLY_COMPILE = 0 ]; then
   irun -64bit -R -nclibdirname $D/INCA_tb_dma_env_tb_dma_env_filelist_dma_env_f -covworkdir $D/cov_work -covdesign dma -covtest env__env_bits -svseed 1 +TEST=bits -l $D/env__env_bits.log > /dev/null 2>&1; if grep -Eq '^RESULT: PASSED' $D/env__env_bits.log; then v=PASS; PASSED+=("$D/cov_work/scope/env__env_bits"); else v=FAIL; fi; echo -e "tb_dma_env_tb_dma_env_filelist_dma_env_f\tenv__env_bits\t$v\t$D/env__env_bits.log" >> "$D/runs.tsv"
   irun -64bit -R -nclibdirname $D/INCA_tb_dma_env_tb_dma_env_filelist_dma_env_f -covworkdir $D/cov_work -covdesign dma -covtest env__env_r9 -svseed 1 +TEST=r9 -l $D/env__env_r9.log > /dev/null 2>&1; if grep -Eq '^RESULT: PASSED' $D/env__env_r9.log; then v=PASS; PASSED+=("$D/cov_work/scope/env__env_r9"); else v=FAIL; fi; echo -e "tb_dma_env_tb_dma_env_filelist_dma_env_f\tenv__env_r9\t$v\t$D/env__env_r9.log" >> "$D/runs.tsv"
   irun -64bit -R -nclibdirname $D/INCA_tb_dma_env_tb_dma_env_filelist_dma_env_f -covworkdir $D/cov_work -covdesign dma -covtest env__env_rand -svseed 1 +TEST=rand +ITER=40 -l $D/env__env_rand.log > /dev/null 2>&1; if grep -Eq '^RESULT: PASSED' $D/env__env_rand.log; then v=PASS; PASSED+=("$D/cov_work/scope/env__env_rand"); else v=FAIL; fi; echo -e "tb_dma_env_tb_dma_env_filelist_dma_env_f\tenv__env_rand\t$v\t$D/env__env_rand.log" >> "$D/runs.tsv"
+  irun -64bit -R -nclibdirname $D/INCA_tb_dma_env_tb_dma_env_filelist_dma_env_f -covworkdir $D/cov_work -covdesign dma -covtest env__env_maxcnt -svseed 1 +TEST=maxcnt -l $D/env__env_maxcnt.log > /dev/null 2>&1; if grep -Eq '^RESULT: PASSED' $D/env__env_maxcnt.log; then v=PASS; PASSED+=("$D/cov_work/scope/env__env_maxcnt"); else v=FAIL; fi; echo -e "tb_dma_env_tb_dma_env_filelist_dma_env_f\tenv__env_maxcnt\t$v\t$D/env__env_maxcnt.log" >> "$D/runs.tsv"
+  irun -64bit -R -nclibdirname $D/INCA_tb_dma_env_tb_dma_env_filelist_dma_env_f -covworkdir $D/cov_work -covdesign dma -covtest env__env_dma16 -svseed 1 +TEST=dma16 -l $D/env__env_dma16.log > /dev/null 2>&1; if grep -Eq '^RESULT: PASSED' $D/env__env_dma16.log; then v=PASS; PASSED+=("$D/cov_work/scope/env__env_dma16"); else v=FAIL; fi; echo -e "tb_dma_env_tb_dma_env_filelist_dma_env_f\tenv__env_dma16\t$v\t$D/env__env_dma16.log" >> "$D/runs.tsv"
+  irun -64bit -R -nclibdirname $D/INCA_tb_dma_env_tb_dma_env_filelist_dma_env_f -covworkdir $D/cov_work -covdesign dma -covtest env__env_held_err -svseed 1 +TEST=held_err -l $D/env__env_held_err.log > /dev/null 2>&1; if grep -Eq '^RESULT: PASSED' $D/env__env_held_err.log; then v=PASS; PASSED+=("$D/cov_work/scope/env__env_held_err"); else v=FAIL; fi; echo -e "tb_dma_env_tb_dma_env_filelist_dma_env_f\tenv__env_held_err\t$v\t$D/env__env_held_err.log" >> "$D/runs.tsv"
 fi
 
 # ---- bench tb_dma_regs  (tb/dma/filelist_dma_regs.f, 1 tests)
 cat > $D/tb_dma_regs_tb_dma_filelist_dma_regs_f.f <<'EOF'
+rtl/common/garuda_pkg.sv
 tb/dma/env/dma_regs_pkg.sv
 rtl/dma/dma_chan.sv
 rtl/dma/dma_arbiter.sv
+rtl/dma/dma_eng_fsm.sv
 rtl/dma/dma_engine.sv
 rtl/dma/dma_apb_slave.sv
 rtl/dma/dma_top.sv
+rtl/dma/dma_sva.sv
 rtl/dma/dma_props_a.sv
 tb/dma/tb_dma_regs.sv
 tb/dma/env/dma_env_cov.sv

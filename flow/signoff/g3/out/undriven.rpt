@@ -1,0 +1,15 @@
+
+ 	 Check Design Report (c)
+	 ------------------- 
+
+ Undriven Port(s)/Pin(s)
+ ------------------------
+No undriven combinational pin in 'garuda_chip_top'
+
+No undriven sequential pin in 'garuda_chip_top'
+
+No undriven hierarchical pin in 'garuda_chip_top'
+
+No undriven port in 'garuda_chip_top'
+
+  Done Checking the design.

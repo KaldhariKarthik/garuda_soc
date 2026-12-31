@@ -7,7 +7,11 @@ Tool: JasperGold Apps 2022.09p002 (jg -allow_unsupported_OS -fpv -batch -no_jges
 Run 2026-11-21 on aaad3d3 plus T-19 (D-41: an MRET behind a sleeping WFI waits for the wake).
 The script had not run since the port renames (clock clk_i, reset core_rst_n_i: TOOL-A34); fixed.
 
-Summary: 157 assertions, 157 proven, 0 cex, 0 undetermined; 135 covers, 133 covered, 2 unreachable:
+Rerun 2026-12-24 on the tree of d9d3f4b plus that day's edits: 159 assertions, 159 proven, 0 cex, 0 undetermined;
+137 covers, 135 covered, the same 2 unreachable. New since the run below: a_mret_not_while_held, a_mret_not_while_held:precondition1, a_mret_taken_when_free, a_mret_taken_when_free:precondition1.
+The property list at the end is this run's.
+
+The run of 2026-11-21. Summary: 157 assertions, 157 proven, 0 cex, 0 undetermined; 135 covers, 133 covered, 2 unreachable:
   c_pfb_wr_rd_full         the I-port never writes a full prefetch buffer (a_ip_no_overflow)
   c_ifid_flush_and_stall   a flush and a stall never reach IF/ID together
 Both are facts of the design; they are to become assertions (flow/ZERO_WAIVER.md).
@@ -254,6 +258,10 @@ assert     proven         <embedded>::garuda_core_top.u_trap.u_trap_ctrl_sva.a_n
 cover      covered        <embedded>::garuda_core_top.u_trap.u_trap_ctrl_sva.a_no_ex_trap_while_held:precondition1
 assert     proven         <embedded>::garuda_core_top.u_trap.u_trap_ctrl_sva.a_redirect_exc
 cover      covered        <embedded>::garuda_core_top.u_trap.u_trap_ctrl_sva.a_redirect_exc:precondition1
+assert     proven         <embedded>::garuda_core_top.u_trap.u_trap_ctrl_sva.a_mret_not_while_held
+cover      covered        <embedded>::garuda_core_top.u_trap.u_trap_ctrl_sva.a_mret_not_while_held:precondition1
+assert     proven         <embedded>::garuda_core_top.u_trap.u_trap_ctrl_sva.a_mret_taken_when_free
+cover      covered        <embedded>::garuda_core_top.u_trap.u_trap_ctrl_sva.a_mret_taken_when_free:precondition1
 assert     proven         <embedded>::garuda_core_top.u_trap.u_trap_ctrl_sva.a_redirect_mret
 cover      covered        <embedded>::garuda_core_top.u_trap.u_trap_ctrl_sva.a_redirect_mret:precondition1
 assert     proven         <embedded>::garuda_core_top.u_trap.u_trap_ctrl_sva.a_trap_xor_mret

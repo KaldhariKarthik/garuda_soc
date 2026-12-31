@@ -2,7 +2,10 @@ top: garuda_chip_core
 children: garuda_soc_top
 script: flow/formal/conn/chip_conn.tcl (JasperGold Connectivity, map flow/formal/conn/chip_conn.csv)
 proved: 32/32
-tool: JasperGold Apps 2022.09p002, 2026-10-15
+tool: JasperGold Apps 2022.09p002, 2026-12-24
+
+Rerun 2026-12-24 on the tree of d9d3f4b plus that day's edits: 32/32 proven. The run before was 2026-10-15, from before IRQ-REG
+(8a56157) changed garuda_soc_top between the CLIC and the core.
 
 32 connections, written from GARUDA-TRM-001 and DMA [N-6.4], not from the RTL's macros:
   14 interrupt lines to their CLIC IDs (SPI master 15, I2C 16, UART0-2 17-19, GPIO 20, PWM 21,

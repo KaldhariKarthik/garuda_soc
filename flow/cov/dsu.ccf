@@ -17,3 +17,4 @@ select_coverage -all -module result_selector
 select_coverage -all -module saturation_unit
 set_expr_coverable_operators -all
 set_expr_coverable_statements -all
+set_toggle_scoring -sv_mda 16 -sv_enum

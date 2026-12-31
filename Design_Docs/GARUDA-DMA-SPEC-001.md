@@ -513,17 +513,12 @@ the model, not speed.
 channels reset disabled with `CNT` = 0, so no transfer can begin before firmware configures
 one.
 
-**[N-9.3]** Power: each channel's registers and state machine are gated by that channel's
-`EN`. A disabled channel receives no clock. With all channels idle the block is inert apart
-from the arbiter's combinational logic.
+**[N-9.3]** Power: the DMA has no clock gate. Every channel is clocked by `hclk` at all times;
+a disabled channel (`EN` = 0) holds its registers through its enables and requests nothing.
 
-**[N-9.4]** The per-channel gate is the cleanest clock-gating opportunity in the chip: `EN`
-is an explicit, single-bit, already-registered idle condition, unlike the core's WFI
-condition which has to be derived from pipeline state.
-
-*(Open, AUD-12 item 2: `rtl/dma` contains no clock gate, so [N-9.3] and [N-9.4] describe a
-gate that was not built. Ruling pending (Track A DMA plan D5; recommended: this revision has
-no per-channel gate). vPlan F41.)*
+**[N-9.4]** Withdrawn. A per-channel gate on `EN` is a possible power saving for a later
+revision; this revision does not have one. *(Ruled 2026-12-08, AUD-12 item 2, as recommended by
+Track A DMA plan D5: the spec follows the frozen RTL. vPlan F41 tests no gate.)*
 
 ---
 

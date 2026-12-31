@@ -9,7 +9,10 @@
 # nets, combinational loops and inferred latches. It says nothing about timing
 # (no library, no SDC) - that is the PD flow's job.
 #
-# SRAM/ROM arrays are black-boxed (SRAM_BLACKBOX): they become macros.
+# SRAM/ROM arrays are the named macros of sram_wrapper (GARUDA_SRAM_MACRO, PD-1 2026-12-24):
+# they resolve to hard cells of sim/synth/garuda_sram_macros.lib (pin directions only, no
+# timing), as a memory compiler's liberty would make them. (SRAM_BLACKBOX, used until then, made each array a
+# 32-bit register that reads 0, not a black box.)
 # Output: sim/genus_<top>/genus.log, check_design.rpt, latches.rpt
 # The only latches that may appear are the ICG latches inside core_clk_gate and pclk_gate
 # (behavioural model of the library ICG cell - see that file's header).
@@ -31,12 +34,13 @@ INCS=$(python3 scripts/expand_filelist.py "$FL" --incdirs | sed 's/-I//g')
 DEFS=$(python3 scripts/expand_filelist.py "$FL" --defines | sed 's/-D/-define /g')   # TOOL-15
 [ -n "$SRCS" ] || { echo "run_genus: no sources from $FL"; exit 1; }
 
+python3 tools/gen/gen_sram_macros_lib.py || exit 1   # sim/synth/garuda_sram_macros.lib
 cat > "$OUT/run.tcl" <<TCL
 set_db information_level 1
 set_db hdl_error_on_latch false
 set_db init_hdl_search_path {$INCS rtl/include}
-read_libs $LIB
-read_hdl -define SYNTHESIS -define SRAM_BLACKBOX $DEFS -sv {$SRCS}
+read_libs {$LIB sim/synth/garuda_sram_macros.lib}
+read_hdl -define SYNTHESIS -define GARUDA_SRAM_MACRO $DEFS -sv {$SRCS}
 elaborate $TOP
 check_design -all > $OUT/check_design.rpt
 syn_generic
@@ -61,7 +65,8 @@ grep -E "^GENUS_(LATCHES|CELLS|FLOPS)" "$OUT/stdout.log"
 # pattern also matches the heading "Unresolved References" of the report, so
 # the script returned 0 whatever Genus had found. Now each thing is counted:
 #   Genus ended normally and printed no Error
-#   no unresolved reference, empty module or undriven pin
+#   no unresolved reference, empty module or undriven pin (the SRAM/ROM macros resolve to
+#     sim/synth/garuda_sram_macros.lib, PD-1)
 #   multiply driven pins: only the four bidirectional pads (I2C SCL and SDA,
 #     the two GPIO), which a pad cell will replace
 #   latches: only the enable latches of the two clock gates (core_clk_gate, pclk_gate)
@@ -84,7 +89,7 @@ else
     note "no check_design report"
 fi
 if [ -f "$OUT/latches.rpt" ]; then
-    # hclk500 A: pclk_gate is the second ICG (TB-A31). Its Genus name is assumed by analogy
+    # hclk500 A: pclk_gate is the second ICG (TB-A35). Its Genus name is assumed by analogy
     # with the core's (not yet seen in a Genus run); if the run lists it under another name,
     # that name goes here.
     ul=$(grep -vE "u_core_u_cg_en_l_reg|u_pclk_gate_en_l_reg" "$OUT/latches.rpt")

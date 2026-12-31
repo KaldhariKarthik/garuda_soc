@@ -102,7 +102,7 @@ module clk_div_sva (
 
     // ---- F10: pclk pulses on every second hclk cycle ------------------------------
     // Sampled at the hclk FALLING edge, where the sampled pclk is 1 in a cycle with a
-    // pulse and 0 in one without; it alternates. Same-edge form (TB-A25): from the
+    // pulse and 0 in one without; it alternates. Same-edge form (TB-A29): from the
     // second hclk cycle after the pin reset, so no attempt spans a reset.
     a_pclk_ratio: assert property (@(negedge hclk) disable iff (!ext_rst_n)
         (hclk_seen == 2'd2) |-> (pclk != $past(pclk)))

@@ -44,23 +44,23 @@ Genus `check_design` on the elaborated RTL of `garuda_chip_top`, before any opti
     source /home/install/cshrc
     /home/install/GENUS211/bin/genus -batch -no_gui -files flow/signoff/g3/floating_nets.tcl -log sim/g3_float/genus
 
-Run on 2026-11-03. Reports are in `out/`.
+Run on 2026-12-24 (first run 2026-11-03: the same, with 35 unloaded flops). Reports are in `out/`.
 
 | Check | Result |
 |---|---|
 | Undriven pins and ports, at every level (`out/undriven.rpt`) | **none** |
 | Unresolved references, empty modules (`out/unresolved.rpt`) | none |
 | Unloaded ports (`out/unloaded.rpt`) | none |
-| Unloaded flops | 35: three registers, each explained below |
+| Unloaded flops (`out/unloaded.rpt`) | 2: one register, explained below |
 | Multiply driven pins (`out/multidriven.rpt`) | 4 flop inputs and 4 hierarchical pins: the bidirectional pads, explained below |
 
-**The 35 unloaded flops: each is unused on purpose.**
+**The 2 unloaded flops are unused on purpose.**
 
 | Flops | Register | Why nothing reads it |
 |---|---|---|
-| 32 | `u_pc_gen/pc_o` (`rtl/core/garuda_pc_gen.sv`), the architectural PC | `garuda_if_stage_top.v` leaves the port unconnected on purpose: the pipeline uses the PC tag stored with each prefetch-buffer entry. The unit bench `tb_garuda_pc_gen` checks it. Synthesis removes it. |
 | 2 | `spi_mode` in the vendored `spi_master_controller.sv` | The quad and dual SPI modes are not exposed; GARUDA's SPI master is single-bit (SPIM spec). |
-| 1 | `sync1_q` in the PWM's APB shim | The shared shim carries a pad-input synchroniser. The PWM has no input pin, so `pad_async_i` is tied to 0 and `pad_sync_o` is left open (`rtl/pwm/garuda_pwm_top.sv`). |
+
+The other 33 of 2026-11-03 are gone from the RTL: the architectural PC that nothing read (32, the F4 lint pass of 2026-11-18, D-37) and the PWM's unused pad synchroniser (1, the synchroniser moved out of the APB shim into `u_sync`, instantiated only in the blocks with asynchronous pins).
 
 **The multiply driven pins** are `i2c_scl_i`, `i2c_sda_i` and `gpio_i[1:0]`, and the first synchroniser flop behind each. Each is a bidirectional pin, modelled as `assign pin = oe ? out : 1'bz` and read back as the input. Genus counts the tristate output and the port as two drivers of one net. A pad cell from the PDK's IO library replaces this model, with separate output, enable and input pins, and the count goes to 0 (G7/G8).
 

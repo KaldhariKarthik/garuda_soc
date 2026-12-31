@@ -41,7 +41,7 @@ would not find them. They are collected here so the GDSII handoff is one package
 | Die area | 2.10 mm² | derived |
 | Pad ring perimeter | 5.80 mm | derived |
 | Total pads | 40 | programme |
-| Signal pads | 28 | ADR-0020 |
+| Signal pads | 30 (28-pin plan + the SPI slave, D-46) | ADR-0020 Rev 2, D-46 |
 | Supply pads | 12 (assumed) | ADR-0020 |
 
 **[N-1.1]** At a 70 µm pad pitch, 5.80 mm of perimeter accommodates approximately 82 pads, so
@@ -70,6 +70,12 @@ safe; the reverse is not.
 **[N-2.4]** **Action for the PD mentor:** confirm against the programme's pad frame whether
 supply pads are counted in the 40. If they are not, the 36-pin expansion of §3.2 applies and
 it is additive only.
+
+**[N-2.5]** **Ruling D-46 (Karthik, 2026-12-24): the chip has 30 signal pins.** The 26 of §3.1
+and the four SPI-slave pins of §3.2 (`WITH_SPI_SLAVE = 1`, the RTL as built); no spare. This is
+ADR-0020 Rev 2's "supply pads outside the 40" outcome. If the pad frame counts supply pads in
+the 40, 30 signal pins leave 10 supply pads, not the 12 of §4: that is the check left for the PD
+mentor (N-2.4), and the reason it is recorded here rather than assumed away.
 
 ---
 
@@ -109,7 +115,8 @@ Generated from `GARUDA-SYS-001` `pins.allocation`:
 | 26 | `boot_sel` | in | CMOS, **pull-down** | 0 = flash boot, 1 = JTAG recovery | 4 |
 | — | spare ×2 | — | — | Reserved | — |
 
-**Total: 26 allocated, 2 spare, 28 budget.**
+**Total of the 28-pin plan: 26 allocated, 2 spare, 28 budget.** The chip as ruled (D-46,
+[N-2.5]) adds the four SPI-slave pins of §3.2: **30 signal pins, no spare.**
 
 **[N-3.1]** `boot_sel` has a pull-down so an unconnected pin boots from flash. A floating
 `boot_sel` that read high would leave every board spinning in the recovery loop, looking
@@ -262,18 +269,18 @@ unachievable.
 memory-dominated.
 
 **[N-6.4]** Gate-count budget (1-TOPS item 1.15). The figures come from a trial synthesis of
-`garuda_chip_top` on 2026-11-03, with Genus 21.1 on the Nangate 45 nm library. There was no
+`garuda_chip_top` on 2026-12-24, with Genus 21.1 on the Nangate 45 nm library. There was no
 SDC, the SRAMs and ROM were black boxes, and the run is `flow/signoff/g1/`.
 
 | Item | Measured | Budget |
 |---|---|---|
-| Logic, all 22 blocks, without memories | 113.3 kGE (90,452 µm² at 45 nm; 39,854 cells) | **150 kGE** |
-| Flops | 7,925 (61% of the logic area) | — |
+| Logic, all 22 blocks, without memories | 115.3 kGE (92,020 µm² at 45 nm; 40,742 cells) | **150 kGE** |
+| Flops | 8,012 (60% of the logic area) | — |
 | Latches | 1, the clock-gate cell of `core_clk_gate` | 1 |
 | Memories | 64 KiB ISRAM, 4 × 16 KiB DSRAM, 4 KiB ROM | 0.25–0.40 mm² ([N-6.3]) |
 | Die | — | 2.10 mm², 40 pads |
 
-The 37 kGE margin above the measurement covers scan flops and test logic (G7), the clock tree,
+The 35 kGE margin above the measurement covers scan flops and test logic (G7), the clock tree,
 hold buffers and the timing-driven upsizing a 250 MHz SDC adds. Scaled from 45 nm by
 (28/45)², the logic is about 0.04 mm²; even at three times that after placement density, logic
 plus memory stays under a quarter of the die. The budget is re-measured on the 28 nm

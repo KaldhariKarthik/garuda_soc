@@ -18,6 +18,8 @@ The specifications are in `Design_Docs/`. Write each new document to
 | `Docs/coverage/` | Coverage by block, applicability matrix, findings | Track B (generated) |
 | `Docs/guides/` | How-to documents: running the flow, oracles, element verification, meeting notes | Any track |
 | `Docs/handoff/` | Handoff notes between people and sessions | The person who hands over |
+| `Docs/handbook/` | How each kind of work is done: tools, running, coding rules, coverage, formal, mutation, signoff | Any track |
+| `Docs/logs/git/` | The map from old to new commit ids after the history rewrite of 2026-12 | History |
 | `Docs/logs/pd/` | Physical-design logs, `PD_LOG_<YYYY-MM-DD>.md` | The person who ran the flow |
 | `Docs/logs/verification/` | Verification logs, `VERIFICATION_LOG_<YYYY-MM-DD>.md` | The person who ran the checks |
 | `Docs/logs/rtl/` | RTL logs of the early blocks | History |

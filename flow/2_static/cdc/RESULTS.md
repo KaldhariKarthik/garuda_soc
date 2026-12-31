@@ -14,6 +14,8 @@ Reports are in `reports/`:
 
 ## Result
 
+**2026-12-24, rerun after AHB-7, IRQ-REG and T-19: 0 unwaived violations.** The 71 rows of `pairs.csv`, the schemes, domains, reset schemes and 25 waivers are the same as on 2026-11-20 apart from the tool's running numbers, so `reports/` was left as it is.
+
 **2026-11-20: 0 unwaived violations, 25 waivers, each with its reason** (`tools/waiver_audit.py`: 25 justified). After the renames the run reported 163 violations nobody had seen: 19 on the DMI payload (the handshake schemes named `ack_tgl_o`, now `ack_tgl`) and 144 into the SPI slave RX FIFO (storage with no reset, now waived as such). The five rows JasperGold waives on its own ("reset order") are covered by a reviewed waiver of the same pattern.
 
 2026-11-03: 0 unwaived violations. The run without waivers reported 364 violations. Every one was read and falls into one of the classes below. Each waiver in the script matches only its own tag and a narrow name pattern, so a new violation still appears.

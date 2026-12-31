@@ -66,7 +66,7 @@ module tb_apb_units;
                 @(negedge clk);                                                   // now in ACCESS cycle 0
                 check(pen && psel == 12'd1 << win, "[a_apb_setup] SETUP lasts one cycle, then ACCESS on the same window");
                 samp = 0; to = 0;
-                for (int c = 0; ; c++) begin                                       // ACCESS cycles
+                for (int c = 0; 1; c++) begin                                       // ACCESS cycles
                     automatic bit sampling = (c >= ext);   // automatic: re-evaluated every iteration
                     prdy = sampling ? (samp + 1 >= ready_at) : $urandom_range(1);  // noise during the extension
                     perr = $urandom_range(3) == 0; prd = $urandom;

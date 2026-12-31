@@ -139,7 +139,7 @@ module tb_core_halt;
     // ---- the scenario ---------------------------------------------------------------
     int unsigned nhalt = 60, seed = 1, min_store_halts = 1, expect_forced = 0;
     int unsigned store_halts = 0, halts_done = 0, errors = 0;
-    int unsigned max_polls = 0;   // TB-A24: the most dmstatus polls one halt needed
+    int unsigned max_polls = 0;   // TB-A28: the most dmstatus polls one halt needed
     string hex;
     logic [31:0] r;
 
@@ -163,7 +163,7 @@ module tb_core_halt;
             if (store_waiting) store_halts++;
             dmi(2'd2, 7'h10, 32'h8000_0001, r);                  // haltreq
             begin : wait_halted
-                // TB-A24: a declaration's initialiser in a static block runs once, at time 0,
+                // TB-A28: a declaration's initialiser in a static block runs once, at time 0,
                 // so `int unsigned n = 0;` here counted the polls of ALL halts together and a
                 // late halt gave up after one poll. The counter is now cleared on every halt.
                 int unsigned n;

@@ -21,7 +21,7 @@ make sdc_check
 ```
 
 **Pass:** five lines, `run_sdc_check: garuda_rtl.sdc loads clean at DIV1`, then DIV2, DIV4, DIV8, DIV16; exit 0.
-DIV1 is the new 500 MHz mode. This file did not load since 2026-11-16 (TOOL-A39) and was fixed without Genus,
+DIV1 is the new 500 MHz mode. This file did not load since 2026-11-16 (TOOL-A41) and was fixed without Genus,
 so a failure here is likely and expected to be small (an object name).
 **Send back:** the terminal output; on a failure, `sim/sdc_check/div<N>/read_sdc.log` and
 `sim/sdc_check/div<N>/intent_findings.txt` of each failing ratio.

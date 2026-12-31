@@ -117,5 +117,15 @@ if BY_TYPE:
             .replace(f"python3 tools/cov/gen_imc_exclusions.py {blk}", f"python3 tools/cov/gen_imc_exclusions.py {blk} --type")
             .replace(f"flow/cov/{blk}_report.tcl maps that top onto the simulation's instance path.",
                      "applied with `report -type` (flow/cov/core_g5_merge.tcl).") for l in out]
-open(p, "w").write("\n".join(out) + "\n")
+text = "\n".join(out) + "\n"
+if "--check" in sys.argv[2:]:
+    # the committed file must be what its waivers and today's RTL give: four of them had
+    # drifted for weeks because nothing ran IMC on those blocks (2026-12-24)
+    have = open(p).read() if os.path.exists(p) else ""
+    if have != text:
+        sys.exit(f"{os.path.relpath(p, ROOT)}: STALE, rerun python3 tools/cov/gen_imc_exclusions.py {blk}"
+                 + (" --type" if BY_TYPE else ""))
+    print(f"{os.path.relpath(p, ROOT)}: up to date")
+    sys.exit(0)
+open(p, "w").write(text)
 print(f"{os.path.relpath(p, ROOT)}: {n} toggle exclusion(s), {len(skipped)} tool waiver(s) not exported")
