@@ -128,8 +128,14 @@ elif [ -n "$FROM" ]; then
     fi
 else
     # the hardened memory blocks first (BLOCKS), then the core up to CTS
+    # ORFS_SETUP_MARGIN (ps, optional, PD-23): SETUP_SLACK_MARGIN for ORFS's own CTS and
+    # global-route repair_timing only, so their hold buffers keep that much setup (ORFS
+    # default 0). Placement first without it, so floorplan/resize repair is unchanged.
     to_cts() { orfs_make NUM_CORES="$CORES" build_macros > "$PD_LOGS/run_pnr_cts.log" 2>&1 \
-               && orfs_make NUM_CORES="$CORES" cts >> "$PD_LOGS/run_pnr_cts.log" 2>&1; }
+               && { [ -z "${ORFS_SETUP_MARGIN:-}" ] \
+                    || orfs_make NUM_CORES="$CORES" place >> "$PD_LOGS/run_pnr_cts.log" 2>&1; } \
+               && orfs_make NUM_CORES="$CORES" ${ORFS_SETUP_MARGIN:+SETUP_SLACK_MARGIN=$ORFS_SETUP_MARGIN} cts \
+                    >> "$PD_LOGS/run_pnr_cts.log" 2>&1; }
     step "ORFS synth..cts (log run_pnr_cts.log)" to_cts \
         || { say "ORFS failed before CTS: $PD_LOGS/run_pnr_cts.log"; exit 1; }
 fi
@@ -189,7 +195,7 @@ finish() {   # finish <cores>: 0 = done, 1 = failed, 3 = stopped by the guard
     # prerequisites' dates (pnr_r15: finish redid 2_floorplan..4_cts after the hold ECO)
     local keep=() f
     for f in "$PD_RESULTS"/[1-4]_*; do [ -f "$f" ] && keep+=(-o "$f"); done
-    setsid bash -c 'orfs_make "$@"' _ "${keep[@]}" NUM_CORES="$nc" finish \
+    setsid bash -c 'orfs_make "$@"' _ "${keep[@]}" NUM_CORES="$nc" ${ORFS_SETUP_MARGIN:+SETUP_SLACK_MARGIN=$ORFS_SETUP_MARGIN} finish \
         > "$PD_LOGS/run_pnr_finish_nc$nc.log" 2>&1 &
     p=$!
     while kill -0 "$p" 2> /dev/null; do

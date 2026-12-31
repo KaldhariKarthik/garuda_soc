@@ -14,6 +14,8 @@
 #   mm hold:     buffers a path only while 40 ps of setup is left (-setup_margin; pnr_r17:
 #                the default 0 put ~500 ps of hold buffers on the DSRAM -> u_memwb read path,
 #                -5.8 ps at div1_WC after CTS, PD-23); what it leaves goes to the hold ECO
+#   ORFS CTS and global-route repair: SETUP_SLACK_MARGIN 40 ps (ORFS_SETUP_MARGIN; pnr_r17:
+#                ORFS's CTS hold repair put 7 of those buffers there, ~2,800 in all, at 0)
 # Any variable can be overridden from the environment.
 # =============================================================================
 set -uo pipefail
@@ -28,4 +30,5 @@ export HECO_SETUP_MARGIN=${HECO_SETUP_MARGIN:-40}
 export HECO_SETUP_RESERVE=${HECO_SETUP_RESERVE:-25}
 export HECO_D_SETUP=${HECO_D_SETUP:-40}
 export MMHOLD_SETUP_MARGIN=${MMHOLD_SETUP_MARGIN:-40}
+export ORFS_SETUP_MARGIN=${ORFS_SETUP_MARGIN:-40}
 exec "$here/run_pnr.sh" "$@"
