@@ -18,6 +18,7 @@ PASSED=()
 cat > $D/tb_ahb2apb_tb_ahb2apb_filelist_ahb2apb_f.f <<'EOF'
 rtl/common/garuda_pkg.sv
 rtl/clk_div/clk_div.sv
+rtl/clk_div/pclk_gate.sv
 rtl/clk_div/clk_div_sva.sv
 rtl/ahb2apb/ahb2apb_fabric.sv
 rtl/ahb2apb/apb_phase_fsm.sv
@@ -41,6 +42,7 @@ fi
 cat > $D/tb_apb_probe_tb_ahb2apb_filelist_apb_probe_f.f <<'EOF'
 rtl/common/garuda_pkg.sv
 rtl/clk_div/clk_div.sv
+rtl/clk_div/pclk_gate.sv
 rtl/clk_div/clk_div_sva.sv
 rtl/ahb2apb/ahb2apb_fabric.sv
 rtl/ahb2apb/apb_phase_fsm.sv
@@ -62,6 +64,7 @@ fi
 cat > $D/tb_apb_env_tb_ahb2apb_env_filelist_apb_env_f.f <<'EOF'
 rtl/common/garuda_pkg.sv
 rtl/clk_div/clk_div.sv
+rtl/clk_div/pclk_gate.sv
 rtl/clk_div/clk_div_sva.sv
 rtl/ahb2apb/ahb2apb_fabric.sv
 rtl/ahb2apb/apb_phase_fsm.sv

@@ -14,6 +14,9 @@
 #include "garuda_map.h"
 
 #define SPIM(off)   (*(volatile uint32_t *)(uintptr_t)(GARUDA_APB_BASE_SPI_MASTER + (off)))
+#define RST(off)    (*(volatile uint32_t *)(uintptr_t)(GARUDA_APB_BASE_RESET_CTRL + (off)))
+#define RSTCTL_FAST   (1u << 10)
+#define CLKSTAT_FASTA (1u << 3)
 
 #define SPIM_STATUS 0x000u
 #define SPIM_CLKDIV 0x004u
@@ -33,7 +36,12 @@
 
 void spim_init(void)
 {
-    SPIM(SPIM_CLKDIV) = 3u;             /* SCLK = pclk/8 = 15.6 MHz ([N-6.2]) */
+    /* SCLK = pclk / (2 * (CLKDIV + 1)) = 15.6 MHz ([N-6.2]): CLKDIV 3 at pclk 125 MHz,
+     * 7 at pclk 250 MHz. FAST is reset only by the external pin, so after a software,
+     * watchdog or debugger reset from a FAST program this ROM runs at pclk 250 MHz
+     * (hclk500 FW-1, 2026-12-30: 31 MHz on the 20 MHz flash before). FAST requested or
+     * active -> the slower setting, so a ratio still moving never overclocks the flash. */
+    SPIM(SPIM_CLKDIV) = ((RST(0x04) & RSTCTL_FAST) || (RST(0x08) & CLKSTAT_FASTA)) ? 7u : 3u;
     SPIM(SPIM_SPIDUM) = 0u;             /* command 0x03 has no dummy cycles   */
 
     while (RX_WORDS(SPIM(SPIM_STATUS))) /* drop anything left in the RX FIFO  */

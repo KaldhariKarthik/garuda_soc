@@ -32,10 +32,11 @@ export GARUDA_ROOT ?= /home/aneesh/garuda_soc
 # simulations and scripts/run_synth.sh use (scripts/expand_filelist.py), so
 # synthesis cannot drift from the simulated source list. Plus one PD-only
 # file: black-box declarations of the named memory macros (P3).
-# The core clock gate: the library-ICG build of core_clk_gate replaces the
-# behavioural one (F4: file selection, no `ifdef in the RTL).
-export VERILOG_FILES = $(shell cd $(GARUDA_ROOT) && python3 scripts/expand_filelist.py rtl/soc/filelist_chip.f | grep -v '^rtl/core/core_clk_gate.sv$$' | sed 's|^|$(GARUDA_ROOT)/|') \
-                       $(GARUDA_ROOT)/flow/pd/asap7/core_clk_gate_icg.sv
+# The core clock gate and the pclk gate (hclk500 A): the library-ICG builds
+# replace the behavioural ones (F4: file selection, no `ifdef in the RTL).
+export VERILOG_FILES = $(shell cd $(GARUDA_ROOT) && python3 scripts/expand_filelist.py rtl/soc/filelist_chip.f | grep -v -e '^rtl/core/core_clk_gate.sv$$' -e '^rtl/clk_div/pclk_gate.sv$$' | sed 's|^|$(GARUDA_ROOT)/|') \
+                       $(GARUDA_ROOT)/flow/pd/asap7/core_clk_gate_icg.sv \
+                       $(GARUDA_ROOT)/flow/pd/asap7/pclk_gate_icg.sv
 # Memory macros: with BLOCKS set (default), ORFS hardens the PD-only mock models
 # (flow/pd/asap7/mock/) into LEF + liberty and reads them as black boxes. With
 # BLOCKS empty (e.g. `make ... BLOCKS=`), the stub declarations stand in.
@@ -65,7 +66,12 @@ export VERILOG_DEFINES = $(shell cd $(GARUDA_ROOT) && python3 scripts/expand_fil
 # PRIMARY scenario, DIV2. The other DIVSEL modes are checked by separate STA
 # runs on the routed database (flow/constraints/asap7/garuda_div{4,8,16}.sdc).
 # PD_SDC_DIR (pd_env.sh) selects another constraint set, e.g. hclk500/ for experiments
-export SDC_FILE = $(or $(PD_SDC_DIR),$(GARUDA_ROOT)/flow/constraints/asap7)/garuda_div2.sdc
+# hclk500 (2026-12-16): the flow optimises the FAST mode (DIV1, hclk 500 MHz); main optimises DIV2.
+# hclk500 (2026-12-16): RVT primary plus LVT, which synthesis and the resizer may use
+# (cts_lvt16/17: SS at FAST -486 to -133 ps; leakage 2.1 to 2.4 times, under 0.3 % of the total at
+# TT; HCLK500 log 5.12). main stays RVT only.
+export ASAP7_USE_VT ?= RVT LVT
+export SDC_FILE = $(or $(PD_SDC_DIR),$(GARUDA_ROOT)/flow/constraints/asap7)/garuda_div1.sdc
 
 # Floorplan (EXPLORATORY; approved 2026-10-13: 320 x 300 um start, up to
 # 380 x 340 um if channels, the power grid or congestion need it; every

@@ -72,6 +72,26 @@ $(BUILD)/t_chip_%.elf: chip/t_chip_%.c chip/crt0_chip.S $(wildcard chip/*.h) chi
 $(BUILD)/t_chip_%.hex: $(BUILD)/t_chip_%.bin
 	python3 ../tools/elf2hex.py $< $@ --base 0x00000000
 
+# V1 (hclk500): the same chip programs built with -DCHIP_FAST into build/fast/.
+# crt0_chip.S then sets RSTCTL.FAST and waits for CLKSTAT.FASTACT before main,
+# so each program runs at hclk 500 MHz / pclk 250 MHz. The DIV2 images above are
+# unchanged. Suite: tb/soc/run/chip_fast.toml.
+FAST     = $(BUILD)/fast
+CHIP_FAST_ALL = $(FAST)/flash.hex $(addprefix $(FAST)/,$(addsuffix .hex,$(CHIPTESTS)))
+.PHONY: chip_fast
+chip_fast: $(BUILD)/bootrom.hex $(CHIP_FAST_ALL)
+.PRECIOUS: $(FAST)/%.elf $(FAST)/%.bin
+$(FAST):
+	mkdir -p $@
+$(FAST)/t_chip_%.elf: chip/t_chip_%.c chip/crt0_chip.S $(wildcard chip/*.h) chip/link_chip.ld common/garuda_map.h | $(FAST)
+	$(CC) $(CFLAGS) $(CHIPFLAGS) -DCHIP_FAST -T chip/link_chip.ld -no-pie -static \
+	    chip/crt0_chip.S $< -o $@
+$(FAST)/t_chip_%.hex: $(FAST)/t_chip_%.bin
+	python3 ../tools/elf2hex.py $< $@ --base 0x00000000
+$(FAST)/flash.hex: $(FAST)/t_chip_flash.bin | $(FAST)
+	python3 ../tools/mkbootimg.py $< $@ --entry 0x0 --size 69632 \
+	    --bin $(FAST)/flash.bin
+
 # The SPI flash image: a boot header plus t_chip_flash, byte per line for the
 # flash model's backing store. This is the only image the chip loads itself.
 # --entry 0 because link_chip.ld places .text.init (_start) first in ISRAM.

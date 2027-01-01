@@ -5,6 +5,7 @@
 # mepc to resume at (interrupts: unchanged; exceptions: the test decides).
 # lla, never la (PIC toolchain - see sw/common/crt0.S).
 # =============================================================================
+#include "garuda_map.h"
     .section .text.init, "ax"
     .global _start
 _start:
@@ -26,7 +27,33 @@ _start:
     sw      zero, 0(t0)
     addi    t0, t0, 4
     j       3b
-4:  call    main
+4:
+#ifdef CHIP_FAST
+    # V1 (hclk500): the FAST build of a chip program. RSTCTL[10] FAST = 1 gives
+    # hclk = refclk (500 MHz) and pclk = 250 MHz; wait for CLKSTAT[3] FASTACT
+    # before main, so every program runs whole at ratio 1. Read-modify-write:
+    # DIVSEL and the other RSTCTL fields keep their values.
+    # FAST doubles pclk, so first keep the SPI master's SCLK where the Boot ROM put
+    # it (CLKDIV 3 = 15.6 MHz at pclk 125 MHz): SCLK = pclk / (2 * (CLKDIV + 1)),
+    # so CLKDIV becomes 2 * CLKDIV + 1 (3 -> 7). Any firmware that sets FAST must do
+    # the same. CLKDIV 0 is the reset value (the SPI master not set up): left alone.
+    li      t0, GARUDA_APB_BASE_SPI_MASTER
+    lw      t1, 4(t0)               # SPIM CLKDIV
+    beqz    t1, 9f
+    slli    t1, t1, 1
+    addi    t1, t1, 1
+    sw      t1, 4(t0)
+9:
+    li      t0, GARUDA_APB_BASE_RESET_CTRL
+    lw      t1, 4(t0)               # RSTCTL
+    li      t2, 1 << 10             # FAST
+    or      t1, t1, t2
+    sw      t1, 4(t0)
+8:  lw      t1, 8(t0)               # CLKSTAT
+    andi    t1, t1, 1 << 3          # FASTACT
+    beqz    t1, 8b
+#endif
+    call    main
     beqz    a0, 5f
     slli    a0, a0, 1
     ori     a0, a0, 1

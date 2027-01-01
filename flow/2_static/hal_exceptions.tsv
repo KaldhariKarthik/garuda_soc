@@ -4,8 +4,8 @@
 # `text` is the signal or port name from HAL's message, so a row covers that line in every
 # instance of its module and nothing else. A row that matches no finding fails the gate.
 # Each class is a structure the chip must have:
-# class CLOCK_GEN: clk_div makes aon/hclk/pclk from refclk: toggle flops, a glitch-free select moved on the falling edge, pclk as a blocking toggle (SIM-1); GARUDA-CLKRST-SPEC-001 5.1, 7.1, 7.6; timed by the SDC generated clocks
-# class ICG: the core clock gate (CORE [N-7.27]): an enable latch open while hclk is low and an AND; a library ICG cell replaces it at synthesis (flow/pd/asap7/core_clk_gate_icg.sv); the one latch of the chip
+# class CLOCK_GEN: clk_div makes aon/hclk/pclk from refclk: toggle flops, a glitch-free select moved on the falling edge, aon_clk as a blocking toggle (SIM-1; pclk_q until hclk500 A); rows re-pointed to the hclk500 lines by hand on 2026-12-30, HAL not yet rerun; GARUDA-CLKRST-SPEC-001 5.1, 7.1, 7.6; timed by the SDC generated clocks
+# class ICG: the core clock gate (CORE [N-7.27]): an enable latch open while hclk is low and an AND; a library ICG cell replaces it at synthesis (flow/pd/asap7/core_clk_gate_icg.sv); one of the two latches of the chip; hclk500 A added pclk_gate (rtl/clk_div/pclk_gate.sv, library ICG flow/pd/asap7/pclk_gate_icg.sv), the same structure
 # class JTAG_STD: IEEE 1149.1 TAP: TDO and its enable change on the falling edge of TCK, TCK is a second master clock crossing to hclk through dmi_cdc (CDC run)
 # class PAD_RING: the chip top's bidirectional pins (I2C open drain, GPIO, SPI slave MISO, JTAG TDO): tri-state drivers at the pins, replaced by pad cells (rtl/tech, plan 3.8); checked by chip_pads_sva
 # class RESET_GEN: reset_ctrl and core_rst_sync generate every reset: synchroniser first stages take a constant 1, request flops drive asynchronous resets (active high where the request is), the cause register samples the request (CLKRST spec 7.2 to 7.6, D-14, D-36); RDC by JasperGold
@@ -118,11 +118,10 @@ LOGNEG	rtl/third_party/pulp/apb_uart_sv/src/uart_interrupt.sv:85	Bit-wise negati
 POIASG	rtl/spi_slave/garuda_spis_top.sv:130	The result of addition operation may lea	COUNTER_WRAP
 POIASG	rtl/spi_slave/garuda_spis_top.sv:133	The result of addition operation may lea	COUNTER_WRAP
 POIASG	rtl/spi_slave/garuda_spis_core.sv:136	The result of addition operation may lea	COUNTER_WRAP
-BLKSQB	rtl/clk_div/clk_div.sv:154	Blocking assignment encountered in a seq	CLOCK_GEN
-BLKSQB	rtl/clk_div/clk_div.sv:156	Blocking assignment encountered in a seq	CLOCK_GEN
-RDBFAS	rtl/clk_div/clk_div.sv:156	pclk_q	CLOCK_GEN
-REVROP	rtl/clk_div/clk_div.sv:174	pclk_q	CLOCK_GEN
-USEPRT	rtl/reset_ctrl/reset_ctrl_apb.sv:34	pwdata_i	APB_REG_MAP
+BLKSQB	rtl/clk_div/clk_div.sv:110	Blocking assignment encountered in a seq	CLOCK_GEN
+BLKSQB	rtl/clk_div/clk_div.sv:112	Blocking assignment encountered in a seq	CLOCK_GEN
+RDBFAS	rtl/clk_div/clk_div.sv:112	aon_clk	CLOCK_GEN
+USEPRT	rtl/reset_ctrl/reset_ctrl_apb.sv:56	pwdata_i	APB_REG_MAP
 UNCONN	rtl/spi_master/garuda_spim_top.sv:162	PREADY	VENDOR_PORT
 UNCONN	rtl/spi_master/garuda_spim_top.sv:162	PSLVERR	VENDOR_PORT
 UNCONN	rtl/spi_master/garuda_spim_top.sv:162	spi_csn2	VENDOR_PORT
@@ -274,6 +273,8 @@ POIASG	rtl/pwm/garuda_pwm_core.sv:86	The result of addition operation may lea	CO
 POIASG	rtl/pwm/garuda_pwm_core.sv:102	The result of addition operation may lea	COUNTER_WRAP
 BLKSQB	rtl/core/core_clk_gate.sv:34	Blocking assignment encountered in a seq	ICG
 REVROP	rtl/core/core_clk_gate.sv:37	en_l	ICG
+BLKSQB	rtl/clk_div/pclk_gate.sv:26	Blocking assignment encountered in a seq	ICG
+REVROP	rtl/clk_div/pclk_gate.sv:29	en_l	ICG
 USEPRT	rtl/core/imm_gen.sv:19	instr_i	DECODE_FIELD
 LMULOP	rtl/core/mul32.sv:57	64	DATAPATH
 USEPRT	rtl/dsu/dsu_decoder.sv:12	instr[15]	DECODE_FIELD
@@ -292,10 +293,10 @@ USEPRT	rtl/ahb2apb/ahb2apb_bridge.sv:66	haddr_i	DECODE_FIELD
 USEPRT	rtl/ahb2apb/ahb2apb_bridge.sv:67	htrans_i[0]	DECODE_FIELD
 USEPAR	rtl/include/soc_map_pkg.sv:22	ID_SOFTWARE	CHECKER_USE
 USEPAR	rtl/mem/sram_wrapper.sv:32	INIT_FILE	MEMORY_ARRAY
-CLKOUT	rtl/clk_div/clk_div.sv:94	clk_div	CLOCK_GEN
-CLKOUT	rtl/clk_div/clk_div.sv:111	clk_div	CLOCK_GEN
-CLKOUT	rtl/clk_div/clk_div.sv:124	clk_div	CLOCK_GEN
-EDGMIX	rtl/clk_div/clk_div.sv:94	aon_clk	CLOCK_GEN
+CLKOUT	rtl/clk_div/clk_div.sv:131	clk_div	CLOCK_GEN
+CLKOUT	rtl/clk_div/clk_div.sv:156	clk_div	CLOCK_GEN
+CLKOUT	rtl/clk_div/clk_div.sv:177	clk_div	CLOCK_GEN
+EDGMIX	rtl/clk_div/clk_div.sv:131	aon_clk	CLOCK_GEN
 MULNBA	rtl/third_party/pulp/apb_spi_master/src/spim_apb_if.sv:113	spim_apb_if	VENDOR_ASSIGN
 MULNBA	rtl/third_party/pulp/apb_spi_master/src/spim_apb_if.sv:114	spim_apb_if	VENDOR_ASSIGN
 MULNBA	rtl/third_party/pulp/apb_spi_master/src/spim_apb_if.sv:115	spim_apb_if	VENDOR_ASSIGN
@@ -332,28 +333,29 @@ TSBINF	rtl/soc/garuda_chip_top.sv:132	gpio1	PAD_RING
 SLNOTP	rtl/soc/garuda_chip_top.sv:132	garuda_chip_top.gpio1	PAD_RING
 TSBINF	rtl/soc/garuda_chip_top.sv:133	spis_miso	PAD_RING
 SLNOTP	rtl/soc/garuda_chip_top.sv:133	garuda_chip_top.spis_miso	PAD_RING
-MCKDMN	rtl/soc/garuda_chip_core.sv:101	u_clk_div	CLOCK_GEN
-MCKDMN	rtl/soc/garuda_chip_core.sv:128	u_reset_ctrl	CLOCK_GEN
-NEFLOP	rtl/clk_div/clk_div.sv:128	sel_act_q	CLOCK_GEN
-CLKINP	rtl/clk_div/clk_div.sv:156	u_clk_div	CLOCK_GEN
-GTDCLK	rtl/clk_div/clk_div.sv:156	hclk_mux	CLOCK_GEN
-DFDRVS	rtl/reset_ctrl/reset_ctrl.sv:119	cnt_q	RESET_VALUE
-DFDRVS	rtl/reset_ctrl/reset_ctrl.sv:162	reason_q	RESET_VALUE
-FFCSTD	rtl/reset_ctrl/reset_ctrl.sv:111	ext_sync_q[0]	RESET_GEN
-RSTDAT	rtl/reset_ctrl/reset_ctrl.sv:174	garuda_chip_top.u_core.u_reset_ctrl.sys_req_q	RESET_GEN
-ASNRST	rtl/reset_ctrl/reset_ctrl.sv:194	garuda_chip_top.u_core.u_reset_ctrl.hrst_q	RESET_GEN
-RSTINP	rtl/reset_ctrl/reset_ctrl.sv:194	u_reset_ctrl	RESET_GEN
-FFCSTD	rtl/reset_ctrl/reset_ctrl.sv:194	hrst_q[0]	RESET_GEN
-ASNRST	rtl/reset_ctrl/reset_ctrl.sv:208	garuda_chip_top.u_core.u_reset_ctrl.dm_q	RESET_GEN
-RSTINP	rtl/reset_ctrl/reset_ctrl.sv:208	u_reset_ctrl	RESET_GEN
-FFCSTD	rtl/reset_ctrl/reset_ctrl.sv:208	dm_q[0]	RESET_GEN
-FFCSTD	rtl/reset_ctrl/reset_ctrl.sv:215	exth_q[0]	RESET_GEN
-ASNRST	rtl/reset_ctrl/reset_ctrl.sv:225	garuda_chip_top.u_core.u_reset_ctrl.prst_q	RESET_GEN
-RSTDAT	rtl/reset_ctrl/reset_ctrl.sv:225	garuda_chip_top.u_core.u_reset_ctrl.hrst_q[1]	RESET_GEN
-FFCSTD	rtl/reset_ctrl/reset_ctrl.sv:232	extp_q[0]	RESET_GEN
+MCKDMN	rtl/soc/garuda_chip_core.sv:102	u_clk_div	CLOCK_GEN
+MCKDMN	rtl/soc/garuda_chip_core.sv:132	u_reset_ctrl	CLOCK_GEN
+NEFLOP	rtl/clk_div/clk_div.sv:181	sel_act_q	CLOCK_GEN
+CLKINP	rtl/clk_div/clk_div.sv:247	u_clk_div	CLOCK_GEN
+GTDCLK	rtl/clk_div/clk_div.sv:247	hclk_mux	CLOCK_GEN
+DFDRVS	rtl/reset_ctrl/reset_ctrl.sv:160	cnt_q	RESET_VALUE
+DFDRVS	rtl/reset_ctrl/reset_ctrl.sv:204	cause_q	RESET_VALUE
+DFDRVS	rtl/reset_ctrl/reset_ctrl_apb.sv:126	reason_q	RESET_VALUE
+FFCSTD	rtl/reset_ctrl/reset_ctrl.sv:133	ext_sync_q[0]	RESET_GEN
+RSTDAT	rtl/reset_ctrl/reset_ctrl.sv:209	garuda_chip_top.u_core.u_reset_ctrl.sys_req_q	RESET_GEN
+ASNRST	rtl/reset_ctrl/reset_ctrl.sv:224	garuda_chip_top.u_core.u_reset_ctrl.hrst_q	RESET_GEN
+RSTINP	rtl/reset_ctrl/reset_ctrl.sv:224	u_reset_ctrl	RESET_GEN
+FFCSTD	rtl/reset_ctrl/reset_ctrl.sv:224	hrst_q[0]	RESET_GEN
+ASNRST	rtl/reset_ctrl/reset_ctrl.sv:238	garuda_chip_top.u_core.u_reset_ctrl.dm_q	RESET_GEN
+RSTINP	rtl/reset_ctrl/reset_ctrl.sv:238	u_reset_ctrl	RESET_GEN
+FFCSTD	rtl/reset_ctrl/reset_ctrl.sv:238	dm_q[0]	RESET_GEN
+FFCSTD	rtl/reset_ctrl/reset_ctrl.sv:245	exth_q[0]	RESET_GEN
+ASNRST	rtl/reset_ctrl/reset_ctrl.sv:255	garuda_chip_top.u_core.u_reset_ctrl.prst_q	RESET_GEN
+RSTDAT	rtl/reset_ctrl/reset_ctrl.sv:255	garuda_chip_top.u_core.u_reset_ctrl.hrst_q[1]	RESET_GEN
+FFCSTD	rtl/reset_ctrl/reset_ctrl.sv:262	extp_q[0]	RESET_GEN
 ASNRST	rtl/reset_ctrl/core_rst_sync.sv:33	garuda_chip_top.u_core.u_reset_ctrl.u_core_rst_sync.sync_q	RESET_GEN
-TIELOG	rtl/reset_ctrl/reset_ctrl_apb.sv:104	prdata_o	APB_REG_MAP
-TIELOG	rtl/reset_ctrl/reset_ctrl_apb.sv:114	pready_o	APB_REG_MAP
+TIELOG	rtl/reset_ctrl/reset_ctrl_apb.sv:233	prdata_o	APB_REG_MAP
+TIELOG	rtl/reset_ctrl/reset_ctrl_apb.sv:243	pready_o	APB_REG_MAP
 UNCONO	rtl/spi_master/garuda_spim_top.sv:162	PREADY	VENDOR_PORT
 UNCONO	rtl/spi_master/garuda_spim_top.sv:162	PSLVERR	VENDOR_PORT
 UNCONO	rtl/spi_master/garuda_spim_top.sv:162	spi_csn2	VENDOR_PORT
@@ -384,8 +386,8 @@ UNCONO	rtl/gpio/garuda_gpio_top.sv:90	PREADY	VENDOR_PORT
 UNCONO	rtl/gpio/garuda_gpio_top.sv:90	PSLVERR	VENDOR_PORT
 UNCONO	rtl/gpio/garuda_gpio_top.sv:90	gpio_in_sync	VENDOR_PORT
 UNCONO	rtl/gpio/garuda_gpio_top.sv:90	gpio_padcfg	VENDOR_PORT
-CLKINP	rtl/core/garuda_core_top.sv:329	u_core	ICG
-GTDCLK	rtl/core/garuda_core_top.sv:329	gclk	ICG
+CLKINP	rtl/core/garuda_core_top.sv:330	u_core	ICG
+GTDCLK	rtl/core/garuda_core_top.sv:330	gclk	ICG
 LENCPI	rtl/core/core_clk_gate.sv:34	garuda_chip_top.u_core.u_soc.u_core.u_cg.en_l	ICG
 DFDRVS	rtl/core/garuda_pc_gen.sv:32	fetch_pc_o	RESET_VALUE
 TIELOG	rtl/core/iport_master.sv:90	i_hsize_o	PROTOCOL_CONST
@@ -422,23 +424,23 @@ UNCONO	rtl/third_party/pulp/apb_uart_sv/src/apb_uart.sv:104	busy_o	VENDOR_PORT
 UNCONO	rtl/third_party/pulp/apb_uart_sv/src/apb_uart.sv:151	ready_o	VENDOR_PORT
 DFDRVS	rtl/third_party/pulp/apb_uart_sv/src/uart_interrupt.sv:37	iir_q	RESET_VALUE
 FFWNSR	rtl/spi_slave/garuda_spis_top.sv:140	fifo	MEMORY_ARRAY
-FRSTDF	rtl/reset_ctrl/reset_ctrl.sv:142	garuda_chip_top.u_core.u_reset_ctrl.u_core_rst_sync.core_clr	RESET_GEN
-FRSTDF	rtl/reset_ctrl/reset_ctrl.sv:232	garuda_chip_top.u_core.u_reset_ctrl.u_apb.ext_prst_n	RESET_GEN
-FRSTDF	rtl/reset_ctrl/reset_ctrl.sv:225	garuda_chip_top.u_core.g_spis.u_spis.preset_n	RESET_GEN
-FRSTDF	rtl/reset_ctrl/reset_ctrl.sv:140	garuda_chip_top.u_core.u_reset_ctrl.sys_req_q	RESET_GEN
-FRSTDF	rtl/reset_ctrl/reset_ctrl.sv:141	garuda_chip_top.u_core.u_reset_ctrl.dm_req_q	RESET_GEN
+FRSTDF	rtl/reset_ctrl/reset_ctrl.sv:183	garuda_chip_top.u_core.u_reset_ctrl.u_core_rst_sync.core_clr	RESET_GEN
+FRSTDF	rtl/reset_ctrl/reset_ctrl.sv:262	garuda_chip_top.u_core.u_reset_ctrl.u_apb.ext_prst_n	RESET_GEN
+FRSTDF	rtl/reset_ctrl/reset_ctrl.sv:255	garuda_chip_top.u_core.g_spis.u_spis.preset_n	RESET_GEN
+FRSTDF	rtl/reset_ctrl/reset_ctrl.sv:181	garuda_chip_top.u_core.u_reset_ctrl.sys_req_q	RESET_GEN
+FRSTDF	rtl/reset_ctrl/reset_ctrl.sv:182	garuda_chip_top.u_core.u_reset_ctrl.dm_req_q	RESET_GEN
 FRSTDF	rtl/i2c/garuda_i2c_top.sv:170	garuda_chip_top.u_core.u_i2c.u_byte.i2c_rst_n	SOFT_RESET
 RSTUCL	rtl/i2c/garuda_i2c_top.sv:170	garuda_chip_top.u_core.u_i2c.i2c_rst_q	SOFT_RESET
 FRSTDF	rtl/reset_ctrl/core_rst_sync.sv:33	garuda_chip_top.u_core.u_soc.u_core.core_rst_n	RESET_GEN
-FRSTDF	rtl/reset_ctrl/reset_ctrl.sv:208	garuda_chip_top.u_core.u_soc.u_debug.u_sba.dm_rst_n	RESET_GEN
-FRSTDF	rtl/reset_ctrl/reset_ctrl.sv:194	u_reset_ctrl.hrst_q[1]	RESET_GEN
-FRSTDF	rtl/reset_ctrl/reset_ctrl.sv:215	garuda_chip_top.u_core.u_soc.u_timers.u_wdt.ext_hrst_n	RESET_GEN
-CDFDAT	rtl/clk_div/clk_div.sv:128	refclk	CLOCK_GEN
-CDFDAT	rtl/clk_div/clk_div.sv:102	refclk	CLOCK_GEN
-CDFDAT	rtl/clk_div/clk_div.sv:101	refclk	CLOCK_GEN
-CLKUCL	rtl/clk_div/clk_div.sv:135	garuda_chip_top.u_core.u_clk_div.hclk_mux	CLOCK_GEN
+FRSTDF	rtl/reset_ctrl/reset_ctrl.sv:238	garuda_chip_top.u_core.u_soc.u_debug.u_sba.dm_rst_n	RESET_GEN
+FRSTDF	rtl/reset_ctrl/reset_ctrl.sv:224	u_reset_ctrl.hrst_q[1]	RESET_GEN
+FRSTDF	rtl/reset_ctrl/reset_ctrl.sv:245	garuda_chip_top.u_core.u_soc.u_timers.u_wdt.ext_hrst_n	RESET_GEN
+CDFDAT	rtl/clk_div/clk_div.sv:181	refclk	CLOCK_GEN
+CDFDAT	rtl/clk_div/clk_div.sv:139	refclk	CLOCK_GEN
+CDFDAT	rtl/clk_div/clk_div.sv:138	refclk	CLOCK_GEN
+CLKUCL	rtl/clk_div/clk_div.sv:188	garuda_chip_top.u_core.u_clk_div.hclk_mux	CLOCK_GEN
 CLKGNP	rtl/core/core_clk_gate.sv:21	core_clk_gate	ICG
-CLKGNP	rtl/clk_div/clk_div.sv:60	clk_div	CLOCK_GEN
+CLKGNP	rtl/clk_div/clk_div.sv:84	clk_div	CLOCK_GEN
 RSTGNP	rtl/reset_ctrl/core_rst_sync.sv:19	core_rst_sync	RESET_GEN
 RSTGNP	rtl/i2c/garuda_i2c_top.sv:32	garuda_i2c_top	SOFT_RESET
-RSTGNP	rtl/reset_ctrl/reset_ctrl.sv:46	reset_ctrl	RESET_GEN
+RSTGNP	rtl/reset_ctrl/reset_ctrl.sv:68	reset_ctrl	RESET_GEN

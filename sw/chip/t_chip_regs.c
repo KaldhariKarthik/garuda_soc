@@ -63,6 +63,14 @@ int main(void)
         if (r->flags & CR_NOREAD || !r->rstmask) continue;
         v = R(r->addr);
         n_checks++;
+#ifdef CHIP_FAST
+        /* V1: crt0 set RSTCTL.FAST before main */
+        if (r->addr == GARUDA_APB_BASE_RESET_CTRL + 0x04u) {
+            if ((v ^ (r->rst | (1u << 10))) & r->rstmask)
+                                                       return fail(1, i, v, r->rst | (1u << 10));
+            continue;
+        }
+#endif
         if ((v ^ r->rst) & r->rstmask)                 return fail(1, i, v, r->rst);
     }
     if (traps)                                         return 1999;

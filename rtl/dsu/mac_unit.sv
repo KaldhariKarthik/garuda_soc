@@ -42,8 +42,9 @@ module mac_unit
         .b_hi (b_hi)
     );
 
-    wire signed [WORD_W-1:0] product_a;
-    wire signed [WORD_W-1:0] product_b;
+    // hclk500 R6 (2026-12-16): the two products come as carry-save pairs
+    // (mult_16x16_cs), each pair = the sign-extended product modulo 2^49.
+    wire [ACC_W:0] pa_s, pa_c, pb_s, pb_c;
     // ERRATUM DSU-10 -- the $signed() casts that used to wrap these four
     // actuals are removed. They were semantic no-ops: mult_16x16 declares its
     // ports as "input wire signed [15:0]", and the signedness of a port
@@ -66,8 +67,8 @@ module mac_unit
     wire signed [HALF_W-1:0] b_lo_s = $signed(b_lo);
     wire signed [HALF_W-1:0] a_hi_s = $signed(a_hi);
     wire signed [HALF_W-1:0] b_hi_s = $signed(b_hi);
-    mult_16x16 u_mult_a (.a (a_lo_s), .b (b_lo_s), .p (product_a));
-    mult_16x16 u_mult_b (.a (a_hi_s), .b (b_hi_s), .p (product_b));
+    mult_16x16_cs #(.WIDTH(ACC_W + 1)) u_mult_a (.a (a_lo_s), .b (b_lo_s), .sum_o (pa_s), .carry_o (pa_c));
+    mult_16x16_cs #(.WIDTH(ACC_W + 1)) u_mult_b (.a (a_hi_s), .b (b_hi_s), .sum_o (pb_s), .carry_o (pb_c));
 
     // -----------------------------------------------------------------------
     // ERRATUM OVF-1 (Docs/guides/ORACLES.md; closes OPEN-9) -- overflow flag
@@ -89,25 +90,32 @@ module mac_unit
     // logic is added to stage 1; the CSA/Kogge-Stone structure is unchanged
     // apart from one bit of width.
     // -----------------------------------------------------------------------
-    // sign-extended to 49 bits by a size cast of the signed product
-    wire [ACC_W:0] pa_ext = $unsigned((ACC_W + 1)'(product_a));
-    wire [ACC_W:0] pb_ext = $unsigned((ACC_W + 1)'(product_b));
-
-    wire [ACC_W:0] pa_eff = pa_ext ^ {49{add_sub}};
-    wire [ACC_W:0] pb_eff = pb_ext ^ {49{add_sub}};
-    wire [ACC_W:0] sub_k
-        = {47'b00000000000000000000000000000000000000000000000, add_sub, 1'b0};
-
+    // hclk500 R6 (2026-12-16): no carry-propagate add in stage 1. The four
+    // carry-save rows of the two products (each pair = the sign-extended
+    // product modulo 2^49, mult_16x16_cs) are inverted for MACSUB and reduced
+    // with a constant to one pair. For a subtract, -(s + c) = ~s + ~c + 2 per
+    // product, so the constant is 4 * add_sub (it was 2 * add_sub for the two
+    // products as plain numbers). The pair csa1_sum + csa1_carry is still
+    // +-(product_a + product_b) modulo 2^49, which is all stage 2 and OVF-1
+    // rely on.
+    wire [ACC_W:0] msk  = {(ACC_W + 1){add_sub}};
+    wire [ACC_W:0] r0 = pa_s ^ msk;
+    wire [ACC_W:0] r1 = pa_c ^ msk;
+    wire [ACC_W:0] r2 = pb_s ^ msk;
+    wire [ACC_W:0] r3 = pb_c ^ msk;
+    wire [ACC_W:0] sub_k = {{(ACC_W - 2){1'b0}}, add_sub, 2'b00};
+    wire [ACC_W:0] k1_s, k1_c, k2_s, k2_c;
+    csa_3to2 #(.WIDTH(49)) u_csa1a (.a (r0),   .b (r1),   .c (r2),    .sum (k1_s), .carry (k1_c));
+    csa_3to2 #(.WIDTH(49)) u_csa1b (.a (r3),   .b (sub_k), .c (k1_s), .sum (k2_s), .carry (k2_c));
     wire [ACC_W:0] csa1_sum;
     wire [ACC_W:0] csa1_carry;
     csa_3to2 #(.WIDTH(49)) u_csa1 (
-        .a (pa_eff),
-        .b (pb_eff),
-        .c (sub_k),
+        .a (k1_c),
+        .b (k2_s),
+        .c (k2_c),
         .sum (csa1_sum),
         .carry (csa1_carry)
     );
-
     reg [ACC_W:0] sum_reg;
     reg [ACC_W:0] carry_reg;
 

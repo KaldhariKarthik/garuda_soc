@@ -1,0 +1,18 @@
+# hclk500 R7: rtl/clic/clic_select.sv equals the compare tree it replaced, for every input.
+# Run from the repository root: sby -f tb/clic/formal/clic_select_equiv.sby
+[options]
+mode prove
+
+[engines]
+smtbmc yices
+
+[script]
+plugin -i slang
+read_slang garuda_pkg.sv clic_select.sv clic_select_tree.sv clic_select_equiv.sv --top clic_select_equiv
+prep -top clic_select_equiv
+
+[files]
+rtl/common/garuda_pkg.sv
+rtl/clic/clic_select.sv
+tb/clic/formal/clic_select_tree.sv
+tb/clic/formal/clic_select_equiv.sv

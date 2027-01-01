@@ -63,6 +63,14 @@ module if_stage_top
     wire        fifo_empty;
     wire [PFB_OCC_W-1:0] fifo_occupancy;
     wire        fifo_rd_en = ~fifo_empty & ~stall_i & ~redirect_i;
+    // hclk500 R8 (2026-12-16): the I-port master uses the pop only to project
+    // the buffer occupancy for its next fetch decision (iport_master
+    // occ_after_pop -> room_for_new_fetch -> fetch_issue_o). fetch_issue_o is
+    // already 0 under a redirect (its own ~redirect_i term), so the projection
+    // need not wait for the redirect. Without the term, a branch resolving in
+    // EX no longer runs through the occupancy add and compare into fetch_pc
+    // (-81.6 ps at SS on synth_r14). fetch_issue_o is unchanged in every cycle.
+    wire        fifo_pop_est = ~fifo_empty & ~stall_i;
 
     // ------------------------------------------------------------------
     // 1. PC Generator
@@ -85,7 +93,7 @@ module if_stage_top
         .redirect_i    (redirect_i),
         .fetch_pc_i    (fetch_pc),
         .fifo_occupancy_i (fifo_occupancy),
-        .fifo_rd_en_i  (fifo_rd_en),
+        .fifo_rd_en_i  (fifo_pop_est),  // R8: occupancy projection only
         .stop_i        (fetch_stop_i),  // RDC-1: halt requested
         .pf_dis_i      (pf_dis_i),  // CORE-4: mgarudactl.PF_DIS
 

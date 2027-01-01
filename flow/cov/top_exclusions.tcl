@@ -4,7 +4,7 @@
 # list; do not edit by hand. Every line has its reason; cov_chart fails on a line that matches
 # nothing (IMC *W,NOMATCH).
 # =============================================================================
-# 378 read-data bits that the register map holds at 0, 110 tie-offs
+# 374 read-data bits that the register map holds at 0, 110 tie-offs
 exclude -type garuda_soc_top -toggle prdata_all\[12\] -comment "no register of APB window 0 (spis.rdl) can read 1 in bit 12"
 exclude -type garuda_soc_top -toggle prdata_all\[13\] -comment "no register of APB window 0 (spis.rdl) can read 1 in bit 13"
 exclude -type garuda_soc_top -toggle prdata_all\[14\] -comment "no register of APB window 0 (spis.rdl) can read 1 in bit 14"
@@ -84,7 +84,6 @@ exclude -type garuda_soc_top -toggle prdata_all\[287\] -comment "no register of 
 exclude -type garuda_soc_top -toggle prdata_all\[293\] -comment "no register of APB window 9 (crg.rdl) can read 1 in bit 5"
 exclude -type garuda_soc_top -toggle prdata_all\[294\] -comment "no register of APB window 9 (crg.rdl) can read 1 in bit 6"
 exclude -type garuda_soc_top -toggle prdata_all\[295\] -comment "no register of APB window 9 (crg.rdl) can read 1 in bit 7"
-exclude -type garuda_soc_top -toggle prdata_all\[298\] -comment "no register of APB window 9 (crg.rdl) can read 1 in bit 10"
 exclude -type garuda_soc_top -toggle prdata_all\[299\] -comment "no register of APB window 9 (crg.rdl) can read 1 in bit 11"
 exclude -type garuda_soc_top -toggle prdata_all\[300\] -comment "no register of APB window 9 (crg.rdl) can read 1 in bit 12"
 exclude -type garuda_soc_top -toggle prdata_all\[301\] -comment "no register of APB window 9 (crg.rdl) can read 1 in bit 13"
@@ -192,7 +191,6 @@ exclude -type garuda_soc_top -toggle apb_ext_prdata_i\[255\] -comment "no regist
 exclude -type garuda_soc_top -toggle apb_ext_prdata_i\[261\] -comment "no register of APB window 9 (crg.rdl) can read 1 in bit 5"
 exclude -type garuda_soc_top -toggle apb_ext_prdata_i\[262\] -comment "no register of APB window 9 (crg.rdl) can read 1 in bit 6"
 exclude -type garuda_soc_top -toggle apb_ext_prdata_i\[263\] -comment "no register of APB window 9 (crg.rdl) can read 1 in bit 7"
-exclude -type garuda_soc_top -toggle apb_ext_prdata_i\[266\] -comment "no register of APB window 9 (crg.rdl) can read 1 in bit 10"
 exclude -type garuda_soc_top -toggle apb_ext_prdata_i\[267\] -comment "no register of APB window 9 (crg.rdl) can read 1 in bit 11"
 exclude -type garuda_soc_top -toggle apb_ext_prdata_i\[268\] -comment "no register of APB window 9 (crg.rdl) can read 1 in bit 12"
 exclude -type garuda_soc_top -toggle apb_ext_prdata_i\[269\] -comment "no register of APB window 9 (crg.rdl) can read 1 in bit 13"
@@ -300,7 +298,6 @@ exclude -type garuda_chip_core -toggle ext_prdata\[255\] -comment "no register o
 exclude -type garuda_chip_core -toggle ext_prdata\[261\] -comment "no register of APB window 9 (crg.rdl) can read 1 in bit 5"
 exclude -type garuda_chip_core -toggle ext_prdata\[262\] -comment "no register of APB window 9 (crg.rdl) can read 1 in bit 6"
 exclude -type garuda_chip_core -toggle ext_prdata\[263\] -comment "no register of APB window 9 (crg.rdl) can read 1 in bit 7"
-exclude -type garuda_chip_core -toggle ext_prdata\[266\] -comment "no register of APB window 9 (crg.rdl) can read 1 in bit 10"
 exclude -type garuda_chip_core -toggle ext_prdata\[267\] -comment "no register of APB window 9 (crg.rdl) can read 1 in bit 11"
 exclude -type garuda_chip_core -toggle ext_prdata\[268\] -comment "no register of APB window 9 (crg.rdl) can read 1 in bit 12"
 exclude -type garuda_chip_core -toggle ext_prdata\[269\] -comment "no register of APB window 9 (crg.rdl) can read 1 in bit 13"
@@ -325,7 +322,6 @@ exclude -type garuda_chip_core -toggle ext_prdata\[287\] -comment "no register o
 exclude -type garuda_chip_core -toggle rst_prdata\[5\] -comment "no register of APB window 9 (crg.rdl) can read 1 in bit 5"
 exclude -type garuda_chip_core -toggle rst_prdata\[6\] -comment "no register of APB window 9 (crg.rdl) can read 1 in bit 6"
 exclude -type garuda_chip_core -toggle rst_prdata\[7\] -comment "no register of APB window 9 (crg.rdl) can read 1 in bit 7"
-exclude -type garuda_chip_core -toggle rst_prdata\[10\] -comment "no register of APB window 9 (crg.rdl) can read 1 in bit 10"
 exclude -type garuda_chip_core -toggle rst_prdata\[11\] -comment "no register of APB window 9 (crg.rdl) can read 1 in bit 11"
 exclude -type garuda_chip_core -toggle rst_prdata\[12\] -comment "no register of APB window 9 (crg.rdl) can read 1 in bit 12"
 exclude -type garuda_chip_core -toggle rst_prdata\[13\] -comment "no register of APB window 9 (crg.rdl) can read 1 in bit 13"

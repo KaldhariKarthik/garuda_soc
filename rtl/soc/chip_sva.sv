@@ -15,6 +15,7 @@
 module chip_sva (
     input wire        hclk, hreset_n, preset_n, core_rst_n, dm_rst_n, ext_rst_n,
     input wire [31:0] clic_src,
+    input wire [31:0] clic_in,  // IRQ-IN: what the CLIC sees (irq_src_q)
     input wire [5:0]  dma_complete, dma_error,
     input wire        wdt_warn,
     input wire        spim_irq, i2c_irq, gpio_irq, pwm_irq, spis_irq,
@@ -32,6 +33,14 @@ module chip_sva (
                             i2c_irq, spim_irq, spis_irq, dma_error, 1'b0, dma_complete, 1'b0};
     a_irq_map: assert property (@(posedge hclk) disable iff (!hreset_n) clic_src == spec_map )
         else $error("[SVA-FAIL] a_irq_map: CLIC input %h, the map says %h", clic_src, spec_map);
+
+    // ---- IRQ-IN (hclk500): the CLIC sees each source exactly one hclk cycle late. No
+    //      source is pending out of reset; a source held for a cycle reaches the CLIC.
+    a_irq_in_delay: assert property (@(posedge hclk) disable iff (!hreset_n) clic_in == $past(clic_src) )
+        else $error("[SVA-FAIL] a_irq_in_delay: CLIC input %h, the sources one cycle earlier %h", clic_in, $past(clic_src));
+    a_irq_in_reset: assert property (@(posedge hclk) $rose(hreset_n) |-> clic_in == '0 )
+        else $error("[SVA-FAIL] a_irq_in_reset: a source pending at the CLIC out of reset");
+    c_irq_in_set:   cover property (@(posedge hclk) disable iff (!hreset_n) clic_in != '0);
 
     // ---- the DMA channel map (DMA [N-6.4]): 0 SPI master (IMU), 1 I2C, 2 UART0, 3 UART1,
     //      4 SPI slave, 5 UART2 ------------------------------------------------------------------
@@ -58,7 +67,7 @@ endmodule
 bind garuda_chip_core chip_sva u_chip_sva (
     .hclk(hclk), .hreset_n(hreset_n), .preset_n(preset_n), .core_rst_n(core_rst_n), .dm_rst_n(dm_rst_n),
     .ext_rst_n(u_reset_ctrl.ext_rst_n),
-    .clic_src(u_soc.irq_src), .dma_complete(u_soc.dma_complete), .dma_error(u_soc.dma_error),
+    .clic_src(u_soc.irq_src), .clic_in(u_soc.irq_src_q), .dma_complete(u_soc.dma_complete), .dma_error(u_soc.dma_error),
     .wdt_warn(u_soc.wdt_warn),
     .spim_irq(spim_irq), .i2c_irq(i2c_irq), .gpio_irq(gpio_irq), .pwm_irq(pwm_irq), .spis_irq(spis_irq),
     .uart_irq(uart_irq),

@@ -14,7 +14,7 @@
 # timing), as a memory compiler's liberty would make them. (SRAM_BLACKBOX, used until then, made each array a
 # 32-bit register that reads 0, not a black box.)
 # Output: sim/genus_<top>/genus.log, check_design.rpt, latches.rpt
-# The only latch that may appear is the ICG latch inside core_clk_gate
+# The only latches that may appear are the ICG latches inside core_clk_gate and pclk_gate
 # (behavioural model of the library ICG cell - see that file's header).
 # =============================================================================
 set -u
@@ -69,7 +69,7 @@ grep -E "^GENUS_(LATCHES|CELLS|FLOPS)" "$OUT/stdout.log"
 #     sim/synth/garuda_sram_macros.lib, PD-1)
 #   multiply driven pins: only the four bidirectional pads (I2C SCL and SDA,
 #     the two GPIO), which a pad cell will replace
-#   latches: only the enable latch of the core's clock gate
+#   latches: only the enable latches of the two clock gates (core_clk_gate, pclk_gate)
 # -----------------------------------------------------------------------------
 bad=0
 note() { echo "  ** $*"; bad=1; }
@@ -89,8 +89,11 @@ else
     note "no check_design report"
 fi
 if [ -f "$OUT/latches.rpt" ]; then
-    ul=$(grep -v "u_core_u_cg_en_l_reg" "$OUT/latches.rpt")
-    [ -z "$ul" ] || { note "latches other than the clock gate's enable latch:"; echo "$ul" | head; }
+    # hclk500 A: pclk_gate is the second ICG (TB-A35). Its Genus name is assumed by analogy
+    # with the core's (not yet seen in a Genus run); if the run lists it under another name,
+    # that name goes here.
+    ul=$(grep -vE "u_core_u_cg_en_l_reg|u_pclk_gate_en_l_reg" "$OUT/latches.rpt")
+    [ -z "$ul" ] || { note "latches other than the two clock gates' enable latches:"; echo "$ul" | head; }
 else
     note "no latch report"
 fi

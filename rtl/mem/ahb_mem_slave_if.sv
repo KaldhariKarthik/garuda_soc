@@ -179,8 +179,13 @@ module ahb_mem_slave_if
     assign arr_ce_o    = rd_now | commit_wb | direct_wr;
     assign arr_we_o    = !rd_now && (commit_wb || direct_wr);
     assign arr_addr_o  = rd_now ? ap_word : (commit_wb ? wb_word : dp_word);
-    assign arr_be_o    = commit_wb ? wb_be   : dp_be;
-    assign arr_wdata_o = commit_wb ? wb_data : hwdata_i;
+    // be and wdata are selected by wb_v alone, not by commit_wb (hclk500 candidate D,
+    // 2026-12-27). They matter only when arr_we_o is 1, and then rd_now is 0, so
+    // commit_wb == wb_v and the value is the same. Keeping rd_now (decoded from the
+    // address phase, core -> interconnect) out of this select takes it off the 36 be and
+    // wdata bits; ce, we and addr still use rd_now.
+    assign arr_be_o    = wb_v ? wb_be   : dp_be;
+    assign arr_wdata_o = wb_v ? wb_data : hwdata_i;
 
     // =========================================================================
     // Read return with read-after-write bypass

@@ -120,7 +120,7 @@ int main(void)
 #define SPIM_R(off) PREG(GARUDA_APB_BASE_SPI_MASTER, (off))
         static const uint32_t word = 0xA55AC33Cu, faddr = 0x010F00u;
         uint32_t spin;
-        SPIM_R(0x004u) = 3u;                                   /* CLKDIV */
+        SPIM_R(0x004u) = SPIM_CLKDIV_VAL;                      /* CLKDIV (chip.h) */
         SPIM_R(0x014u) = 0u;                                   /* SPIDUM */
         /* WREN: an 8-bit command, nothing else */
         SPIM_R(0x008u) = 0x06u << 24;                          /* SPICMD */

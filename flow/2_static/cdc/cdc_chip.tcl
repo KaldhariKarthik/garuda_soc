@@ -7,9 +7,12 @@
 #   /home/install/JASPER/bin/jg -allow_unsupported_OS -cdc -batch -no_jges -proj sim/cdc_chip flow/2_static/cdc/cdc_chip.tcl
 #
 # Two primary clocks enter the chip: refclk (500 MHz; clk_div makes aon_clk,
-# hclk and pclk from it, one synchronous family) and tck (JTAG, asynchronous to
-# everything). The only intended asynchronous crossing is dmi_cdc, inside
-# block 12 (TRM section 2). Asynchronous input pins (UART rx, SPI slave,
+# hclk and pclk from it) and tck (JTAG, asynchronous to everything). The
+# intended asynchronous crossings are dmi_cdc, inside block 12 (TRM section 2),
+# and, since hclk500 B (2026-12-17), refclk/aon_clk <-> hclk/pclk: the clock
+# divider's DIVSEL/FAST synchronisers and the reset controller's request,
+# event-flag and CLKSTAT synchronisers (structural check on the netlist:
+# flow/2_static/cdc/aon_cdc_check.sh). Asynchronous input pins (UART rx, SPI slave,
 # I2C, GPIO, boot_sel, JTAG) are synchronised where they enter.
 # Results: sim/cdc_chip/reports/*.csv, summarised in flow/2_static/cdc/RESULTS.md.
 # =============================================================================
@@ -24,8 +27,9 @@ analyze -sv09 +define+SYNTHESIS +incdir+rtl/include +incdir+rtl/common {*}$INCS 
 elaborate -top garuda_chip_top
 
 # the two primary clocks, and the three clocks clk_div makes from refclk with
-# flops (the tool does not follow a clock through a flop by itself). The refclk
-# family is one synchronous group; tck is asynchronous to it.
+# flops (the tool does not follow a clock through a flop by itself). hclk500 B:
+# three asynchronous groups, refclk/aon_clk, hclk/pclk and tck, so the tool checks
+# the aon_clk synchronisers (they were inside one synchronous group until B).
 clock refclk
 clock tck
 # a clock must be an input or a stopat: cut the divider outputs and clock them
@@ -33,7 +37,7 @@ stopat -env {u_core.u_clk_div.aon_clk u_core.u_clk_div.hclk u_core.u_clk_div.pcl
 clock u_core.u_clk_div.aon_clk
 clock u_core.u_clk_div.hclk
 clock u_core.u_clk_div.pclk
-config_rtlds -clock -group -async {{refclk u_core.u_clk_div.aon_clk u_core.u_clk_div.hclk u_core.u_clk_div.pclk} {tck}}
+config_rtlds -clock -group -async {{refclk u_core.u_clk_div.aon_clk} {u_core.u_clk_div.hclk u_core.u_clk_div.pclk} {tck}}
 # ---- resets: only the pin is declared. reset_ctrl makes hreset_n, preset_n,
 # core_rst_n, dm_rst_n and ext_hrst_n from it with asynchronous assertion and a
 # two-flop release in each domain (flow/2_static/rdc_review.md); declaring those

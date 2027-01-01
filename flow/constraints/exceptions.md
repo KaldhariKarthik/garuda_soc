@@ -36,7 +36,7 @@ Pins of E3:
 
 | # | Finding | Where | Answer |
 |---|---|---|---|
-| A1 | Sequential data pins driven by a clock signal | `u_clk_div/t2_q_reg/d`, `t3_q_reg/d`, `t4_q_reg/d`, `pclk_q_reg/d`, `sel_act_q_reg[0]/sena`, `sel_act_q_reg[1]/sena` | This is what a ripple divider is: each toggle flop's data is the inverse of its own output, and that output is the next stage's clock. The select flops are enabled by "t2, t3 and t4 all low". The paths are timed as ordinary paths of the clock that launches them. The 500 MHz net reaches one flop only (CLKRST [N-7.19]) |
+| A1 | Sequential data pins driven by a clock signal | `u_clk_div/t2_q_reg/d`, `t3_q_reg/d`, `t4_q_reg/d`, `sel_act_q_reg[0]/sena`, `sel_act_q_reg[1]/sena`, `fast_act_q_reg/sena` (or `/d`) | This is what a ripple divider is: each toggle flop's data is the inverse of its own output, and that output is the next stage's clock. The select flops (DIVSEL and, since hclk500 R1, FAST) are enabled by "t2, t3 and t4 all low". `pclk_q_reg` no longer exists (hclk500 A: pclk is a clock gate). The paths are timed as ordinary paths of the clock that launches them. The 500 MHz net reaches one flop only (CLKRST [N-7.19]) |
 | A2 | Timing exceptions with no effect: path group `clk_t2`, `clk_t3` or `clk_t4` | the path groups of divider stages | In a mode where a stage is not hclk it clocks at most the next stage, or nothing, so its path group can be empty. At DIV16 none is empty |
 
 ## Budgets

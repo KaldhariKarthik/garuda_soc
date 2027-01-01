@@ -949,6 +949,27 @@ The RTL is unchanged (it is already this build). PHYS [N-2.5], the system YAML (
 **What it leaves open.** If the programme's pad frame counts supply pads in the 40, 30
 signal pins leave 10 supply pads, not the 12 PHYS §4 assumes. That is the PD mentor's
 pad-frame check (PHYS [N-2.4]); it is recorded, not assumed away.
+
+---
+
+## D-47 — hclk500 on ASAP7: what closed 500 MHz (pnr_r13m, then pnr_r16) and what was left out
+
+(Numbered D-44 on `hclk500` until the 2026-12-31 sync with `main`, which had taken D-44 for AHB-7.)
+
+**Decided 2026-12-27..30 (by Claude under the owner's instruction "just fix it ... get it working";
+the owner reviews; branch `hclk500` only, `main` is unchanged) · Raised by** PD-20, hclk500 log §5.20 to §5.23
+
+| Decision | Chosen | Not chosen, and why |
+|---|---|---|
+| SRAM `be`/`wdata` select | change D: select by the write-buffer valid `wb_v` (a flop), not `commit_wb` (late core logic) | the old select: put the core's address/commit path in series with the write-data mux, the worst SS family after A+B (§5.20). Proven by `a_write_value` and two planted defects (§5.21) |
+| Hold repair where the short and long legs meet at an SRAM pin | `hold_eco.tcl`: delay the short leg at the first pin after its start flop that has the SS setup room, ceil(need / 10 ps) buffers | `repair_timing -hold` at the endpoint (it delays both legs, so the long leg fails setup and the repair stops); a wait state or registered SRAM address (one cycle on every access) |
+| Hold targets | +25 ps, +45 ps on pclk endpoints | one target for all: pclk endpoints lose about 27 ps of FF hold between CTS and route (the ICG output tree moves more than hclk), so 25 left one at -2 ps (pnr_r13k) |
+| Slew and setup before hold | slew repair at 20 % margin, max fanout 24, max wire 120 um, then a +20 ps setup pass by upsizing and Vt swap only, then hold | slew after setup (pnr_r13j: undid the setup pass); no wire limit (an SRAM read-data wire and two 47/49-load buffers went over the slew limit after route) |
+| The last SS setup endpoint (pnr_r13l, -7.84 ps, `u_dma.u_apb.prdata_o[24]`) | two hold buffers removed by an ODB edit (`eco/pnr_r13m_unbuffer.tcl`); hold stays clean (FF worst +18.7 ps) | `remove_buffers` (refused them, RSZ-0026, 0 removed); a full rerun. `run_hclk500.sh` reserves 40 ps of setup per buffer instead of 30 so the ECO should not choose such pins; that recipe has not yet been run end to end |
+| Setup room of the hold ECO (pnr_r14, PD-21) | 25 ps of SS setup left after every chain (`HECO_SETUP_RESERVE`) and a +40 ps setup pass; pnr_r16 closes in one `run_hclk500.sh` command, so the manual edit of pnr_r13m above is no longer needed | removing buffers by hand on each run (not reproducible) |
+| CLIC register stage (candidate C) | not done | adds a cycle of interrupt latency, and interrupts are level-triggered with no acknowledge, so a handler could be entered twice; `clic_select` is already bit-serial (R7) and was not on the failing paths |
+| Scope of the result | ASAP7 with mock SRAMs, 150 ps uncertainty, no SI/OCV | a claim for 28 nm: the 28 nm library and SRAM compiler timing decide that; D and the ECO method carry over, the margins do not |
+
 ---
 
 ## Open — carried forward, not decided

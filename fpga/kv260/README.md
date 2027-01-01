@@ -33,8 +33,10 @@ Things that do NOT work here, by construction: flash boot (`t_chip_flash`,
 no SPI flash wired), and step 4 of `t_chip_periph` (needs an I2C slave at
 0x48 on J2.1/J2.2 — a TMP102 breakout works), and
 `t_chip_integ` (step 4 waits for a frame from the companion on the SPI-slave pins, which only
-`tb_chip` models; on the board SPIS is tied idle, FD-5, so it times out). Both fail the same way in
-the simulation of section 2.
+`tb_chip` models; on the board SPIS is tied idle, FD-5, so it times out), step 153 of `t_chip_cov`
+(the same SPI-slave companion frames), and step 82 of `t_chip_stress` (an I2C write to 0x48, which
+needs the slave). All fail the same way in the simulation of section 2; the other 10 chip programs
+and `t_fpga_hello` pass (2026-12-31, TB-A36).
 
 ## 0. Laptop prerequisites
 - Vivado (2022.1+, any edition that has the xck26 part), `python3`

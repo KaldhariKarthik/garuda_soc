@@ -35,11 +35,13 @@ module clk_div (
     input  wire       refclk,
     input  wire       ext_rst_n,
     input  wire [1:0] div_sel_i,
+    input  wire       fast_i,       // R1 DIV1: not built on the FPGA, reads back 0
     output wire       aon_clk,
     output wire       hclk,
     output wire       pclk,
     output wire       pclk_phase_o,
     output wire [1:0] div_act_o,
+    output wire       fast_act_o,
     output wire       div_busy_o
 );
     wire hclk_b, pclk_b;
@@ -77,6 +79,7 @@ module clk_div (
     assign pclk_phase_o = (tp == th);
     assign div_act_o    = div_sel_i;
     assign div_busy_o   = 1'b0;
+    assign fast_act_o   = 1'b0;
 endmodule
 
 `default_nettype wire

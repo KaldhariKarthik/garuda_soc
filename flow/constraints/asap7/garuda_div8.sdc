@@ -29,8 +29,8 @@ set_clock_uncertainty -setup 150 [get_clocks refclk] ;# PHYS 5.2: 0.15 ns
 #      each put aon_clk half a period (2000 ps) out of phase with hclk. That was
 #      pessimistic for setup but OPTIMISTIC by 2 ns for hold on hclk<->aon
 #      paths (Docs/logs/pd/PD_LOG_2026-10-13.md §7).
-#      aon_clk = t1 (D-14): reset_ctrl stretch/requests/RSTREASON, sel_req_q, and
-#      the negedge sel_act_q (clocked by the QN net directly).
+#      aon_clk = t1 (D-14): reset_ctrl stretch/requests/cause and their synchronisers,
+#      clk_div sel_s1..sel_req_q, and the negedge sel_act_q (clocked by the QN net directly).
 create_generated_clock -name aon_clk -source [get_ports refclk] -edges {3 5 7} \
     [get_pins {u_clk_div.aon_clk$_DFF_PN0_/QN}]
 create_generated_clock -name clk_t2 -source [get_ports refclk] -edges {5 9 13} \
@@ -48,10 +48,14 @@ set_case_analysis 0 [get_pins {u_clk_div.div_act_o?1?$_DFFE_NN0P_/QN}]
 create_generated_clock -name hclk -source [get_ports refclk] -edges {1 9 17} \
     [get_pins -of_objects [get_nets hclk] -filter "direction == output"]
 
-# ---- 4. pclk = hclk / 2: toggle u_clk_div.pclk_q on each hclk rise (resets to 1,
-#      so Q falls on the first hclk rise). Defined on QN, which rises on that edge.
-create_generated_clock -name pclk -source [get_ports refclk] -edges {1 17 33} \
-    [get_pins {u_clk_div.pclk$_DFF_PN1_/QN}]
+# ---- 4. pclk = every second hclk pulse, through the clock gate u_clk_div.u_pclk_gate
+#      (hclk500 A, 2026-12-17; was a toggle flop). Same rising edges and period as
+#      the toggle: rise on refclk edge 1, period 2 x hclk; high for one hclk high
+#      phase. Defined on the ICG's output pin: after synthesis the gate's output net
+#      takes the name of one of its loads (g_spis.u_spis.pclk in cts_lvt18), so
+#      "get_nets pclk" found nothing (2026-12-20); the instance keeps its name.
+create_generated_clock -name pclk -source [get_ports refclk] -edges {1 9 33} \
+    [get_pins {u_clk_div.u_pclk_gate.u_icg.latch/GCLK}]
 
 # ---- 4b. derived-clock uncertainty: ASSUMPTION, provisional. No project
 #      document gives one; the only stated value is refclk's 0.15 ns setup
@@ -73,10 +77,22 @@ set_timing_derate -late  -cell_delay 1.05
 set_timing_derate -early -net_delay  0.95
 set_timing_derate -late  -net_delay  1.05
 
-# aon_clk, clk_t2..t4, hclk, pclk and the core's gated clock (AND of hclk and
-# the core_clk_gate latch; gating check inferred by the tool) are ONE
-# synchronous family: no set_clock_groups, no false paths among them
-# (PHYS [N-5.7]). refclk reaches only t1_q, so it needs no group either.
+# hclk, pclk and the core's gated clock (AND of hclk and the core_clk_gate
+# latch; gating check inferred by the tool) are one synchronous family: no
+# set_clock_groups, no false paths among them (PHYS [N-5.7]).
+#
+# ---- 4d. aon_clk <-> hclk/pclk (hclk500 B, 2026-12-17). Until B these were
+# timed as synchronous and needed ~530 hold buffers per mode set (aon_clk sinks
+# ~300 ps, pclk sinks ~1,250 ps). Every crossing between refclk/aon_clk and
+# hclk/pclk now ends in a 2-flop synchroniser, a qualifier-gated load or the
+# asynchronous clear of a release synchroniser, proven on the netlist by
+# flow/2_static/cdc/aon_cdc_check.sh. As for tck (5. below): no hold check
+# across, setup BOUNDED at 2000 ps (one hclk period at FAST) on the data
+# path, so a long synchroniser input still shows in the reports.
+set_false_path -hold -from [get_clocks {refclk aon_clk}] -to [get_clocks {hclk pclk}]
+set_false_path -hold -from [get_clocks {hclk pclk}] -to [get_clocks {refclk aon_clk}]
+set_max_delay 2000 -ignore_clock_latency -from [get_clocks {refclk aon_clk}] -to [get_clocks {hclk pclk}]
+set_max_delay 2000 -ignore_clock_latency -from [get_clocks {hclk pclk}] -to [get_clocks {refclk aon_clk}]
 
 # ---- 5. JTAG: tck, asynchronous to the family above. NOT grouped away.
 create_clock -name tck -period 50000 [get_ports tck]

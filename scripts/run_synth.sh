@@ -142,6 +142,10 @@ done
 # so that any other latch still fails the run. Do not widen this into "ignore
 # latches": ERR-U3 once put 24 latches in this netlist, and synthesis was the
 # only thing in the whole flow that caught it.
+# hclk500 A (2026-12-17) added the second ICG, pclk_gate (pclk = hclk gated every
+# other cycle), allowed the same way by its source file (TB-A35: this gate was not
+# updated with A and failed every local_synth on hclk500 until 2026-12-30).
+ICG_SRC='rtl/core/core_clk_gate.sv|rtl/clk_div/pclk_gate.sv'
 LATCHFILE="$OUT/latches.txt"
 echo
 if [ ! -f "$LATCHFILE" ]; then
@@ -150,15 +154,15 @@ if [ ! -f "$LATCHFILE" ]; then
     exit 1
 fi
 LATCH_ALL=$(grep -c . "$LATCHFILE")
-# one src line per latch; the clock gate's latch is the only one allowed
+# one src line per latch; the clock gates' latches are the only ones allowed
 LATCH_SRC=$(grep -c "src=\"" "$OUT/latch_src.txt")
-LATCH_BAD=$(( LATCH_ALL - $(grep "src=\"" "$OUT/latch_src.txt" | grep -c "rtl/core/core_clk_gate.sv") ))
+LATCH_BAD=$(( LATCH_ALL - $(grep "src=\"" "$OUT/latch_src.txt" | grep -cE "$ICG_SRC") ))
 [ "$LATCH_SRC" -eq "$LATCH_ALL" ] || { echo "*** LATCH GATE: $LATCH_ALL latches but $LATCH_SRC source locations ***"; exit 1; }
 echo "Latches: $LATCH_ALL total, $LATCH_BAD unexpected"
-echo "  (core_clk_gate's ICG enable latch is expected and allowed by name)"
+echo "  (the ICG enable latches of core_clk_gate and pclk_gate are expected and allowed by name)"
 if [ "$LATCH_BAD" -gt 0 ]; then
     echo "*** UNEXPECTED LATCHES INFERRED -- investigate before anything else ***"
-    grep -v "core_clk_gate" "$LATCHFILE" | head -20
+    grep -B1 "src=" "$OUT/latch_src.txt" | grep -vE "$ICG_SRC" | head -20
     exit 1
 fi
 

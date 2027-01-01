@@ -4,7 +4,7 @@ package crg_reg_pkg;
     `include "uvm_macros.svh"
     import uvm_pkg::*;
     
-    // Reg - crg::RSTREASON
+    // reg - crg::RSTREASON
     class crg__RSTREASON extends uvm_reg;
         rand uvm_reg_field ext;
         rand uvm_reg_field watchdog;
@@ -30,11 +30,12 @@ package crg_reg_pkg;
         endfunction : build
     endclass : crg__RSTREASON
 
-    // Reg - crg::RSTCTL
+    // reg - crg::RSTCTL
     class crg__RSTCTL extends uvm_reg;
         rand uvm_reg_field swrst;
         rand uvm_reg_field bootfail_set;
         rand uvm_reg_field divsel;
+        rand uvm_reg_field fast;
 
         function new(string name = "crg__RSTCTL");
             super.new(name, 32, UVM_NO_COVERAGE);
@@ -47,13 +48,16 @@ package crg_reg_pkg;
             this.bootfail_set.configure(this, 1, 4, "WO", 0, 'h0, 0, 1, 0);
             this.divsel = new("divsel");
             this.divsel.configure(this, 2, 8, "RW", 0, 'h0, 1, 1, 0);
+            this.fast = new("fast");
+            this.fast.configure(this, 1, 10, "RW", 0, 'h0, 1, 1, 0);
         endfunction : build
     endclass : crg__RSTCTL
 
-    // Reg - crg::CLKSTAT
+    // reg - crg::CLKSTAT
     class crg__CLKSTAT extends uvm_reg;
         rand uvm_reg_field divact;
         rand uvm_reg_field divbusy;
+        rand uvm_reg_field fastact;
         rand uvm_reg_field bootsel;
 
         function new(string name = "crg__CLKSTAT");
@@ -65,12 +69,14 @@ package crg_reg_pkg;
             this.divact.configure(this, 2, 0, "RO", 1, 'h0, 0, 1, 0);
             this.divbusy = new("divbusy");
             this.divbusy.configure(this, 1, 2, "RO", 1, 'h0, 0, 1, 0);
+            this.fastact = new("fastact");
+            this.fastact.configure(this, 1, 3, "RO", 1, 'h0, 0, 1, 0);
             this.bootsel = new("bootsel");
             this.bootsel.configure(this, 1, 8, "RO", 1, 'h0, 0, 1, 0);
         endfunction : build
     endclass : crg__CLKSTAT
 
-    // Reg - crg::MEMCTL
+    // reg - crg::MEMCTL
     class crg__MEMCTL extends uvm_reg;
         rand uvm_reg_field ilock;
 
@@ -84,7 +90,7 @@ package crg_reg_pkg;
         endfunction : build
     endclass : crg__MEMCTL
 
-    // Addrmap - crg
+    // addrmap - crg
     class crg extends uvm_reg_block;
         rand crg__RSTREASON RSTREASON;
         rand crg__RSTCTL RSTCTL;

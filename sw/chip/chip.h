@@ -15,6 +15,23 @@
 #define RSTREASON     REG(GARUDA_APB_BASE_RESET_CTRL + 0x00)
 #define RSTCTL        REG(GARUDA_APB_BASE_RESET_CTRL + 0x04)
 #define CLKSTAT       REG(GARUDA_APB_BASE_RESET_CTRL + 0x08)
+/* RSTCTL / CLKSTAT bits (CLKRST spec 6.2, 6.3). A write with SWRST keeps DIVSEL and FAST
+ * whatever its other bits say ([N-6.5a]); after a write that changes DIVSEL or FAST, poll
+ * CLKSTAT.DIVBUSY = 0 before relying on the new ratio ([N-6.5c]). */
+#define RSTCTL_SWRST     (1u << 0)
+#define RSTCTL_BOOTFAIL  (1u << 4)
+#define RSTCTL_DIVSEL_M  (3u << 8)
+#define RSTCTL_FAST      (1u << 10)
+#define CLKSTAT_DIVBUSY  (1u << 2)
+#define CLKSTAT_FASTACT  (1u << 3)
+/* SPIM CLKDIV for this build's pclk: SCLK = pclk / (2 * (CLKDIV + 1)). 3 gives 15.6 MHz at
+ * pclk 125 MHz (DIV2); the FAST build (V1, pclk 250 MHz) needs 7 for the same 15.6 MHz. Code
+ * that switches to FAST must raise CLKDIV first, or the flash runs at 31 MHz (20 MHz part). */
+#ifdef CHIP_FAST
+#define SPIM_CLKDIV_VAL 7u
+#else
+#define SPIM_CLKDIV_VAL 3u
+#endif
 #define MEMCTL        REG(GARUDA_APB_BASE_RESET_CTRL + 0x20)
 /* CLIC (window 10) */
 #define CLICIE        REG(GARUDA_APB_BASE_CLIC_CFG + 0x004)

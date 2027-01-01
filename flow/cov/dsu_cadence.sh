@@ -22,6 +22,7 @@ rtl/dsu/dsu_pkg.sv
 rtl/dsu/csa_3to2.sv
 rtl/dsu/kogge_stone_49.sv
 rtl/dsu/mult_16x16.sv
+rtl/dsu/mult_16x16_cs.sv
 rtl/dsu/operand_router.sv
 rtl/dsu/mac_unit.sv
 rtl/dsu/mac_cluster.sv
@@ -235,6 +236,7 @@ cat > $D/tb_top_tb_core_filelist_mul32_f.f <<'EOF'
 rtl/common/garuda_pkg.sv
 rtl/core/core_ex_pkg.sv
 rtl/core/mul32.sv
+rtl/core/mul_pipe.sv
 tb/core/garuda_tb_pkg.sv
 tb/core/tb_mul32.sv
 EOF
@@ -369,6 +371,7 @@ rtl/common/garuda_pkg.sv
 rtl/core/core_ex_pkg.sv
 rtl/core/alu_unit.sv
 rtl/core/mul32.sv
+rtl/core/mul_pipe.sv
 rtl/core/branch_unit.sv
 rtl/core/csr_rw.sv
 rtl/core/ex_stage.sv
@@ -390,12 +393,14 @@ rtl/core/core_ex_pkg.sv
 rtl/dsu/dsu_pkg.sv
 rtl/core/alu_unit.sv
 rtl/core/mul32.sv
+rtl/core/mul_pipe.sv
 rtl/core/branch_unit.sv
 rtl/core/csr_rw.sv
 rtl/core/ex_stage.sv
 rtl/dsu/csa_3to2.sv
 rtl/dsu/kogge_stone_49.sv
 rtl/dsu/mult_16x16.sv
+rtl/dsu/mult_16x16_cs.sv
 rtl/dsu/operand_router.sv
 rtl/dsu/mac_unit.sv
 rtl/dsu/mac_cluster.sv
@@ -506,6 +511,7 @@ rtl/core/id_stage.sv
 rtl/core/id_ex.sv
 rtl/core/alu_unit.sv
 rtl/core/mul32.sv
+rtl/core/mul_pipe.sv
 rtl/core/branch_unit.sv
 rtl/core/csr_rw.sv
 rtl/core/ex_stage.sv
@@ -538,6 +544,7 @@ rtl/core/garuda_core_top.sv
 rtl/dsu/csa_3to2.sv
 rtl/dsu/kogge_stone_49.sv
 rtl/dsu/mult_16x16.sv
+rtl/dsu/mult_16x16_cs.sv
 rtl/dsu/operand_router.sv
 rtl/dsu/mac_unit.sv
 rtl/dsu/mac_cluster.sv
@@ -653,6 +660,7 @@ rtl/core/id_stage.sv
 rtl/core/id_ex.sv
 rtl/core/alu_unit.sv
 rtl/core/mul32.sv
+rtl/core/mul_pipe.sv
 rtl/core/branch_unit.sv
 rtl/core/csr_rw.sv
 rtl/core/ex_stage.sv
@@ -685,6 +693,7 @@ rtl/core/garuda_core_top.sv
 rtl/dsu/csa_3to2.sv
 rtl/dsu/kogge_stone_49.sv
 rtl/dsu/mult_16x16.sv
+rtl/dsu/mult_16x16_cs.sv
 rtl/dsu/operand_router.sv
 rtl/dsu/mac_unit.sv
 rtl/dsu/mac_cluster.sv
@@ -800,6 +809,7 @@ rtl/core/id_stage.sv
 rtl/core/id_ex.sv
 rtl/core/alu_unit.sv
 rtl/core/mul32.sv
+rtl/core/mul_pipe.sv
 rtl/core/branch_unit.sv
 rtl/core/csr_rw.sv
 rtl/core/ex_stage.sv
@@ -832,6 +842,7 @@ rtl/core/garuda_core_top.sv
 rtl/dsu/csa_3to2.sv
 rtl/dsu/kogge_stone_49.sv
 rtl/dsu/mult_16x16.sv
+rtl/dsu/mult_16x16_cs.sv
 rtl/dsu/operand_router.sv
 rtl/dsu/mac_unit.sv
 rtl/dsu/mac_cluster.sv
@@ -897,6 +908,7 @@ rtl/core/id_stage.sv
 rtl/core/id_ex.sv
 rtl/core/alu_unit.sv
 rtl/core/mul32.sv
+rtl/core/mul_pipe.sv
 rtl/core/branch_unit.sv
 rtl/core/csr_rw.sv
 rtl/core/ex_stage.sv
@@ -929,6 +941,7 @@ rtl/core/garuda_core_top.sv
 rtl/dsu/csa_3to2.sv
 rtl/dsu/kogge_stone_49.sv
 rtl/dsu/mult_16x16.sv
+rtl/dsu/mult_16x16_cs.sv
 rtl/dsu/operand_router.sv
 rtl/dsu/mac_unit.sv
 rtl/dsu/mac_cluster.sv
@@ -981,6 +994,7 @@ rtl/core/id_stage.sv
 rtl/core/id_ex.sv
 rtl/core/alu_unit.sv
 rtl/core/mul32.sv
+rtl/core/mul_pipe.sv
 rtl/core/branch_unit.sv
 rtl/core/csr_rw.sv
 rtl/core/ex_stage.sv
@@ -1013,6 +1027,7 @@ rtl/core/garuda_core_top.sv
 rtl/dsu/csa_3to2.sv
 rtl/dsu/kogge_stone_49.sv
 rtl/dsu/mult_16x16.sv
+rtl/dsu/mult_16x16_cs.sv
 rtl/dsu/operand_router.sv
 rtl/dsu/mac_unit.sv
 rtl/dsu/mac_cluster.sv
@@ -1079,6 +1094,7 @@ rtl/core/id_stage.sv
 rtl/core/id_ex.sv
 rtl/core/alu_unit.sv
 rtl/core/mul32.sv
+rtl/core/mul_pipe.sv
 rtl/core/branch_unit.sv
 rtl/core/csr_rw.sv
 rtl/core/ex_stage.sv
@@ -1111,6 +1127,7 @@ rtl/core/garuda_core_top.sv
 rtl/dsu/csa_3to2.sv
 rtl/dsu/kogge_stone_49.sv
 rtl/dsu/mult_16x16.sv
+rtl/dsu/mult_16x16_cs.sv
 rtl/dsu/operand_router.sv
 rtl/dsu/mac_unit.sv
 rtl/dsu/mac_cluster.sv
@@ -1161,6 +1178,7 @@ rtl/core/id_stage.sv
 rtl/core/id_ex.sv
 rtl/core/alu_unit.sv
 rtl/core/mul32.sv
+rtl/core/mul_pipe.sv
 rtl/core/branch_unit.sv
 rtl/core/csr_rw.sv
 rtl/core/ex_stage.sv
@@ -1193,6 +1211,7 @@ rtl/core/garuda_core_top.sv
 rtl/dsu/csa_3to2.sv
 rtl/dsu/kogge_stone_49.sv
 rtl/dsu/mult_16x16.sv
+rtl/dsu/mult_16x16_cs.sv
 rtl/dsu/operand_router.sv
 rtl/dsu/mac_unit.sv
 rtl/dsu/mac_cluster.sv

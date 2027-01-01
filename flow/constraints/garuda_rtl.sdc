@@ -20,9 +20,10 @@
 #   tck  = the debugger's clock, unrelated to all of the above
 #
 # The select of hclk is a mode of the chip, not a path: one ratio is analysed at
-# a time, set here by GARUDA_DIV (2, 4, 8 or 16). The default, 2, is the fastest
-# and the one the chip resets to; it is the mode timing is closed in. The others
-# are run to check hold and the paths between aon_clk and a slower hclk.
+# a time, set here by GARUDA_DIV (1, 2, 4, 8 or 16). 2 is the ratio the chip resets
+# to; 1 is RSTCTL.FAST (hclk500 R1: hclk = refclk, 500 MHz, pclk 250 MHz), the
+# fastest. The others are run to check hold and the paths between aon_clk and a
+# slower hclk.
 #
 #   read_sdc flow/constraints/garuda_rtl.sdc                 hclk = refclk / 2
 #   set GARUDA_DIV 8; read_sdc flow/constraints/garuda_rtl.sdc
@@ -45,7 +46,7 @@ create_clock -name tck    -period $T_TCK [get_ports tck]
 # Every flop changes on a rising edge of t1, which is a rising edge of refclk, so each is refclk
 # divided by 2, 4, 8, 16 with every rising edge aligned (clk_div.sv header). Until 2026-12-24 this
 # block still described the ripple chain and named t1_q_reg, which no longer exists: 21 SDC
-# commands failed and every aon_clk flop was unclocked (AUD-4 check).
+# commands failed and every aon_clk flop was unclocked (AUD-4 check, main PD-19; TOOL-A41 on hclk500).
 set T1 [get_pins -of_objects [get_cells u_core/u_clk_div/aon_clk_reg] -filter {direction == out}]
 set T2 [get_pins -of_objects [get_cells u_core/u_clk_div/t2_q_reg] -filter {direction == out}]
 set T3 [get_pins -of_objects [get_cells u_core/u_clk_div/t3_q_reg] -filter {direction == out}]
@@ -56,23 +57,33 @@ create_generated_clock -name clk_t3  -source [get_ports refclk] -divide_by 8  $T
 create_generated_clock -name clk_t4  -source [get_ports refclk] -divide_by 16 $T4
 
 # The mode: the active select of the hclk multiplexer (exception E1).
-set SEL [expr {$GARUDA_DIV == 2 ? 0 : $GARUDA_DIV == 4 ? 1 : $GARUDA_DIV == 8 ? 2 : 3}]
+set SEL [expr {$GARUDA_DIV <= 2 ? 0 : $GARUDA_DIV == 4 ? 1 : $GARUDA_DIV == 8 ? 2 : 3}]
+# FAST (hclk500 R1): the FAST select flop picks refclk over the DIVSEL ratio. It is a
+# mode as well: 1 at GARUDA_DIV 1, else 0 (DIVSEL is then 0 at FAST; any value gives
+# the same hclk).
+set FAST [expr {$GARUDA_DIV == 1}]
+set_case_analysis $FAST [get_pins -of_objects [get_cells u_core/u_clk_div/fast_act_q_reg] -filter {direction == out}]
 set_case_analysis [expr {$SEL & 1}]        [get_pins -of_objects [get_cells u_core/u_clk_div/sel_act_q_reg[0]] -filter {direction == out}]
 set_case_analysis [expr {($SEL >> 1) & 1}] [get_pins -of_objects [get_cells u_core/u_clk_div/sel_act_q_reg[1]] -filter {direction == out}]
 
 # hclk is the chosen one of the four, so it needs no clock of its own: at DIV2 the
 # flops of the hclk domain are clocked by aon_clk, at DIV4 by clk_t2, and so on.
-# pclk is hclk divided by two in one flop.
-set HSRC [lindex [list $T1 $T2 $T3 $T4] $SEL]
-create_generated_clock -name pclk -source $HSRC -divide_by 2 \
-    [get_pins -of_objects [get_cells u_core/u_clk_div/pclk_q_reg] -filter {direction == out}]
+# pclk is every second hclk pulse through the clock gate u_pclk_gate (hclk500 A,
+# 2026-12-17; was a divide-by-two flop): rises with hclk, high for one hclk high
+# phase, period 2 x hclk.
+if {$FAST} { set HSRC [get_ports refclk] } else { set HSRC [lindex [list $T1 $T2 $T3 $T4] $SEL] }
+create_generated_clock -name pclk -source $HSRC -edges {1 2 5} \
+    [get_pins u_core/u_clk_div/u_pclk_gate/gclk_o]
 
 # The pins that have no clock in common with the chip are timed against a clock of
 # their own, io_async, which exists only in this file (exception E3).
 create_clock -name io_async -period $T_PCLK
 
 # Every clock made from refclk is synchronous to the others. tck is not (exception
-# E2), and neither is io_async (exception E3).
+# E2), and neither is io_async (exception E3). hclk500 B (2026-12-17): the chip
+# SDCs (garuda.sdc, asap7/garuda_div*.sdc) take aon_clk <-> hclk/pclk as
+# synchroniser crossings (no hold, bounded setup). Here hclk has no clock object
+# of its own, so those paths stay timed as synchronous: pessimistic, not wrong.
 set_clock_groups -asynchronous -name unrelated_clocks \
     -group [get_clocks {refclk aon_clk clk_t2 clk_t3 clk_t4 pclk}] \
     -group [get_clocks tck] \

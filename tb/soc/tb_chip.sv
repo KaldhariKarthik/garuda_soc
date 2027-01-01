@@ -219,7 +219,8 @@ module tb_chip;
         dut.u_core.u_soc.u_dsram.bd_write(TOHOST, 32'h0);
         dut.u_core.u_soc.u_dsram.bd_write(MBOX, 32'h0);
         dut.u_core.u_soc.u_dsram.bd_write(FROMHOST, 32'h0);
-        if (mode == "cov") dut.u_core.u_soc.u_dsram.bd_write(NOINIT, 32'h0);   // t_chip_cov's run marker
+        // t_chip_cov's run marker; t_chip_flash's (FAST build: second boot after a software reset)
+        if (mode == "cov" || mode == "flash") dut.u_core.u_soc.u_dsram.bd_write(NOINIT, 32'h0);
         // a seeded program (t_chip_stress) reads its seed and length here; 0 = its default
         begin
             integer unsigned seed_w, iter_w;
