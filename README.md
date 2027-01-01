@@ -1,10 +1,9 @@
 # GARUDA
 
-> **Branch notice (2026-12-15).** Active work is on branch `hclk500` (hclk 500 MHz).
-> `main` is the 250 MHz baseline (tag `baseline-250mhz`) and takes fixes only.
-> Branch new work from `hclk500`. It merges into `main` when it closes timing and passes
-> regression; if it does not, `main` stays as it is. Plan and status: `Docs/logs/hclk500/HCLK500_LOG_2026-12-15.md`
-> on `hclk500`.
+> **Branch notice (2027-01-01).** `main` now holds the hclk 500 MHz work: branch `hclk500` was merged
+> (merge commit `d1a2370`) after the merged code closed at 500 MHz on ASAP7 (pnr_r18: 15 scenes clean at
+> route, DRC 0, antenna 0) and passed its regression. The 250 MHz code is kept at tag `baseline-250mhz`.
+> Record: `Docs/logs/hclk500/HCLK500_LOG_2026-12-15.md`; layout pictures `Docs/logs/pd/snapshots/pnr_r18/`.
 
 **A RISC-V SoC with a signal-processing coprocessor, for TSMC 28 nm. Tapeout target: 2026-12-01.**
 
@@ -19,7 +18,7 @@ critical path.
 |---|---|
 | Core | In-house RV32IM, five-stage pipeline, Harvard: separate AHB-Lite master ports for instruction and data. No hardware divider (DIV/REM are emulated in a trap handler) |
 | Coprocessor | DSU in the EX stage: three 16×16 MACs, 48-bit accumulators, ten Custom-0 instructions |
-| Clocks | 500 MHz reference → `aon_clk` 250 MHz (always on), `hclk` 250 MHz (÷2, 4, 8 or 16 by DIVSEL), `pclk` 125 MHz. JTAG `tck` is the only asynchronous clock |
+| Clocks | 500 MHz reference → `aon_clk` 250 MHz (always on), `hclk` 500 MHz with FAST (`RSTCTL[10]`), else 250 MHz (÷2, 4, 8 or 16 by DIVSEL; reset value ÷2), `pclk` = hclk/2 from a clock gate. aon_clk ↔ hclk/pclk crossings are synchronised; JTAG `tck` is asynchronous |
 | Memory | 64 KiB instruction SRAM, 64 KiB data SRAM (4 × 16 KiB), 4 KiB boot ROM. Zero wait states |
 | Bus | AHB-Lite interconnect, 4 masters (I-port, D-port, debug SBA, DMA). AHB-to-APB bridge, 12 windows |
 | System blocks | CLIC (32 IDs, level only), 6-channel DMA, timers and watchdog, RISC-V debug (JTAG, DM, SBA), clock divider, reset controller |
